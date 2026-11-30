@@ -7,7 +7,6 @@ html-presentation/dist
 html-presentation/audit
 html-presentation/screenshots
 output
-assets
 *.zip
 *.pptx
 *.pdf
