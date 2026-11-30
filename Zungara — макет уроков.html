@@ -85,6 +85,8 @@ img { display: block; max-width: 100%; }
   color: #1a466f; border-radius: 10px; text-align: start; font-size: 17px; line-height: 1;
 }
 .mode-home img { width: 30px; height: 30px; object-fit: contain; border-radius: 9px; }
+.mode-home { flex: 0 0 auto; white-space: nowrap; }
+.mode-home img { flex: 0 0 auto; }
 .mode-home small { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; font-weight: 700; line-height: 1.15; }
 .mode-switch {
   display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 5px 8px; border-radius: 11px;
@@ -108,7 +110,7 @@ img { display: block; max-width: 100%; }
 .kbtn.soft { background: var(--sky-soft); color: var(--action-hover); box-shadow: inset 0 -2px 0 var(--line); }
 .kbtn:disabled { opacity: .6; box-shadow: none; }
 .bottom-nav {
-  position: relative; z-index: 2; display: grid; flex: 0 0 auto; grid-template-columns: repeat(3,minmax(0,1fr));
+  position: relative; z-index: 2; display: grid; flex: 0 0 auto; grid-template-columns: repeat(4,minmax(0,1fr));
   gap: 3px; padding: 7px 8px max(7px, env(safe-area-inset-bottom)); background: var(--porcelain);
 }
 .bottom-nav button {
@@ -343,6 +345,9 @@ form input[type=radio] { accent-color: var(--action); }
 .name-dialog h1 { font-size: clamp(22px, 6vw, 29px); }
 .name-dialog h1 label { font: inherit; }
 .name-dialog input[aria-invalid="true"] { border-color: var(--error); }
+@media (max-width: 360px) {
+  .name-dialog .mode-nav { flex-wrap: wrap; justify-content: center; }
+}
 form input:not([type=radio]) { background: var(--porcelain); font-size: 16px; }
 form input::placeholder { color: var(--muted); }
 .name-edit { min-height: 44px; color: var(--action); background: transparent; font-weight: 730; text-decoration: underline; text-underline-offset: 3px; }
@@ -590,7 +595,14 @@ form input::placeholder { color: var(--muted); }
 .unlocked-next { text-align: center; font-weight: 720; color: var(--action-hover); }
 .module-finish { display: flex; flex-direction: column; gap: 12px; }
 .module-finish > * + * { margin-top: 0; }
-.module-finish .reward-art { min-height: 115px; max-height: 30dvh; }
+.module-finish .reward-art { flex: 0 0 auto; height: clamp(125px, 22dvh, 190px); }
+.module-finish .gold-action { flex: 0 0 auto; }
+.module-finish .demo-note { margin: 0; text-align: center; }
+@media (max-height: 680px) {
+  .module-finish { gap: 8px; padding-block: 8px; }
+  .module-reward { padding-block: 10px; }
+  .module-finish .reward-art { height: 124px; }
+}
 .module-reward { flex: 0 0 auto; }
 .stage-finish { font-size: 13px; font-weight: 700; }
 .kbtn.gold-action { background: var(--gold); color: var(--ink); }
@@ -682,6 +694,16 @@ form input::placeholder { color: var(--muted); }
 .answer-status:empty { min-height: 30px; }
 .answer-status .feedback { display: flex; justify-content: start; align-items: center; gap: 8px; padding: 7px 10px; }
 .answer-status .feedback p { font-size: 13px; }
+.pair-instruction, .demo-note { color: var(--action-hover); font-size: 13px; font-weight: 680; }
+.pair-feedback { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: start; gap: 5px; }
+.pair-feedback .answer-status .feedback { gap: 4px; padding: 4px 0; }
+.pair-feedback .feedback p { line-height: 1.18; }
+.pair-feedback .voice-caption { grid-column: 1 / -1; }
+.pair-feedback .voice-caption:empty { display: none; }
+.task-match .kmi.sel { background: var(--sky-soft); }
+.task-match .kmi:disabled:not(.done) { color: var(--muted); }
+.demo-task { display: grid; gap: 10px; padding: 10px; border-radius: 14px; background: var(--sky-wash); }
+.demo-task fieldset { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
 .answer-mark { flex: 0 0 auto; width: 22px; text-align: center; }
 .answer-mark svg { width: 19px; height: 19px; }
 .next-scene { --character-height: 115px; }
@@ -727,6 +749,19 @@ form input::placeholder { color: var(--muted); }
   font-size: clamp(20px,5.4vw,30px); font-weight: 820; text-align: start; margin: 0 0 14px;
 }
 .atlas-inner > .praised { margin-bottom: 12px; }
+.cabinet-inner { max-width: 720px; }
+.cabinet-section { padding: 14px 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--white); }
+.cabinet-section + .cabinet-section { margin-top: 12px; }
+.cabinet-section h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 16px; }
+.cabinet-section h2 svg { width: 20px; height: 20px; color: var(--action); }
+.cabinet-section p { font-size: 14px; line-height: 1.5; }
+.cabinet-empty, .cabinet-state { color: var(--muted); }
+.cabinet-praise { color: var(--action-hover); }
+.cabinet-lessons { display: grid; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+.cabinet-lessons li { padding: 10px 12px; border-radius: 12px; background: var(--sky-wash); }
+.cabinet-lessons h3 { margin: 0 0 3px; font-size: 14px; }
+.cabinet-lessons .cabinet-state { margin-top: 5px; font-size: 12px; font-weight: 700; }
+.cabinet-lessons .kbtn { width: fit-content; min-height: 44px; margin-top: 8px; border-radius: 12px; font-size: 13px; }
 .atlas-layout { display: grid; align-items: start; gap: 18px; }
 .atlas-course { min-width: 0; }
 .atlas-module {
@@ -835,7 +870,8 @@ form input::placeholder { color: var(--muted); }
   .study-screen .care-gallery img { max-height: 90px; }
   .task-match .task-prompt { --character-height: 63px; }
   .task-match .kmi { min-height: 54px; gap: 4px; padding-block: 4px; }
-  .task-match .task-response { min-height: 44px; }
+  .task-match .game-panel > * + * { margin-top: 5px; }
+  .task-match .task-response, .task-match .answer-status:empty { min-height: 38px; }
   .task-look .kopt.ar { font-size: clamp(33px, 10vw, 40px); }
   .task-look .task-response:has(.khint) {
     display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 7px;
@@ -869,6 +905,7 @@ form input::placeholder { color: var(--muted); }
 }
 @media (max-width: 355px) {
   .atlas-header-inner { min-height: 54px; }
+  .atlas-header-inner .mode-home { padding-inline: 0; white-space: nowrap; }
   .atlas-inner { padding-top: 12px; }
   .atlas-profile { padding-inline: 5px; }
 }
@@ -886,6 +923,7 @@ form input::placeholder { color: var(--muted); }
   </div>
 </div>
 <script src="assets/zungara-sky/characters/motion/scene.js"></script>
+<script src="assets/zungara-sky/voices/adam.js"></script>
 <script>
 const I = {
   spk:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>',
@@ -907,10 +945,14 @@ const reduceMotion = () => { try{ return window.matchMedia("(prefers-reduced-mot
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const NAME_AR = "الرَّحْمَٰنُ";
 
-/* ---------- голос Птички: синтез речи браузера; арабский читает только чтец (заглушка) ---------- */
+/* ---------- голос героев и отдельные дорожки чтеца ---------- */
 const SPEECH_RATE = 0.78;
+const recordedVoice = window.zungaraAdamVoice?.complete ? window.zungaraAdamVoice.tracks : null;
+const speechAudio = recordedVoice ? new Audio() : null;
+let speechAudioEvents, speechDecode;
+const recordedMouthCues = window.zungaraAdamVoice?.mouthCues;
 const VOICE = {on:true, v:null, ok:false};
-try{ VOICE.ok = ("speechSynthesis" in window) && typeof window.SpeechSynthesisUtterance === "function"; }catch(e){ VOICE.ok = false; }
+try{ VOICE.ok = !recordedVoice && ("speechSynthesis" in window) && typeof window.SpeechSynthesisUtterance === "function"; }catch(e){ VOICE.ok = false; }
 function pickVoice(){
   if(!VOICE.ok) return;
   try{
@@ -929,7 +971,12 @@ function kLater(fn, ms){
 }
 function stopSpeech(){
   spTok++;
+  if(speechAudio){
+    speechAudioEvents?.abort();
+    speechAudio.pause();
+  }
   characterMotion.stopSpeaking();
+  scr.querySelectorAll(".kword.rd").forEach(word => word.classList.remove("rd"));
   spTimers.forEach(clearTimeout); spTimers.length = 0;
   if(VOICE.ok){ try{ const s = window.speechSynthesis; if(s.speaking || s.pending) s.cancel(); }catch(e){} }
   clearVoiceCaption();
@@ -947,10 +994,82 @@ function ttsClean(s){
 function audioCharacterSlot(trigger){
   return trigger?.closest(".motion-companion")?.querySelector("[data-motion-slot]")?.dataset.motionSlot || "main";
 }
+async function decodeSpeechEnergy(url, signal){
+  // File-based previews use the baked cue for the included recording.
+  if(location.protocol === "file:" || !window.AudioContext) return null;
+  const response = await fetch(url,{signal});
+  if(!response.ok) return null;
+  const bytes = await response.arrayBuffer();
+  speechDecode ||= new AudioContext();
+  const buffer = await speechDecode.decodeAudioData(bytes);
+  const step = Math.round(buffer.sampleRate*.025);
+  const channels = Array.from({length:buffer.numberOfChannels},(_,i) => buffer.getChannelData(i));
+  const energy = [];
+  for(let offset = 0; offset < buffer.length; offset += step){
+    const end = Math.min(offset+step,buffer.length);
+    let sum = 0;
+    for(const samples of channels){
+      for(let i = offset; i < end; i++) sum += samples[i]*samples[i];
+    }
+    energy.push(Math.sqrt(sum/((end-offset)*channels.length)));
+  }
+  const sorted = [...energy].sort((a,b) => a-b);
+  const peak = sorted[Math.floor(sorted.length*.86)] || 1;
+  const floor = Math.max(.01,peak*.085);
+  return energy.map(rms => Math.min(1,Math.max(0,(rms-floor)/(peak*.9))**.67));
+}
+function playRecordedLine(text, file, done, slot){
+  speechAudioEvents?.abort();
+  const events = new AbortController();
+  speechAudioEvents = events;
+  const options = {signal:events.signal};
+  const packed = recordedMouthCues?.[file];
+  let energy = packed ? Array.from(packed,digit => parseInt(digit,16)/15) : null;
+  let endMouth;
+  const stopMouth = () => { endMouth?.(); endMouth = null; };
+  const sample = () => {
+    if(!energy || speechAudio.paused || speechAudio.seeking || speechAudio.muted ||
+        speechAudio.volume === 0 || speechAudio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) return null;
+    const position = speechAudio.currentTime/.025;
+    const i = Math.floor(position), mix = position-i;
+    return {level:(energy[i] || 0)*(1-mix)+(energy[i+1] || 0)*mix,shape:"wide"};
+  };
+  const finish = failed => {
+    if(events.signal.aborted) return;
+    events.abort();
+    stopMouth();
+    if(failed) captionLine(text, done);
+    else done();
+  };
+  const url = "assets/zungara-sky/voices/" + file;
+  if(!energy) decodeSpeechEnergy(url,events.signal).then(result => { energy = result; }).catch(() => {});
+  const startMouth = () => {
+    if(!endMouth && !speechAudio.paused) endMouth = characterMotion.startSpeech(slot,sample);
+  };
+  speechAudio.addEventListener("playing",startMouth,options);
+  speechAudio.addEventListener("seeked",startMouth,options);
+  for(const event of ["waiting","pause","seeking","emptied"]){
+    speechAudio.addEventListener(event,stopMouth,options);
+  }
+  speechAudio.addEventListener("ended", () => finish(false), options);
+  speechAudio.addEventListener("error", () => finish(true), options);
+  speechAudio.src = url;
+  speechAudio.play().catch(() => finish(true));
+}
+function captionLine(text, done){
+  const ms = Math.min(7000, Math.max(1800, text.length*65)) / SPEECH_RATE;
+  voiceCaption(text, ms);
+  kLater(done, ms);
+}
 function speakLine(raw, done, slot){
   const text = ttsClean(raw);
   let fired = false; const fin = () => { if(fired) return; fired = true; done(); };
   if(!text || !VOICE.on){ fin(); return; }
+  if(recordedVoice){
+    if(Object.hasOwn(recordedVoice, text)) playRecordedLine(text, recordedVoice[text], fin, slot);
+    else captionLine(text, fin);
+    return;
+  }
   if(VOICE.ok && VOICE.v){
     try{
       /* длинные реплики — по предложениям: синтез браузера обрывает фразы длиннее ~15 с */
@@ -971,10 +1090,13 @@ function speakLine(raw, done, slot){
         u.voice = VOICE.v; u.lang = VOICE.v.lang; u.rate = SPEECH_RATE; u.pitch = 1.1;
         u.onstart = () => {
           if(!done1 && tok === spTok && VOICE.on){
-            mouth = characterMotion.speak(slot,chunk,{immediate:true, rate:SPEECH_RATE});
+            mouth = characterMotion.synthesize(slot,chunk,SPEECH_RATE);
+            mouth.boundary(0);
           }
         };
-        u.onboundary = event => mouth?.boundary(event.charIndex);
+        u.onboundary = event => { if(!event.name || event.name === "word") mouth?.boundary(event.charIndex); };
+        u.onpause = () => { if(tok === spTok) mouth?.pause(); };
+        u.onresume = () => mouth?.resume();
         u.onend = go; u.onerror = go;
         window.speechSynthesis.speak(u);
         kLater(go, 2000 + chunk.length*110/SPEECH_RATE);
@@ -983,10 +1105,9 @@ function speakLine(raw, done, slot){
       return;
     }catch(e){}
   }
-  const ms = Math.min(7000, Math.max(1800, text.length*65)) / SPEECH_RATE;
-  voiceCaption(text, ms); kLater(fin, ms);
+  captionLine(text, fin);
 }
-/* очередь: строка — реплика Птички; {rec} — чтец; {pause}; {fn} — шаг анимации */
+/* очередь: строка — реплика героя; {rec} — чтец; {pause}; {fn} — шаг анимации */
 function sayQ(items, trigger){
   stopSpeech();
   const tok = spTok; let i = 0;
@@ -1005,7 +1126,8 @@ function sayQ(items, trigger){
     else if(it.fn){ try{ it.fn(); }catch(e){} next(); }
     else next();
   };
-  kLater(next, 80);
+  if(recordedVoice) next();
+  else kLater(next, 80);
 }
 
 /* ---------- состояние детского пути ---------- */
@@ -1058,8 +1180,8 @@ const LEARN = {
   sound: [
     () => `<section class="study-section">
       ${studyScene("adam",lessonText([
-        "У Аллаха — самые прекрасные имена (7:180). Сегодня узнаем первое — ар-Рахман.",
-        `Я покажу, как оно звучит и пишется, и расскажу, что оно значит. А потом ты попробуешь ${G("сам", "сама")}.`
+        sp("У Аллаха — самые прекрасные имена (7:180). Сегодня узнаем первое — ар-Рахман.", "У Аллаха — самые прекрасные имена. Сегодня узнаем первое — ар-Рахман."),
+        sp(`Я покажу, как оно звучит и пишется, и расскажу, что оно значит. А потом ты попробуешь ${G("сам", "сама")}.`)
       ]),"lesson-intro")}${chips()}</section>`,
     () => `<h1 class="learn-title">Послушай имя</h1>
     ${studyScene("adam",`
@@ -1208,6 +1330,8 @@ const activeLesson = () => LESSONS.find(lesson => lesson.id === K.lessonId);
 const activeRun = () => route.runs[K.lessonId];
 const activeStep = () => activeLesson().steps[activeRun().pos];
 const lessonScore = lesson => lessonTasks(lesson).filter(hasStar).length;
+const demoCount = () => KT.filter(task => route.demo?.[task.id]).length;
+const demoNote = count => count ? `<p class="demo-note">Демозадания без проверки слуха — ${count}. Запись недоступна.</p>` : "";
 const kStars = () => route.legacy
   ? route.legacy.stars + route.legacy.retryIds.filter(hasStar).length
   : KT.filter(t => hasStar(t.id)).length;
@@ -1259,7 +1383,7 @@ function kHint1(i){
       seq.push({fn:() => kRd(-1)});
       U.say = [E.q]; U.extra = [{rec:E.rec, wait:300}].concat(seq); break;
     }
-    case "look": U.hintName = true; U.hintFresh = true; K.speakNow = false; break;
+    case "look": U.hintName = true; U.hintFresh = true; break;
     case "asm":
       if(E.steps[U.step][i] === "خـ"){ U.say = ["Я тоже их сначала путал — всё решает точка"]; U.extra = []; }
       else { U.say = [E.q]; U.extra = [{rec:E.snds[U.step]}]; }
@@ -1298,7 +1422,7 @@ function kWrong(i){
   if(K.phase !== "check"){ kShowAnswer(); render(); reactToHint(true); return; }   /* на возврате — сразу показываем ответ */
   U.stage = Math.min(3, U.stage + 1);
   if(U.stage === 1) kHint1(i);
-  else if(U.stage === 2){ if(kRemoveOne(i)) return; }
+  else if(U.stage === 2){ if(kRemoveOne(i)) return; K.speakNow = true; }
   else { kTogether(); U.say = ["Сделаем вместе"]; U.extra = []; K.speakNow = true; }
   render();
   reactToHint(true);
@@ -1306,7 +1430,7 @@ function kWrong(i){
 function kFinish(){
   const U = K.u, E = U.E, T = kCur(), ret = K.phase !== "check";
   U.done = true; U.no = null;
-  let say, speak = true;
+  let say;
   /* реплики с родом — функции: род вычисляется при каждой отрисовке, переключатель сразу меняет форму */
   const previous = route.answers[T.id];
   if(!U.miss){
@@ -1319,7 +1443,7 @@ function kFinish(){
     K.newStar = previous?.res !== "star";
     say = E.kind === "asm" ? [kWrote] : [() => kOk(E)];
   }
-  else if(ret){ say = ["Это задание можно повторить ещё раз"]; speak = false; }
+  else if(ret){ say = ["Это задание можно повторить ещё раз"]; }
   else {
     const heard = E.kind === "listen" && U.h1 && U.stage < 3 && !U.show;   /* ответ найден сам, до «Сделаем вместе» */
     say = [heard ? () => G("Ты послушал ещё раз — и услышал!", "Ты послушала ещё раз — и услышала!") : () => G("Молодец, что не сдался!", "Молодец, что не сдалась!")];
@@ -1328,8 +1452,8 @@ function kFinish(){
   if(U.miss && !hasStar(T.id)) route.answers[T.id] = {res:ret ? "tmr" : "miss"};
   if(ret && E.kind === "asm" && U.miss) say.push(kWrote);
   if(report) syncReport();
-  U.say = say; U.extra = []; K.speakNow = speak; render();
-  characterMotion.play("success", E.id);
+  U.say = say; U.extra = []; K.speakNow = true; render();
+  characterMotion.play("feedback", ".kopt.good, .kword.good, .kbuilt, .pair-feedback");
 }
 function kJoin(arr){
   const a = arr.map((s,i) => i ? s.charAt(0).toLowerCase() + s.slice(1) : s);
@@ -1338,7 +1462,7 @@ function kJoin(arr){
 function pendingTasks(){
   const candidates = route.legacy ? route.legacy.retryIds : KT.map(t => t.id);
   return candidates.filter(id => {
-    if(!route.answers[id] || hasStar(id)) return false;
+    if(!route.answers[id] || hasStar(id) || route.demo?.[id]) return false;
     const lesson = LESSONS.find(item => lessonTasks(item).includes(id));
     return Object.hasOwn(route.completed, lesson.id);
   });
@@ -1346,6 +1470,7 @@ function pendingTasks(){
 function kPraise(){
   const difficult = pendingTasks().map(id => taskData[id].acc);
   if(difficult.length) return "Трудные задания можно повторить с карты.";
+  if(demoCount()) return "Ты дошёл" + G("", "а") + " до конца модуля!";
   return KT.some(t => route.answers[t.id]?.wasRet)
     ? "Ты вернул" + G("", "а") + " звёзды за трудные задания!"
     : "Все задания — с первого раза!";
@@ -1353,6 +1478,7 @@ function kPraise(){
 function kHardLine(){
   const id = pendingTasks()[0];
   return id ? `${taskData[id].hard}. Можно повторить с карты.` :
+    demoCount() ? "" :
     KT.some(t => route.answers[t.id]?.wasRet) ? "Трудные задания уже решены самостоятельно." : "Все задания — с первого раза.";
 }
 
@@ -1373,7 +1499,6 @@ function kOpts(E, U){
   return `<div class="kopts ${col ? "col" : ""}">${b}</div>`;
 }
 const againChip = () => `<button class="kchip" data-a="kAgain">${I.spk}Ещё раз</button>`;
-const kAudio = U => `<button class="kaudio ${U.pulseAudio && !U.done ? "pulse" : ""}" data-a="kSnd"><span class="pl">${I.spk}</span>Послушать</button>`;
 function kFind(E, U){
   const passage = K.phase === "check" ? activeStep().passage : null;
   const tog = U.show || U.stage >= 3;
@@ -1401,11 +1526,11 @@ function kMatch(E, U){
   const M = U.m, tog = U.show || U.stage >= 3;
   const L = E.pairs.map((p,i) => {
     const d = M.done.has(i);
-    return `<button class="kmi ${d ? "done" : ""} ${M.selL === i ? "sel" : ""} ${M.badL === i ? "apartL" : ""}" data-a="kML" data-i="${i}" ${d || U.done || (tog && M.selL !== i) ? "disabled" : ""}>${MI[p.li]}<span>${p.l}</span></button>`;
+    return `<button class="kmi ${d ? "done" : ""} ${M.selL === i ? "sel" : ""} ${M.badL === i ? "apartL" : ""}" data-a="kML" data-i="${i}" aria-pressed="${M.selL === i}" ${d || U.done || (tog && M.selL !== i) ? "disabled" : ""}>${MI[p.li]}<span>${p.l}</span></button>`;
   }).join("");
   const R = M.right.map(i => {
     const p = E.pairs[i], d = M.done.has(i);
-    return `<button class="kmi ${d ? "done" : ""} ${M.bad === i ? "apartR" : ""} ${tog && !d && M.selL === i ? "pulse" : ""}" data-a="kMR" data-i="${i}" ${d || U.done || (tog && M.selL !== i) ? "disabled" : ""}>${p.ri ? MI[p.ri] : ""}<span>${p.r}</span></button>`;
+    return `<button class="kmi ${d ? "done" : ""} ${M.bad === i ? "apartR" : ""} ${tog && !d && M.selL === i ? "pulse" : ""}" data-a="kMR" data-i="${i}" ${d || U.done || M.selL === null || (tog && M.selL !== i) ? "disabled" : ""}>${p.ri ? MI[p.ri] : ""}<span>${p.r}</span></button>`;
   }).join("");
   return `<div class="kmatch">
     <div class="col" role="group" aria-labelledby="match-situation"><div class="match-label" id="match-situation">Ситуация</div>${L}</div>
@@ -1462,7 +1587,7 @@ function migrateRoute(){
   };
 }
 
-const route = saved.route?.version === 1 ? saved.route : migrateRoute();
+let route = saved.route?.version === 1 ? saved.route : migrateRoute();
 const savedName = typeof saved.profile?.name === "string" ? saved.profile.name.trim() : "";
 K.g = (savedName ? saved.profile.g : report?.g) === "m" ? "m" : "f";
 K.name = savedName || (typeof report?.name === "string" ? report.name.trim() : "");
@@ -1521,12 +1646,15 @@ function saveTaskStep(){
   run.task = snapshot;
   persist();
 }
-function openTask(snapshot){
+function restoreTask(snapshot){
   kStartTask();
   if(snapshot){
     Object.assign(K.u, snapshot, {removed:new Set(snapshot.removed), t0:performance.now()});
     if(snapshot.m) K.u.m.done = new Set(snapshot.m.done);
   }
+}
+function openTask(snapshot){
+  restoreTask(snapshot);
   kGo("kTask");
 }
 function openLessonStep(){
@@ -1554,11 +1682,12 @@ function nextLessonStep(){
     openLessonStep();
     return;
   }
-  route.completed[lesson.id] = true;
+  const summary = {stars:Object.keys(run.earned || {}).length, demo:Object.keys(run.demo || {}).length};
+  route.completed[lesson.id] = summary;
   delete route.runs[lesson.id];
-  K.lessonResult = {lesson, stars:Object.keys(run.earned || {}).length};
-  const finishesModule = !report && !currentLesson();
-  if(finishesModule) syncReport();
+  K.lessonResult = {lesson, ...summary};
+  const finishesModule = !currentLesson() && lesson === LESSONS.at(-1);
+  if(finishesModule || report) syncReport();
   persist();
   kGo(finishesModule ? "reward" : "lessonResult");
 }
@@ -1569,7 +1698,9 @@ function nextRetryStep(){
     openTask(null);
     return;
   }
-  K.retryResult = {correct:retry.ids.filter(hasStar).length, total:retry.ids.length};
+  const skipped = retry.skipped?.length || 0;
+  K.retryResult = {correct:retry.ids.filter(hasStar).length, total:retry.ids.length - skipped, skipped};
+  route.retryResult = K.retryResult;
   route.retry = null;
   persist();
   kGo("reviewDone");
@@ -1582,7 +1713,7 @@ const icons = {
   home:lineIcon('<path d="m3 11 9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/>'),
   world:lineIcon('<path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14m6-12v14"/>'),
   collection:lineIcon('<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 3v18m4-12h4m-4 4h4"/>'),
-  parent:lineIcon('<circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>'),
+  profile:lineIcon('<circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>'),
   back:lineIcon('<path d="m14 6-6 6 6 6"/>'),
   next:lineIcon('<path d="m10 6 6 6-6 6"/>'),
   lock:lineIcon('<rect x="5" y="10" width="14" height="10" rx="3"/><path d="M8 10V8a4 4 0 1 1 8 0v2m-4 4v2"/>'),
@@ -1599,10 +1730,9 @@ const cast = {adam:"Адам", alia:"Алия", bird:"Птичка"};
 const routeImage = (name, alt, cls = "") => `<figure class="route-art ${cls}">${skyImage(`route/${name}`,alt)}</figure>`;
 const ar = (text, cls="") => `<span class="ar ${cls}" lang="ar" dir="rtl">${text}</span>`;
 
-let audioTimer, captionTimer, audioStatus, audioTrigger, previewMouth;
+let audioTimer, captionTimer, audioStatus, audioTrigger;
 function clearAudioStatus(){
   clearTimeout(audioTimer);
-  previewMouth?.end(); previewMouth = null;
   if(audioStatus) audioStatus.textContent = "";
   audioTrigger?.removeAttribute("data-audio-active");
   audioStatus = audioTrigger = null;
@@ -1621,23 +1751,17 @@ function voiceCaption(text, ms){
 }
 function showRecordingStatus(what, slow, trigger, preview = 0){
   clearAudioStatus();
-  const button = trigger || Array.from(scr.querySelectorAll("[data-rec], [data-a=kSnd], [data-a=kSlow]")).find(el =>
-    el.dataset.rec === what || el.dataset.a === (slow ? "kSlow" : "kSnd"));
+  const button = trigger || Array.from(scr.querySelectorAll("[data-rec]")).find(el => el.dataset.rec === what);
   const group = button?.closest(".audio-group") || scr.querySelector(".audio-group");
   audioStatus = group?.querySelector(".audio-status");
   const text = `${slow ? "Медленное чтение" : "Демо аудио"} · запись чтеца пока недоступна`;
-  if(preview){
-    const rate = slow ? SPEECH_RATE * 0.85 : SPEECH_RATE;
-    previewMouth = characterMotion.speak(audioCharacterSlot(trigger),ttsClean(what || "ар-Рахман"),{rate});
-    audioTimer = setTimeout(clearAudioStatus, preview);
-  }
   if(!audioStatus){ voiceCaption(text, 2000); return; }
   if(button && group.contains(button)){
     audioTrigger = button;
     audioTrigger.setAttribute("data-audio-active","");
   }
   audioStatus.textContent = text;
-  if(!preview) audioTimer = setTimeout(clearAudioStatus, 2000);
+  audioTimer = setTimeout(clearAudioStatus, preview || 2000);
 }
 
 function lessonText(lines){
@@ -1646,7 +1770,7 @@ function lessonText(lines){
 function character(person, slot = "main"){
   const [width,height] = characterMotion.sizes[person];
   return `<div class="character-stage" data-character="${person}" data-motion-slot="${slot}">
-    ${skyImage(`characters/${person}`,cast[person],"full-character")}
+    ${skyImage(`characters/motion/${person}-rest`,cast[person],"full-character")}
     <canvas width="${width}" height="${height}" aria-hidden="true"></canvas>
   </div>`;
 }
@@ -1674,10 +1798,10 @@ function modeNav(extraClass = ""){
     <a class="mode-switch" href="./Zungara — взрослый макет.html">Во взрослый режим ${icons.next}</a>
   </nav>`;
 }
-const tabs = [["home","Главная"],["world","Мир"],["collection","Коллекция"]];
+const tabs = [["home","Главная"],["world","Мир"],["collection","Коллекция"],["cabinet","Кабинет","profile"]];
 function nav(current = S.screen){
-  return `<nav class="bottom-nav" aria-label="Разделы">${tabs.map(([id,label]) =>
-    `<button data-a="nav" data-to="${id}" ${current === id ? 'aria-current="page"' : ""}>${icons[id]}<span>${label}</span></button>`).join("")}</nav>`;
+  return `<nav class="bottom-nav" aria-label="Разделы">${tabs.map(([id,label,icon = id]) =>
+    `<button data-a="nav" data-to="${id}" ${current === id ? 'aria-current="page"' : ""}>${icons[icon]}<span>${label}</span></button>`).join("")}</nav>`;
 }
 function frame(title, body, bottom="", options={}){
   const head = options.head || "";
@@ -1705,6 +1829,34 @@ function vNameSetup(){
 }
 function vHome(){
   return routeAtlas(true);
+}
+function vCabinet(){
+  const praised = childPraised();
+  const assignments = assignedLessons();
+  const current = currentLesson();
+  return `<header class="atlas-header">${modeNav("atlas-header-inner")}</header>
+    <main class="atlas">
+      <div class="atlas-inner cabinet-inner">
+        <h1 class="atlas-title">Мой кабинет</h1>
+        <section class="cabinet-section" aria-labelledby="cabinet-praise">
+          <h2 id="cabinet-praise">${icons.heart} Похвала от родных</h2>
+          ${praised ? '<p class="cabinet-praise"><strong>Родные тебя похвалили!</strong></p>'
+            : '<p class="cabinet-empty">Здесь появится похвала от родных.</p>'}
+        </section>
+        <section class="cabinet-section" aria-labelledby="cabinet-tasks">
+          <h2 id="cabinet-tasks">${icons.checklist} Задания от родных</h2>
+          ${assignments.length ? `<ul class="cabinet-lessons">${assignments.map(lesson => {
+            const done = Object.hasOwn(route.completed, lesson.id);
+            return `<li>
+              <h3>${esc(lesson.title)}</h3><p>${esc(lesson.instruction)}</p>
+              ${done ? '<p class="cabinet-state">Выполнено</p>'
+                : lesson !== current ? '<p class="cabinet-state">Откроется после предыдущих уроков</p>'
+                : `<button class="kbtn" data-a="openLesson" data-id="${esc(lesson.id)}">${route.runs[lesson.id] ? "Продолжить задание" : "Открыть задание"}</button>`}
+            </li>`;
+          }).join("")}</ul>` : '<p class="cabinet-empty">Пока заданий нет.</p>'}
+        </section>
+      </div>
+    </main>${nav()}`;
 }
 function beginLabel(){
   if(report) return "На карту";
@@ -1763,6 +1915,17 @@ function vTask(){
   const U = K.u, E = U.E;
   const passage = K.phase === "check" ? activeStep().passage : null;
   if(passage && !activeRun().passageReady) return vPassage(passage);
+  if(E.kind === "listen" || E.kind === "dict"){
+    return frame(K.phase === "ret" ? "Повторение" : activeLesson().title,`<div class="game-panel">
+      ${studyScene("adam",`<h1>${sp(E.q)}</h1>`,"task-prompt")}
+      <section class="demo-task" aria-labelledby="recording-unavailable">
+        <h2 id="recording-unavailable">Запись недоступна</h2>
+        <p>Можно продолжить демо. За это задание звезда не начисляется.</p>
+        <fieldset disabled aria-label="Варианты для задания с записью">${kTaskBody(E,U)}</fieldset>
+      </section></div>`, kBtn("skipRecording","Продолжить демо"),
+      {head:studyProgress(K.phase === "check" ? taskHeading() : ""),back:"goMap",right:voiceBtn(),
+        cls:`study-screen task task-${E.kind}`});
+  }
   const copy = (U.say || []).map(l => sp(typeof l === "function" ? l() : l));
   if(!U.say){
     qq(E.q);
@@ -1773,11 +1936,11 @@ function vTask(){
     const spoken = t => /^«Бисмилл/.test(t) ? {rec:t,wait:2000} : t;
     qq(...E.pairs.map(p => p.l), ...U.m.right.map(i => spoken(E.pairs[i].r)));
   }
-  const audio = ["listen","dict","find"].includes(E.kind);
-  const listening = ["listen","dict"].includes(E.kind);
-  const controls = audio ? audioGroup(`<div class="task-audio">${listening ? kAudio(U) : recChip(E.rec)}${againChip()}${listening ? '<button class="kchip" data-a="kSlow">Медленнее</button>' : ""}</div>`) : "";
+  const audio = E.kind === "find";
+  const controls = audio ? audioGroup(`<div class="task-audio">${recChip(E.rec)}${againChip()}</div>`) : "";
   const hint = U.hintName && !copy.length ? ["Посмотри, как выглядит имя."] : copy;
   const helper = U.stage !== 2 || U.done ? hint : ["Вариантов стало меньше. Попробуй ещё раз."];
+  if(helper !== copy){ KQ = []; qq(...helper); }
   const wrong = U.no !== null || U.m?.bad != null;
   const feedback = U.done ? " solved" : wrong ? " error" : "";
   const marker = U.done ? I.ok : wrong ? '<span class="feedback-marker" aria-hidden="true">!</span>' : I.bulb;
@@ -1786,48 +1949,54 @@ function vTask(){
   const footer = (passage ? studyBack("kPassageBack","Вернуться к объяснению") : "") +
     (U.done ? kBtn("kNext","Дальше") : kBtn("kHelp",`${I.bulb} Птичка, помоги`,"soft", U.show || U.stage >= 3 ? "disabled" : ""));
   const sample = U.hintName ? `<div class="khint"><div class="kname ${U.hintFresh ? "kw" : ""}">${NAME_AR}</div></div>` : "";
-  const joined = U.d ? `<div class="ar kjoined kdict-output">${U.d.slots.length ? "ال" + U.d.slots.map(g => U.d.grid[g]).join("") : ""}</div>` : "";
   const prompt = `<h1>${E.q}</h1>`;
+  const match = E.kind === "match";
   return frame(K.phase === "ret" ? "Повторение" : activeLesson().title,`<div class="game-panel">
     ${studyScene(person,prompt,"task-prompt")}${controls}
+    ${match ? '<p class="pair-instruction">Сначала выбери ситуацию</p>' : ""}
     ${kTaskBody(E,U)}
-    <div class="task-response">${joined}${sample}
-    <div class="answer-status" aria-live="polite">${helper.length ? `<div class="feedback${feedback}"><span class="answer-mark">${marker}</span>${lessonText(helper)}</div>` : ""}</div></div>
-    ${audio ? "" : `<div class="task-repeat">${againChip()}<p class="voice-caption" role="status"></p></div>`}</div>`,footer,
+    <div class="task-response${match ? " pair-feedback" : ""}">${sample}
+    <div class="answer-status" aria-live="polite">${helper.length ? `<div class="feedback${feedback}"><span class="answer-mark">${marker}</span>${lessonText(helper)}</div>` : ""}</div>
+    ${match ? `${againChip()}<p class="voice-caption" role="status"></p>` : ""}</div>
+    ${audio || match ? "" : `<div class="task-repeat">${againChip()}<p class="voice-caption" role="status"></p></div>`}</div>`,footer,
     {head:studyProgress(K.phase === "check" ? taskHeading() : ""),back:"goMap",right:voiceBtn(),
       cls:`study-screen task task-${E.kind}`,inlineCaption:!audio});
 
 }
 function lessonResult(){
-  const {lesson, stars} = K.lessonResult;
+  const {lesson, stars, demo = 0} = K.lessonResult;
   const total = lessonTasks(lesson).length;
-  return {lesson, stars, total, praise:stars === total ? "Отлично! Ты справил" + G("ся", "ась") + " самостоятельно." :
+  return {lesson, stars, total, demo, praise:demo && stars + demo === total ?
+    `Ты ${G("прошёл","прошла")} этот этап!` : stars === total ? "Отлично! Ты справил" + G("ся", "ась") + " самостоятельно." :
     `Ты ${G("прошёл","прошла")} этот этап! Трудное можно повторить с карты.`};
 }
 function resultStars(stars, total){
   return `<p class="stage-stars">${STAR} Звёзды <b data-stage-stars>${stars}</b> из ${total}</p>`;
 }
 function vLessonResult(){
-  const {lesson, stars, total, praise} = lessonResult();
+  const {lesson, stars, total, demo, praise} = lessonResult();
   const next = currentLesson();
   return frame("Этап пройден",`
     <section class="stage-result-card"><div class="reward-medal">${I.ok}</div>
-      <h1>${lesson.title}</h1>${resultStars(stars,total)}<p>${praise}</p>
+      <h1>${lesson.title}</h1>${resultStars(stars,total)}${demoNote(demo)}<p>${sp(praise)}</p>
     </section>
     ${next ? studyScene("bird",`<p>Доступен следующий этап</p><strong>${next.title}</strong>`,"next-scene")
       : studyScene("bird",`<p>Модуль пройден</p><strong>Ар-Рахман в коллекции</strong>`,"next-scene")}`,
-    kBtn("goMap","На карту"),{back:"goMap",cls:"stage-result"});
+    (next ? kBtn("begin","Следующий этап") : kBtn("goCollection","В коллекцию")) +
+    kBtn("goMap","На карту","secondary"),{back:"goMap",right:voiceBtn(),cls:"stage-result"});
 }
 function vReward(){
   const {lesson, stars, total} = lessonResult();
   return frame("Модуль пройден",`
-    <section class="reward-panel module-reward"><h1>Ты молодец!</h1>
+    <section class="reward-panel module-reward"><h1>${sp("Ты молодец!")}</h1>
       <p class="stage-finish">${lesson.title} · ${stars} из ${total} звёзд</p>
       <p class="reward-count">${STAR} <b data-stars>${report.stars}</b> из 10 звёзд за модуль</p>
-      <p>Имя ар-Рахман теперь в твоей коллекции.</p>
-      <p class="reward-feedback">${esc(report.praise)}</p></section>
-    <figure class="reward-art">${skyImage("reward","Птичка у фонтана")}</figure>`,
-    kBtn("goMap","На карту","gold-action"),{back:"goMap",nav:true,cls:"module-finish"});
+      <p>${sp("Имя ар-Рахман теперь в твоей коллекции.")}</p>
+      <p class="reward-feedback">${esc(sp(report.praise))}</p></section>
+    ${demoNote(demoCount())}
+    <figure class="reward-art">${skyImage("reward","Птичка у фонтана")}</figure>
+    ${kBtn("goMap","На карту","gold-action")}`,
+    "",{back:"goMap",right:voiceBtn(),nav:true,cls:"module-finish"});
 }
 function vMap(){
   return routeAtlas(false);
@@ -1845,7 +2014,7 @@ function routeAtlas(home){
   <main class="atlas ${home ? 'home-hero' : 'module-map'}">
     <div class="atlas-inner">
       ${home ? `<div class="atlas-greeting"><h1 class="home-hello">Ас-саляму алейкум${K.name ? `, <bdi>${NM()}</bdi>` : ""}!</h1>
-        ${K.name ? '<button class="atlas-profile" type="button" data-a="editName">' + icons.parent + '<span>Изменить имя</span></button>' : ""}</div>` : '<h1 class="atlas-title">Учебная карта</h1>'}
+        ${K.name ? '<button class="atlas-profile" type="button" data-a="editName">' + icons.profile + '<span>Изменить имя</span></button>' : ""}</div>` : '<h1 class="atlas-title">Учебная карта</h1>'}
       ${home && K.name && childPraised() ? `<p class="praised" role="status">${icons.heart} Родные тебя похвалили!</p>` : ""}
       <div class="atlas-layout"><div class="atlas-course">
         <section class="atlas-module" aria-labelledby="atlas-name">
@@ -1905,10 +2074,11 @@ function vCollection(){
     <div class="collection-grid${report ? "" : " preview"}">
     ${report ? `<button class="collect opened" data-a="openCard">${ar(NAME_AR)}<strong>Ар-Рахман</strong><small>Милостивый</small><span class="tiny-stars">${STAR}<b data-stars>${report.stars}</b> из 10</span></button>` : `<article class="collect locked">${icons.lock}<strong>Первое имя</strong></article>`}
     ${Array.from({length:report ? 5 : 2},() => `<article class="collect locked" aria-label="Закрытое имя">${icons.lock}<span aria-hidden="true">?</span></article>`).join("")}
-    </div>${reviewLink()}`,"",{nav:true,cls:"collection"});
+    </div>${demoNote(demoCount())}${reviewLink()}`,"",{nav:true,cls:"collection"});
 }
 function vCard(){
   return frame("Мои имена",`${nameCard()}<div class="card-stars">${STAR}<b data-stars>${report.stars}</b> из 10</div>
+    ${demoNote(demoCount())}
     <div class="keepsake"><h2>Открытка для родных</h2>${ar("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ","pbas")}
       ${playback(recChip("басмала"))}<p>«Бисмилляхи-р-Рахмани-р-Рахим»</p></div>`, kBtn("goCollection","В коллекцию"),{back:"goCollection",cls:"card-view"});
 }
@@ -1920,6 +2090,7 @@ function childReportSnapshot(){
     reviewNote:report?.hard || "",
     stars:kStars(),
     total:KT.length,
+    demo:demoCount(),
     lessons:LESSONS.map(lesson => ({
       id:lesson.id,
       title:lesson.title,
@@ -1937,59 +2108,110 @@ function reviewLink(){
 }
 function vReview(){
   const ids = route.retry?.ids.slice(route.retry.pos) || pendingTasks().slice(0,3);
+  const topics = ids.map(id => taskData[id].acc);
+  const spokenTopics = topics.map((topic, i) => {
+    const phrase = topic.charAt(0).toLowerCase() + topic.slice(1);
+    if(i === 0) return "Повторим: " + phrase + (topics.length > 1 ? "," : ".");
+    if(i === topics.length - 1) return "И " + phrase + ".";
+    return phrase + ",";
+  });
   return frame("Повторение",`<h1>Вспомним трудное</h1>
-    ${studyScene("bird",lessonText([sp(`Повторим: ${kJoin(ids.map(id => taskData[id].acc))}.`),
+    ${qq(...spokenTopics)}${studyScene("bird",lessonText([`Повторим: ${kJoin(topics)}.`,
       sp("Попробуй самостоятельно, чтобы вернуть звезду.")]),"next-scene")}`,
     kBtn("startReview",route.retry ? "Продолжить" : "Начать"),{back:"goMap",cls:"retry",right:voiceBtn()});
 }
 function vReviewDone(){
-  const {correct,total} = K.retryResult;
-  return frame("Повторение",`<h1>${correct === total ? "Получилось!" : "Попытка закончена"}</h1>
-    <div class="review-result"><p>Самостоятельно решено <strong>${correct} из ${total}</strong>.</p>
+  const {correct,total,skipped} = K.retryResult;
+  return frame("Повторение",`<h1>${total && correct === total ? "Получилось!" : "Попытка закончена"}</h1>
+    <div class="review-result">${total ? `<p>Самостоятельно решено <strong>${correct} из ${total}</strong>.</p>` : ""}
+    ${demoNote(skipped)}
     ${correct < total ? "<p>С карты можно попробовать ещё раз.</p>" : ""}</div>
     ${routeImage("review","Птичка летит к открытым воротам сада")}`,kBtn("goMap","На карту"),{back:"goMap",cls:"retry"});
 }
 
 const views = {nameSetup:vNameSetup,home:vHome,map:vMap,kLearn:vLearn,kTask:vTask,lessonResult:vLessonResult,
-  reward:vReward,world:vWorld,collection:vCollection,card:vCard,
+  reward:vReward,world:vWorld,collection:vCollection,cabinet:vCabinet,card:vCard,
   review:vReview,reviewDone:vReviewDone};
-function enterCharacterScene(){
-  const U = K.u;
-  if(S.screen === "kTask" && !U.done){
-    if(U.E.kind === "find") characterMotion.play("read", "whole-line", "main", "rtl");
-    else characterMotion.play("enter", "task");
-  } else if(S.screen === "kLearn"){
-    const read = activeStep().read;
-    if(read === "writing") characterMotion.play("direction", "whole-name", "main", "rtl");
-    else if(read === "meaning") characterMotion.play("illustration", "kitten", "main", "low");
-    else if(read !== "deed-choice") characterMotion.play("enter", read);
-  } else if(S.screen === "lessonResult") characterMotion.play("success", "lesson-complete");
+
+function rememberKidScreen(replace = false){
+  const inLesson = S.screen === "kLearn" || S.screen === "kTask";
+  const screen = inLesson ? (K.phase === "ret" ? "retryTask" : "study") : S.screen;
+  const lesson = screen === "study" ? K.lessonId :
+    screen === "lessonResult" || screen === "reward" ? K.lessonResult.lesson.id : null;
+  const previous = history.state?.zungaraKid;
+  if(previous?.screen === screen && previous.lesson === lesson) return;
+  const method = replace || !previous ? "replaceState" : "pushState";
+  history[method]({...history.state, zungaraKid:{screen, lesson}},"");
 }
 
-function reactToAudio(){
+function restoreKidScreen(entry){
+  stopAll();
+  K.sub = {};
+  K.u = null;
+  K.phase = "check";
+  K.lessonId = null;
+  K.speakNow = false;
+  if(!K.name){ S.screen = "nameSetup"; return; }
+  const screen = entry?.screen;
+  const lesson = LESSONS.find(item => item.id === entry?.lesson);
+  const run = lesson && route.runs[lesson.id];
+  const summary = lesson && route.completed[lesson.id];
+  if(screen === "study" && lesson?.steps[run?.pos] &&
+      (lesson === currentLesson() || Object.hasOwn(route.completed,lesson.id))){
+    K.lessonId = lesson.id;
+    const step = activeStep();
+    S.screen = step.task ? "kTask" : "kLearn";
+    if(step.task) restoreTask(run.task);
+  } else if(screen === "retryTask" && taskData[route.retry?.ids?.[route.retry.pos]]){
+    K.phase = "ret";
+    S.screen = "kTask";
+    restoreTask(route.retry.task);
+  } else if(summary && ["study","lessonResult","reward"].includes(screen)){
+    K.lessonResult = {lesson, stars:summary.stars ?? lessonScore(lesson), demo:summary.demo || 0};
+    S.screen = screen === "reward" && report ? "reward" : "lessonResult";
+  } else if(screen === "reviewDone" && route.retryResult){
+    K.retryResult = route.retryResult;
+    S.screen = screen;
+  } else if(["home","nameSetup","map","world","collection","cabinet"].includes(screen) ||
+      (screen === "card" && report) || (screen === "review" && (route.retry || pendingTasks().length))){
+    S.screen = screen;
+  } else {
+    S.screen = screen === "study" || screen === "retryTask" ? "map" : "home";
+  }
+}
+function enterCharacterScene(){
+  if(S.screen === "lessonResult") characterMotion.play("joy", null);
+  else if(S.screen === "kTask" && K.u.E.kind === "find" && !K.u.done){
+    guideReading();
+  }else if(S.screen === "kLearn"){
+    const read = activeStep().read, page = activeRun().readPage || 0;
+    if(read === "sound" && !page) characterMotion.play("point", ".lesson-intro .lesson-copy p:first-child", "main", {markTarget:false});
+    if(read === "writing" && !page) characterMotion.play("read", ".writing-scene .scene-name .ar", "main", {follow:false});
+    if(read === "meaning" && !page) characterMotion.play("look", ".meaning-scene .kitten-art");
+    if((read === "meaning" || read === "mercy") && page === 2) guideReading();
+    if(read === "mercy" && !page) characterMotion.play("look", '.mercy-statements [data-target="one"]');
+  }
+}
+
+function guideReading(){
+  const line = scr.querySelector(".kfind,.kayah");
+  if(line) characterMotion.play("read", ".kfind,.kayah", line.matches(".kfind") ? "main" : "reading-audio", {follow:false});
+}
+
+function reactToAudio(trigger){
   if(!["kLearn","kTask"].includes(S.screen)) return;
-  const kind = K.u?.E.kind;
-  const read = S.screen === "kLearn" ? activeStep().read : null;
-  if(kind === "find") characterMotion.play("read", "whole-line", "main", "rtl");
-  else if(kind === "dict" || kind === "listen" || read === "sound" || read === "everyday"){
-    characterMotion.play("listen", "audio");
+  if(scr.querySelector(".kfind,.kayah")) guideReading();
+  else if(trigger?.matches("[data-rec]")){
+    characterMotion.play("look", `[data-a="${trigger.dataset.a}"]`, audioCharacterSlot(trigger), {markTarget:false,follow:false});
   }
 }
 
 function reactToHint(wrong = false){
   const U = K.u;
-  if(U.show || U.stage >= 3){
-    const shown = scr.querySelector(":is(.kopt,.kword,.kmi,.kgl).pulse:enabled");
-    const target = shown ? Object.values(shown.dataset).join("-") : "task";
-    characterMotion.play("hint-answer", target, "main", "low");
-  } else if(U.stage === 2){
-    characterMotion.play("hint-narrow", "remaining-options", "main", "retry");
-  } else {
-    const target = U.E.kind === "find" ? "whole-line"
-      : U.pulseAudio || U.E.kind === "dict" ? "audio"
-      : U.hintName ? "example-name" : "task";
-    characterMotion.play(wrong ? "retry" : "hint-review", target, "main", "retry");
-  }
+  const target = U.show || U.stage >= 3 ? ":is(.kopt,.kword,.kmi,.kgl).pulse:enabled"
+    : U.stage === 2 ? null : U.E.kind === "find" ? ".kfind"
+    : U.hintName ? ".khint .kname" : ".answer-status .feedback";
+  characterMotion.play(wrong || U.stage === 2 ? "feedback" : "look", target, "main", {follow:false});
 }
 
 let lastContext = "";
@@ -2002,7 +2224,8 @@ function render(){
   const keyboardFocus = current?.matches(":focus-visible");
   const attributes = current instanceof HTMLButtonElement && scr.contains(current) ?
     [...current.attributes].filter(a => a.name.startsWith("data-")).map(a => `[${a.name}="${CSS.escape(a.value)}"]`).join("") : "";
-  const oldScroll = scr.querySelector("main")?.scrollTop || 0;
+  const oldMain = scr.querySelector("main");
+  const oldScroll = oldMain?.scrollTop || 0;
   KQ = [];
   scr.dataset.screen = S.screen;
   scr.innerHTML = views[S.screen]();
@@ -2027,14 +2250,16 @@ function render(){
     const next = keyboardFocus && S.screen === "map" ? main?.querySelector('[aria-current="step"]') : main;
     (next || main)?.focus({preventScroll:true});
   }
+  else if(oldMain && current === oldMain) main?.focus({preventScroll:true});
   else if(attributes){
     const btn = scr.querySelector(`button${attributes}:not(:disabled)`);
     if(btn) btn.focus({preventScroll:true});
     else if(keyboardFocus){
       const next = scr.querySelector('[data-a="kNext"]')
+        || (current.dataset.a === "kMR" && scr.querySelector('[data-a="kML"]:enabled'))
         || scr.querySelector(`button[data-a="${CSS.escape(current.dataset.a || "")}"]:enabled`)
         || main;
-      next?.focus({preventScroll:true});
+      next?.focus();
     }
   }
   if(change){
@@ -2061,11 +2286,12 @@ function updateCover(){
     <ol class="cover-route" aria-label="Маршрут модуля">${LESSONS.map(lesson =>
       `<li ${lesson === selected ? 'aria-current="step"' : ""}>${lesson.title}</li>`).join("")}</ol>`;
 }
-function kGo(screen){
+function kGo(screen, replace = false){
   stopAll();
   S.screen = screen;
   K.sub = {};
   K.speakNow = true;
+  rememberKidScreen(replace);
   render();
 }
 
@@ -2082,23 +2308,35 @@ const KA = {
   kPassageNext(){ activeRun().passageReady = true; turnStudyPage(); },
   kPassageBack(){ activeRun().passageReady = false; turnStudyPage(); },
   kAgain(el){
-    reactToAudio();
+    reactToAudio(el);
     sayQ(K.lastQ.slice(), el);
   },
   kSlow(el){
     stopSpeech();
-    reactToAudio();
-    const E = K.u?.E;
-    showRecordingStatus(el.dataset.rec || (E?.kind === "dict" ? "«ар — рах — ман»" : E?.snd), true, el, 2000);
+    reactToAudio(el);
+    showRecordingStatus(el.dataset.rec, true, el, 2000);
   },
-  kRec(el){ stopSpeech(); reactToAudio(); showRecordingStatus(el.dataset.rec, false, el, 1700); },
-  kSnd(el){ stopSpeech(); reactToAudio(); showRecordingStatus(K.u.E.snd || "«ар-Рахман»", false, el, 1700); },
+  kRec(el){ stopSpeech(); reactToAudio(el); showRecordingStatus(el.dataset.rec, false, el, 1700); },
+  skipRecording(){
+    const E = K.u?.E;
+    if(!E || (E.kind !== "listen" && E.kind !== "dict")) return;
+    route.demo ||= {};
+    route.demo[E.id] = true;
+    if(K.phase === "ret"){
+      (route.retry.skipped ||= []).push(E.id);
+      nextRetryStep();
+    } else {
+      const run = activeRun();
+      (run.demo ||= {})[E.id] = true;
+      nextLessonStep();
+    }
+  },
   kPart(el){
     const i = +el.dataset.i;
     K.sub.pi = i;
     stopSpeech();
     render();
-    characterMotion.play("letter", "part-" + i, "main", i < 3 ? "far" : "near");
+    characterMotion.play("point", `[data-a="kPart"][data-i="${i}"]`);
     const selected = scr.querySelector('[data-a="kPart"][aria-pressed="true"]');
     sayQ([{rec:PARTS[i].nm, wait:1300}, PARTS[i].ex], selected);
   },
@@ -2110,7 +2348,7 @@ const KA = {
       button.classList.toggle("in", button === el);
       button.setAttribute("aria-pressed",String(button === el));
     });
-    characterMotion.play("compare", t.ar, "twins", i === 0 ? "near" : "far");
+    characterMotion.play("point", `[data-a="kTwin"][data-i="${i}"]`, "twins");
     sayQ([{rec:t.nm, wait:1300, trigger:el}, t.d]);
   },
   kMercyFocus(el){
@@ -2119,9 +2357,7 @@ const KA = {
     K.sub.mercyFocus = target;
     scr.querySelectorAll('[data-a="kMercyFocus"]').forEach(button =>
       button.setAttribute("aria-pressed", String(button === el)));
-    const lower = ["ninety-nine","family","kitten"].includes(target);
-    const gesture = target === "nest" ? "far" : target === "kitten" ? "near" : lower ? "low" : "high";
-    characterMotion.play("explore", target, inGallery ? "care" : "main", gesture);
+    characterMotion.play("look", `[data-a="kMercyFocus"][data-target="${target}"]`, inGallery ? "care" : "main");
   },
   kDeed(el){
     const changed = K.deed !== +el.dataset.i;
@@ -2130,7 +2366,7 @@ const KA = {
     if(report) report.deed = K.deed;
     persist();
     render();
-    if(changed) characterMotion.play("warm", "deed-" + K.deed);
+    if(changed) characterMotion.play("look", `[data-a="kDeed"][data-i="${K.deed}"]`);
     sayQ(["Хороший выбор! Потом расскажешь, как получилось?"]);
   },
   kPick(el){ const U = K.u; if(!U || U.done) return; const i = +el.dataset.i; if(i === 0) kFinish(); else kWrong(i); },
@@ -2143,14 +2379,14 @@ const KA = {
     if(!U.show){ U.say = null; U.extra = null; }
     if(U.step >= E.steps.length){ U.doneFresh = true; kFinish(); return; }
     render();
-    characterMotion.play("letter-added", "assembly-" + U.step, "main", "low");
+    characterMotion.play("feedback", ".kbuilt");
   },
   kML(el){
     const U = K.u, i = +el.dataset.i;
     if(!U || U.done || U.m.selL === i) return;
     U.m.selL = i;
     render();
-    characterMotion.play("select-card", "situation-" + i, "main", i === 0 ? "high" : "low");
+    characterMotion.play("feedback", `[data-a="kML"][data-i="${i}"]`);
   },
   kMR(el){
     const U = K.u; if(!U || U.done) return;
@@ -2161,7 +2397,7 @@ const KA = {
       if(M.done.size === 3){ kFinish(); return; }
       if(U.show || U.stage >= 3) kTogether();
       render();
-      characterMotion.play("success", "pair-" + r);
+      characterMotion.play("feedback", `[data-a="kMR"][data-i="${r}"]`);
       return;
     }
     M.bad = r; M.badL = M.selL; M.selL = null; kWrong(r);
@@ -2180,7 +2416,7 @@ const KA = {
     if(performance.now() - U.t0 < 600) return;   /* второй клик по «Дальше» прошлого экрана — не просьба о помощи */
     U.miss = true;   /* «Птичка, помоги» — как ошибка: звезды нет, задание вернётся */
     if(K.phase !== "check"){ kShowAnswer(); render(); reactToHint(); return; }
-    if(U.stage < 2){ U.stage = 2; if(kRemoveOne(null)) return; }
+    if(U.stage < 2){ U.stage = 2; if(kRemoveOne(null)) return; K.speakNow = true; }
     else { U.stage = 3; kTogether(); U.say = ["Сделаем вместе"]; U.extra = []; K.speakNow = true; }
     render();
     reactToHint();
@@ -2227,7 +2463,7 @@ const KA = {
 };
 scr.addEventListener("click", e => {
   const btn = e.target.closest("button[data-a]");
-  if(btn && !btn.disabled) characterMotion.fromClick(e, () => KA[btn.dataset.a]?.(btn));
+  if(btn?.matches(":enabled")) characterMotion.fromClick(e, () => KA[btn.dataset.a]?.(btn));
 });
 scr.addEventListener("input", e => {
   const input = e.target;
@@ -2250,14 +2486,36 @@ scr.addEventListener("submit", e => {
     const gender = new FormData(e.target).get("gender");
     if(gender) K.g = gender;
     persist();
-    kGo("home");
+    kGo("home",true);
   }
 });
 window.addEventListener("storage", event => {
-  if([CHILD_ASSIGNMENTS_KEY,CHILD_PRAISE_KEY].includes(event.key) && ["home","map"].includes(S.screen)) render();
+  if([CHILD_ASSIGNMENTS_KEY,CHILD_PRAISE_KEY].includes(event.key) && ["home","map","cabinet"].includes(S.screen)) render();
 });
 if(report && saved.route?.version !== route.version) persist();
 else publishChildReport();
-characterMotion.preload();
+restoreKidScreen(history.state?.zungaraKid);
+rememberKidScreen(true);
 render();
+if(S.screen === "home" || S.screen === "nameSetup") characterMotion.preload("adam");
+
+function restoreKidHistory(){
+  stopAll();
+  const latest = readLocal();
+  if(latest.route?.version === route.version){
+    route = latest.route;
+    report = latest.report || null;
+    K.name = latest.profile?.name || K.name;
+    K.g = latest.profile?.g || K.g;
+    K.deed = route.deed;
+  }
+  restoreKidScreen(history.state?.zungaraKid);
+  render();
+}
+window.addEventListener("popstate", restoreKidHistory);
+window.addEventListener("pagehide", stopAll);
+document.addEventListener("visibilitychange", () => { if(document.hidden) stopAll(); });
+window.addEventListener("pageshow", event => {
+  if(event.persisted) restoreKidHistory();
+});
 </script></body></html>

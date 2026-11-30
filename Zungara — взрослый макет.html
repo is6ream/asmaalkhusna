@@ -751,6 +751,7 @@ function readChildReport(raw){
   const count = (item,max) => Number.isInteger(item) && item >= 0 && item <= max;
   if (value?.format !== "zungara-child-progress-v1" || !text(value.name,120) || !value.name.trim() ||
       !count(value.total,100) || !value.total || !count(value.stars,value.total) ||
+      (value.demo !== undefined && !count(value.demo,value.total)) ||
       !Array.isArray(value.lessons) || value.lessons.length !== demoChildReport.lessons.length ||
       !value.lessons.every(lesson => typeof lesson?.id === "string" && /^[a-z]+$/.test(lesson.id) &&
         text(lesson.title,160) && lesson.title.trim() && typeof lesson.done === "boolean" &&
@@ -805,6 +806,7 @@ function childProgress(){
       ${childReport ? `<div class="child-praise">${childPraised(childReport)
         ? `<p class="child-praise-sent" id="child-praise-status" role="status" tabindex="-1">Похвала отправлена</p>`
         : `${primary("Похвалить","praise-child")}<p id="child-praise-status" role="status"></p>`}</div>` : ""}
+      ${data.demo ? `<p class="child-demo-note">Демозадания без проверки слуха — ${data.demo}. Запись недоступна.</p>` : ""}
       ${selected ? `<button type="button" class="secondary assignment-trigger" id="child-assignment-trigger" data-action="choose-assignment"
         aria-controls="child-assignment-form" aria-expanded="${assignmentOpen}">${assignmentOpen ? "Скрыть выбор задания" : "Отправить задание"}</button>` : ""}
       ${childReport ? '<p id="child-assignment-message" role="status" tabindex="-1"></p>' : ""}
