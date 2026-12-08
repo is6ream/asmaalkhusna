@@ -35,6 +35,11 @@ run(async makePage => {
     assert.equal(calls,2,'failed preparation retries in the background');
     await click(page,'Открыть историю');
     await click(page,'К игре');
+    await click(page,'Подсказка');
+    const hint = page.getByRole('status').filter({hasText:/капл/i});
+    await hint.first().waitFor();
+    assert.equal((await hint.allTextContents()).some(line => line.includes('Адам подсказывает')),people);
+    if (!people) assert.doesNotMatch((await hint.allTextContents()).join(' '), /Алия|Адам|Птичка/);
     const subjects = ['Капля','Яблоко',people?'Мальчик':'Плед',people?'Мягкая щётка':'Кувшин','Одеяло'];
     for (const [i,subject] of subjects.entries()) {
       await text(page,i+' из 5');

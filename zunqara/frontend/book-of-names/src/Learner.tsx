@@ -13,7 +13,7 @@ import type { ProfileStyle } from './account-types';
 import './collection.css';
 
 type Screen = 'map' | 'task' | 'lesson' | 'story' | 'gift' | 'found' | 'findings' | 'thanks' |
-  'review' | 'pending' | 'reward' | 'collection' | 'locked' | 'home' | 'services' | 'companion';
+  'review' | 'pending' | 'reward' | 'collection' | 'locked' | 'home' | 'services';
 type Props = { api: Api; profile: string; device: string; onError: (error: unknown) => void; logout: () => void;
   openProfile: (style: ProfileStyle) => void;
   platformTheme?: PlatformTheme; onPlatformTheme?: (theme: PlatformTheme) => void };
@@ -36,8 +36,7 @@ function stepScreen(attempt: Attempt): Screen {
   return attempt.currentStep?.id === 'thanks' ? 'findings' : 'gift';
 }
 
-const companions = { adam: 'Адам', aliya: 'Алия', bird: 'Птичка' } as const;
-type Companion = keyof typeof companions;
+const themeGuides: Record<Theme, string> = { paper: 'Алия', garden: 'Адам' };
 
 export function Learner({ api, profile, device, onError, logout, openProfile, platformTheme, onPlatformTheme }: Props) {
   const entry = useResource(api.entry, onError);
@@ -51,12 +50,7 @@ export function Learner({ api, profile, device, onError, logout, openProfile, pl
   const [feedback, setFeedback] = useState('');
   const [settings, setSettings] = useState(false);
   const [preference, setPreference] = useState(() => readPreference(profile));
-  const [companion, setCompanion] = useState<Companion | ''>(() => {
-    try {
-      const saved = localStorage.getItem('zungara.companion.' + profile);
-      return saved && Object.hasOwn(companions, saved) ? saved as Companion : '';
-    } catch { return ''; }
-  });
+  const guide = preference.people ? themeGuides[preference.theme] : undefined;
   const record = offline.record?.entry.plan.activeCourse?.code === 'names' ? offline.record : undefined;
   const downloaded = record && (!onlineAttempt || (onlineAttempt.id === record.attempt.id && onlineAttempt.version <= record.attempt.version)) ? record : undefined;
   const attempt = downloaded?.attempt ?? onlineAttempt;
@@ -183,9 +177,6 @@ export function Learner({ api, profile, device, onError, logout, openProfile, pl
   const sunny = screen === 'map' && !settings && preference.theme === 'garden' && rightCourse && firstLesson;
   const trailStep = pendingCompletion ? 'pending' : active || next?.kind === 'resume' ? 'resume' :
     next?.kind === 'assignment' ? 'assigned' : learned ? 'reward' : 'start';
-  const companionButton = preference.people && <button className="secondary" onClick={() => show('companion')}>
-    {companion ? 'Спутник · ' + companions[companion] : 'Выбрать спутника'}
-  </button>;
   const familyButton = <button className="plain" onClick={() => show('services')}>Занятия и задания семьи</button>;
   const back = screen === 'map' || collection ? undefined : () => {
     if (screen === 'story') show('lesson');
@@ -221,7 +212,7 @@ export function Learner({ api, profile, device, onError, logout, openProfile, pl
       onProfile={() => openProfile(platformTheme ? 'platform' : preference.theme)}
       menu={<>
         <button className="plain" onClick={() => setSettings(true)}>Настройки</button>
-        {companionButton}{familyButton}
+        {familyButton}
         {learned && offline.online && <button className="plain" onClick={() => openNext(cachedEntry)}>
           {trailStep === 'reward' ? 'Повторить урок' : 'Вернуться к уроку'}
         </button>}
@@ -242,6 +233,7 @@ export function Learner({ api, profile, device, onError, logout, openProfile, pl
         <span><strong>Показывать людей и животных</strong><small>Можно заменить их предметами и окружением.</small></span>
         <input type="checkbox" checked={preference.people} onChange={event => appearance({ ...preference, people: event.currentTarget.checked })} />
       </label>
+      {guide && <p className="muted">С тобой в этой теме — {guide}.</p>}
       <AutoDownloadSetting />
       {platformTheme && onPlatformTheme && <fieldset className="theme-picker"><legend>Тема платформы</legend>
         {(Object.keys(surroundings) as PlatformTheme[]).map(theme => <button key={theme} aria-pressed={theme === platformTheme}
@@ -281,7 +273,6 @@ export function Learner({ api, profile, device, onError, logout, openProfile, pl
           </section>}
           {offlineStatus}
           {error}
-          {companionButton}
           <nav className="kid-tabs panel" aria-label="Детские разделы">
             <span className="secondary" aria-current="page"><Icon name="map" />Карта</span>
             <button className="plain" onClick={() => show('collection')}><Icon name="bookmark" />Коллекция</button>
@@ -315,8 +306,8 @@ export function Learner({ api, profile, device, onError, logout, openProfile, pl
         <button className="primary bottom" onClick={() => show('gift')}>К игре</button>
       </div>}
       {screen === 'gift' && currentGift && <GiftScene key={currentGift} gift={currentGift} preference={preference}
-        count={unlocked.size} hint={gameHint && companion && preference.people
-          ? companions[companion] + ' подсказывает: ' + gameHint : gameHint} feedback={feedback} busy={action.busy}
+        count={unlocked.size} hint={gameHint && guide
+          ? guide + ' подсказывает: ' + gameHint : gameHint} feedback={feedback} busy={action.busy}
         error={action.error} onFind={() => answerGift(currentGift)}
         onSelect={() => setFeedback('')} onMiss={() => setFeedback('Попробуй ещё раз. Можно выбрать предмет, а затем коснуться цели.')}
         onPause={() => show('map')} onHint={() => action.run(async () => {
@@ -404,18 +395,6 @@ export function Learner({ api, profile, device, onError, logout, openProfile, pl
       </div>}
       {screen === 'services' && cachedEntry && <div className="screen stack">
         <ChildServices api={api} entry={cachedEntry} onError={onError} onBack={() => show('map')} />
-      </div>}
-      {screen === 'companion' && preference.people && <div className="screen stack">
-        <h1>Кто пойдёт с тобой?</h1>
-        <div className="choice-grid">
-          {(Object.keys(companions) as Companion[]).map(key => <button key={key} className="panel" aria-pressed={companion === key}
-            onClick={() => {
-              setCompanion(key);
-              try { localStorage.setItem('zungara.companion.' + profile, key); } catch { /* The current visit keeps the choice. */ }
-            }}><span className="mini-icon"><Icon name={key === 'bird' ? 'flower' : 'person'} /></span><strong>{companions[key]}</strong></button>)}
-        </div>
-        {companion && <p role="status">{companions[companion]} отправится вместе с тобой.</p>}
-        <button className="primary bottom" onClick={() => show('map')}>На карту</button>
       </div>}
       {!action.busy && !action.error && feedback && screen === 'thanks' && <p role="status" className="note">{feedback}</p>}
     </>}

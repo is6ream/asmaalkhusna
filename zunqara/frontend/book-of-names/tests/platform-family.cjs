@@ -28,16 +28,22 @@ run(async makePage => {
   await click(parent,'Назначить Ар-Рахман');
   await pair(parent, child);
   await heading(child,'Книга приключений');
-  await click(child,'Выбрать спутника');
-  await click(child,'Птичка');
-  await click(child,'На карту');
+  await child.evaluate(() => {
+    const profile = JSON.parse(sessionStorage.getItem('zungara.book.session')).learnerId;
+    localStorage.setItem('zungara.companion.' + profile, 'bird');
+  });
+  await child.reload();
+  await heading(child,'Книга приключений');
+  assert.equal(await button(child,'Выбрать спутника').count(),0);
   await click(child,'Настройки');
+  await text(child,'С тобой в этой теме — Алия.');
   await click(child,'Сад после дождя');
+  await text(child,'С тобой в этой теме — Адам.');
   await click(child,'Вернуться');
   await text(child,'Урок 1 · Задание от родителя');
   await button(child,'Ар-Рахман — От родителя').waitFor();
   await click(child,'Меню сада');
-  await button(child,'Спутник · Птичка').waitFor();
+  await button(child,'Настройки').waitFor();
   await child.keyboard.press('Escape');
   await click(child,'К заданию');
   await click(child,'Начать урок');
@@ -63,7 +69,7 @@ run(async makePage => {
   await click(child,'Вернуться');
   await click(child,'К игре');
   await click(child,'Подсказка');
-  await child.getByRole('status').filter({hasText:'Птичка подсказывает'}).waitFor();
+  await child.getByRole('status').filter({hasText:'Алия подсказывает'}).waitFor();
   const giftActions = ['Капля','Яблоко','Девочка','Мягкая щётка','Одеяло'];
   for (const [index, title] of giftActions.entries()) {
     await playGift(child,title);
