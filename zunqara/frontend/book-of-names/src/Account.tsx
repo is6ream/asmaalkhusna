@@ -26,11 +26,11 @@ export function CredentialsFields({ registering }: { registering: boolean }) {
 }
 
 type Props = {
-  api: Api; mode: Mode; appearance?: ProfileStyle; signedIn: (session: Session) => void;
+  api: Api; mode: Mode; appearance?: ProfileStyle; section?: import('./account-types').ProfileSection; signedIn: (session: Session) => void;
   onError: (error: unknown) => void; close: () => void; logout: () => void; switchMode: () => void;
 };
 
-export function Account({ api, mode, appearance, onError, signedIn, close, logout, switchMode }: Props) {
+export function Account({ api, mode, appearance, section, onError, signedIn, close, logout, switchMode }: Props) {
   const child = mode === 'child';
   const load = useCallback(async (signal: AbortSignal) => {
     const [profile, requests] = await Promise.all([api.account(signal), child ? api.receivedLinks(signal) : []]);
@@ -107,7 +107,7 @@ export function Account({ api, mode, appearance, onError, signedIn, close, logou
     <Header title={__PLATFORM__ ? 'Zungara' : 'Книга имён'} back={view === 'profile' ? close : () => show('profile')} />
     <div className="screen stack">
       <div className="mini-icon"><Icon name="person" /></div>
-      <h1 ref={titleRef} tabIndex={-1}>{view === 'register' ? 'Создать аккаунт' : view === 'login' ? 'Вход в аккаунт' : 'Мой профиль'}</h1>
+      <h1 ref={titleRef} tabIndex={-1}>{view === 'register' ? 'Создать аккаунт' : view === 'login' ? 'Вход в аккаунт' : section === 'family' ? 'Моя семья' : section === 'account' ? 'Для взрослых' : 'Мой профиль'}</h1>
       {view !== 'profile' ? <>
         <p>{view === 'register' ? child ? 'Попроси взрослого помочь с почтой и паролем. Твои уроки сохранятся.'
           : 'Уроки и сохранения войдут в новый аккаунт.' : 'Откроется профиль выбранного аккаунта.'}</p>
@@ -119,7 +119,7 @@ export function Account({ api, mode, appearance, onError, signedIn, close, logou
         {error && <Notice message={error} retry={refresh} />}
         {!profile && !error && <p role="status">Открываем профиль…</p>}
         {profile && <>
-          <div className="panel stack">
+          {section !== 'family' && <div className="panel stack">
             <h2>{child ? profile.displayName : profile.registered ? 'Аккаунт' : 'Гостевой профиль'}</h2>
             <p className="muted">{profile.registered ? profile.email : child ? 'Гостевой профиль' :
               'Создайте аккаунт, чтобы открыть свой прогресс на другом устройстве.'}</p>
@@ -131,7 +131,7 @@ export function Account({ api, mode, appearance, onError, signedIn, close, logou
               </select></label>
               <button className="primary" disabled={action.busy}>Сохранить профиль</button>
             </form>}
-          </div>
+          </div>}
           {child && <section className="stack" aria-label="Связь с семьёй">
             {profile.publicId && <div className="panel stack">
               <h2>Твой ID</h2>
@@ -145,7 +145,7 @@ export function Account({ api, mode, appearance, onError, signedIn, close, logou
                 catch { document.getElementById('child-public-id')?.focus(); }
               })}>Скопировать ID</button>
             </div>}
-            <div className="panel stack">
+            {section !== 'account' && <div className="panel stack">
               <div className="section-heading"><h2>Семья</h2>
                 <button className="plain" disabled={action.busy} onClick={() => { setSaved(undefined); refresh(); }}>Обновить заявки</button>
               </div>
@@ -158,15 +158,15 @@ export function Account({ api, mode, appearance, onError, signedIn, close, logou
                 <button className="primary" disabled={linkDisabled} onClick={() => void action.run(() => decide(item.id, true))}>Принять заявку</button>
                 <button className="secondary" disabled={linkDisabled} onClick={() => void action.run(() => decide(item.id, false))}>Отклонить заявку</button>
               </article>)}
-            </div>
+            </div>}
           </section>}
-          {!profile.registered && <>
+          {section !== 'family' && !profile.registered && <>
             <button className="primary" onClick={() => show('register')}>Создать аккаунт</button>
             <button className="secondary" onClick={() => show('login')}>Войти в свой аккаунт</button>
           </>}
-          <button className="plain" onClick={profile.registered ? logout : switchMode}>
+          {section !== 'family' && <button className="plain" onClick={profile.registered ? logout : switchMode}>
             {profile.registered ? 'Выйти из аккаунта' : child ? 'Выйти из детского режима' : 'Сменить режим'}
-          </button>
+          </button>}
         </>}
       </>}
       {notice && <p className="positive" role="status">{notice}</p>}

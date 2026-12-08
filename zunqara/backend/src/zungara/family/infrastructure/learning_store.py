@@ -68,9 +68,9 @@ class PostgresFamilyLearning:
         with self.engine.connect() as conn:
             require_family(conn, principal.account_id, family_id)
             return [dict(id=str(row.id), familyId=str(family_id), displayName=row.display_name,
-                         ageBand=row.age_band, avatarKey=row.avatar_key, canPair=row.child_account_id is None)
+                         namesTheme=row.names_theme, ageBand=row.age_band, avatarKey=row.avatar_key, canPair=row.child_account_id is None)
                     for row in conn.execute(select(Learner.id, Learner.display_name, Learner.age_band, Learner.avatar_key,
-                                                   Learner.child_account_id)
+                                                   Learner.child_account_id, Learner.names_theme)
                                             .where(Learner.family_id == family_id).order_by(Learner.created_at, Learner.id))]
 
     def add_child(self, principal, family_id, profile, key):
@@ -98,8 +98,9 @@ class PostgresFamilyLearning:
                 conn.execute(update(Learner).where(Learner.id == child_id).values(
                     display_name=profile["displayName"], age_band=profile["ageBand"], avatar_key=profile["avatarKey"],
                 ))
-                independent = conn.scalar(select(Learner.child_account_id).where(Learner.id == child_id))
-                return dict(id=str(child_id), familyId=str(family_id), canPair=independent is None, **profile)
+                independent, theme = conn.execute(select(Learner.child_account_id, Learner.names_theme)
+                                                  .where(Learner.id == child_id)).one()
+                return dict(id=str(child_id), familyId=str(family_id), canPair=independent is None, namesTheme=theme, **profile)
 
             return command(conn, principal, "family.edit_child", key, dict(childId=str(child_id), **profile), edit)
 

@@ -39,7 +39,9 @@ const matchSync = req => req.url().endsWith('/sync') && req.method() === 'POST';
       await p.getByRole('button',{name:new RegExp(name),pressed:true}).waitFor();
     }
     await p.getByRole('button',{name:/Юсуф/}).click();
-    await click(p,'Назначить Ар-Рахман');
+    await click(p,'Дать задание');
+
+    await click(p,'Отправить письмо');
     await text(p,'Назначено');
     await click(p,'Получить код для ребёнка');
     const code = await p.getByLabel('Одноразовый код').inputValue();
@@ -74,7 +76,7 @@ const matchSync = req => req.url().endsWith('/sync') && req.method() === 'POST';
     await click(c,'К игре');
     await text(c,'0 из 5');
     await click(c,'Подсказка');
-    await text(c,'Возьми голубую каплю под облаком. Отпусти её над растением.');
+    await c.getByRole('status').filter({hasText:'Возьми голубую каплю под облаком. Отпусти её над растением.'}).waitFor();
     await playGift(c,'Капля',{miss:true});
     await text(c,'0 из 5');
     await playGift(c,'Капля',{photo:path.join(out,'Капля у цветка.png')});

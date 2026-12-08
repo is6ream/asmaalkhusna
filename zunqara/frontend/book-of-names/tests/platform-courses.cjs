@@ -61,6 +61,8 @@ run(async makePage => {
   await parent.getByRole('button', {name:/Юсуф/}).click();
   await label(parent, 'Курс при входе ребёнка').selectOption({label:'Арабские буквы'});
   await text(parent, 'Активный курс · Арабские буквы');
+  await click(parent,'Дать задание');
+
   await click(parent, 'Назначить Алиф и ба');
   await text(parent, 'Назначено');
   await pair(parent, campus);
@@ -97,6 +99,8 @@ run(async makePage => {
   await text(parent,'За эту неделю завершённых уроков пока нет.');
   await label(parent,'Курс при входе ребёнка').selectOption({label:'Арабские буквы'});
   await text(parent,'Активный курс · Арабские буквы');
+  await click(parent,'Дать задание');
+
   await click(parent,'Назначить Алиф и ба');
   await pair(parent,library);
   await heading(library,'Путь по буквам');

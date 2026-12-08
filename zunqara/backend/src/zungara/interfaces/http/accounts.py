@@ -19,7 +19,12 @@ class Registration(StrictBody):
     password: SecretStr = Field(min_length=12, max_length=256)
 
 
+class NamesTheme(StrictBody):
+    theme: Literal["paper", "garden"]
+
+
 class Profile(BaseModel):
+    namesTheme: Literal["paper", "garden"] | None = None
     learnerId: UUID
     mode: Literal["adult", "child"]
     displayName: str
@@ -82,6 +87,10 @@ def attach_account_routes(router: APIRouter, auth, identity, linking, session_re
     @router.put("/me/account", response_model=Profile, operation_id="registerGuestAccount")
     def register(body: Registration, request: Request, viewer: Principal = auth):
         return identity.register(viewer, body.login.casefold(), body.password.get_secret_value(), peer(request))
+
+    @router.put("/me/names-theme", response_model=Profile, operation_id="setNamesTheme")
+    def set_names_theme(body: NamesTheme, viewer: Principal = auth):
+        return identity.set_names_theme(viewer, body.theme)
 
     @router.put("/me/child-profile", response_model=Profile, operation_id="editOwnChildProfile")
     def edit_child(body: NewChild, viewer: Principal = auth):

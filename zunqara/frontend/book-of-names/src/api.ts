@@ -13,7 +13,7 @@ export type Session = {
   expiresAt: string;
 };
 export type Family = { id: string; timeZone: string };
-export type Child = ChildInput & { id: string; familyId: string; canPair: boolean };
+export type Child = ChildInput & { id: string; familyId: string; canPair: boolean; namesTheme: import('./lesson-scenes').Theme | null };
 export type Course = { courseId: string; code: string; releaseId: string; title: string; unitCount: number };
 export type Lesson = {
   activityId: string;
@@ -281,6 +281,7 @@ export function apiFor(session: Session) {
   return {
     account: (signal?: AbortSignal) => get<AccountProfile>('/me/account', signal),
     register: (credentials: Credentials) => put<AccountProfile>('/me/account', credentials),
+    setNamesTheme: (theme: import('./lesson-scenes').Theme) => put<AccountProfile>('/me/names-theme', { theme }),
     editOwnChild: (profile: ChildInput) => put<AccountProfile>('/me/child-profile', profile),
     receivedLinks: (signal?: AbortSignal) => get<IncomingLink[]>('/me/family-link-requests', signal),
     decideLink: (id: string, accept: boolean) => put<void>('/me/family-link-requests/' + id, { accept }),

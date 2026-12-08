@@ -10,26 +10,17 @@ import { useOfflineLesson, usePrepareAttempt } from './offline/useOfflineLesson'
 import { ChildServices } from './ChildServices';
 import { surroundings, type PlatformTheme } from './platform-theme';
 import type { ProfileStyle } from './account-types';
+import { useNamesAppearance } from './useNamesAppearance';
 import './collection.css';
 
 type Screen = 'map' | 'task' | 'lesson' | 'story' | 'gift' | 'found' | 'findings' | 'thanks' |
-  'review' | 'pending' | 'reward' | 'collection' | 'locked' | 'home' | 'services';
+  'review' | 'pending' | 'reward' | 'collection' | 'locked' | 'home';
 type Props = { api: Api; profile: string; device: string; onError: (error: unknown) => void; logout: () => void;
-  openProfile: (style: ProfileStyle) => void;
+  openProfile: (style: ProfileStyle, section?: import('./account-types').ProfileSection) => void;
   platformTheme?: PlatformTheme; onPlatformTheme?: (theme: PlatformTheme) => void };
 const title = 'Ар-Рахман';
 const arabic = 'الرَّحْمَٰنُ';
 const sproutImage = '/art/rewards/first-sprout.webp';
-
-function readPreference(profile: string): ThemePreference {
-  try {
-    const stored = JSON.parse(localStorage.getItem('zungara.book.appearance.' + profile) ?? 'null');
-    if (stored && ['paper', 'garden'].includes(stored.theme) && typeof stored.people === 'boolean') return stored;
-  } catch {
-    // Default appearance works without browser storage.
-  }
-  return { theme: 'paper', people: true };
-}
 
 function stepScreen(attempt: Attempt): Screen {
   if (attempt.state === 'ready') return 'review';
@@ -48,8 +39,9 @@ export function Learner({ api, profile, device, onError, logout, openProfile, pl
   const [choice, setChoice] = useState('');
   const [found, setFound] = useState<Gift>();
   const [feedback, setFeedback] = useState('');
+  const [familyPage, setFamilyPage] = useState<'profile' | 'tasks'>();
   const [settings, setSettings] = useState(false);
-  const [preference, setPreference] = useState(() => readPreference(profile));
+  const [preference, appearance] = useNamesAppearance(api, profile, onError);
   const guide = preference.people ? themeGuides[preference.theme] : undefined;
   const record = offline.record?.entry.plan.activeCourse?.code === 'names' ? offline.record : undefined;
   const downloaded = record && (!onlineAttempt || (onlineAttempt.id === record.attempt.id && onlineAttempt.version <= record.attempt.version)) ? record : undefined;
@@ -93,15 +85,11 @@ export function Learner({ api, profile, device, onError, logout, openProfile, pl
   }, [downloaded, offlineReceipt, entry.refresh]);
 
   function show(next: Screen) {
+    setFamilyPage(undefined);
     action.clear();
     setFeedback('');
     setScreen(next);
     window.scrollTo(0, 0);
-  }
-  function appearance(value: ThemePreference) {
-    setPreference(value);
-    try { localStorage.setItem('zungara.book.appearance.' + profile, JSON.stringify(value)); }
-    catch { /* Appearance still changes for this visit. */ }
   }
   function begin(lesson: Lesson, assignmentId: string | null) {
     return action.run(async () => {
@@ -177,7 +165,11 @@ export function Learner({ api, profile, device, onError, logout, openProfile, pl
   const sunny = screen === 'map' && !settings && preference.theme === 'garden' && rightCourse && firstLesson;
   const trailStep = pendingCompletion ? 'pending' : active || next?.kind === 'resume' ? 'resume' :
     next?.kind === 'assignment' ? 'assigned' : learned ? 'reward' : 'start';
-  const familyButton = <button className="plain" onClick={() => show('services')}>Занятия и задания семьи</button>;
+  const openFamily = (page: 'profile' | 'tasks') => {
+    window.scrollTo(0, 0);
+    setFamilyPage(page);
+  };
+  const familyButton = <button className="plain" onClick={() => openFamily('tasks')}><Icon name={preference.theme === 'paper' ? 'mail' : 'flag'} />{preference.theme === 'paper' ? 'Письма' : 'Дела'}</button>;
   const back = screen === 'map' || collection ? undefined : () => {
     if (screen === 'story') show('lesson');
     else if (screen === 'home') show('reward');
@@ -186,7 +178,7 @@ export function Learner({ api, profile, device, onError, logout, openProfile, pl
   const header = settings ? <Header title="Настройки" back={() => setSettings(false)} /> :
     <Header title={screen === 'map' || collection ? 'Книга имён' : screen === 'task' ? 'Для тебя' : title}
       back={back} end={<div className="account-header-actions">
-        <button className="icon-button" aria-label="Мой профиль" onClick={() => openProfile(platformTheme ? 'platform' : preference.theme)}><Icon name="person" /></button>
+        <button className="icon-button" aria-label="Мой профиль" onClick={() => openFamily('profile')}><Icon name="person" /></button>
         {!collection && <button className="icon-button" aria-label="Настройки" onClick={() => setSettings(true)}><Icon name="settings" /></button>}
       </div>} />;
   const error = action.error && <Notice message={action.error} retry={undefined} />;
@@ -203,16 +195,37 @@ export function Learner({ api, profile, device, onError, logout, openProfile, pl
   const narration = story?.media.find(media => media.mimeType.startsWith('audio/') && media.url.startsWith('/media/lessons/'));
   const foundText = found && scenes[found].discovered;
 
+  if (familyPage) return <main className={`phone learner ${preference.theme}`}>
+    <Header title={familyPage === 'profile' ? 'Мой профиль' : preference.theme === 'paper' ? 'Мои письма' : 'Мой сад'} back={() => setFamilyPage(undefined)} />
+    <div className="screen stack">{error}
+      <ChildServices api={api} entry={cachedEntry ?? { plan: { activeCourse: null, version: 0, selection: 'none' }, assignments: [], progress: null, nextAction: null }}
+        onError={onError} onBack={() => show('map')} familyView={{ page: familyPage, appearance: preference, onPage: openFamily,
+          account: section => openProfile(preference.theme, section), map: () => show('map'), collection: () => show('collection'),
+          lesson: (lesson, assignment) => {
+            if (active?.assignmentId === assignment.id) { show(active.version === 1 ? 'lesson' : stepScreen(active)); return; }
+            if (assignment.status === 'in_progress') {
+              void action.run(async () => {
+                const state = await api.entry();
+                if (state.nextAction?.kind !== 'resume') throw Error('Обнови задания и попробуй снова.');
+                const saved = await api.attempt(state.nextAction.attemptId);
+                if (saved.assignmentId !== assignment.id) throw Error('Сначала заверши текущее занятие.');
+                setAttempt(saved); show(saved.version === 1 ? 'lesson' : stepScreen(saved));
+              });
+            } else void begin(lesson, assignment.id);
+          } }} />
+    </div>
+  </main>;
+
   return <main className={`phone learner ${preference.theme}${platformTheme ? ' platform' : ''}`} data-collection={collection || undefined}
     data-sunny-trail={sunny ? true : undefined}>
     {sunny && cachedEntry ? <SunnyTrail title={firstLesson.lesson.title} arabic={arabic} artwork={picture('map')} sprout={sproutImage}
       learned={learned} step={trailStep} busy={action.busy || (!next && !active && !learned && !pendingCompletion)}
       hasAssignment={!!assigned}
       onLesson={() => openNext(cachedEntry)} onCollection={() => show('collection')} onLocked={() => show('locked')}
-      onProfile={() => openProfile(platformTheme ? 'platform' : preference.theme)}
+      onProfile={() => openFamily('profile')}
+      family={familyButton}
       menu={<>
         <button className="plain" onClick={() => setSettings(true)}>Настройки</button>
-        {familyButton}
         {learned && offline.online && <button className="plain" onClick={() => openNext(cachedEntry)}>
           {trailStep === 'reward' ? 'Повторить урок' : 'Вернуться к уроку'}
         </button>}
@@ -275,9 +288,9 @@ export function Learner({ api, profile, device, onError, logout, openProfile, pl
           {error}
           <nav className="kid-tabs panel" aria-label="Детские разделы">
             <span className="secondary" aria-current="page"><Icon name="map" />Карта</span>
+            {familyButton}
             <button className="plain" onClick={() => show('collection')}><Icon name="bookmark" />Коллекция</button>
           </nav>
-          {familyButton}
         </>}
       </div>}
       {screen === 'task' && next?.kind === 'assignment' && <div className="screen stack">
@@ -381,6 +394,7 @@ export function Learner({ api, profile, device, onError, logout, openProfile, pl
         </div>
         <nav className="collection-tabs" aria-label="Детские разделы">
           <button className="plain" aria-label="На карту" onClick={() => show('map')}><Icon name="map" />Карта</button>
+          {familyButton}
           <span aria-current="page"><Icon name="bookmark" />Коллекция</span>
         </nav>
       </div>}
@@ -392,9 +406,6 @@ export function Learner({ api, profile, device, onError, logout, openProfile, pl
         <img className="illustration" src={picture('hug')} alt="" /><h1>Вместе дома</h1>
         <p>Вечером вспомни одно или два блага сегодняшнего дня. Можно вместе с мамой или папой.</p>
         <button className="primary bottom" onClick={() => show('map')}>На карту</button>
-      </div>}
-      {screen === 'services' && cachedEntry && <div className="screen stack">
-        <ChildServices api={api} entry={cachedEntry} onError={onError} onBack={() => show('map')} />
       </div>}
       {!action.busy && !action.error && feedback && screen === 'thanks' && <p role="status" className="note">{feedback}</p>}
     </>}

@@ -22,7 +22,7 @@ sendFamilyLink sentFamilyLinks cancelFamilyLink
 CHILD = """
 childLearningEntry startAttempt readAttempt recordAction completeAttempt downloadOfflineLesson syncOfflineLesson
 openChildServices startChildService recordChildServiceAudio completeChildService
-editOwnChildProfile receivedFamilyLinks decideFamilyLink
+setNamesTheme editOwnChildProfile receivedFamilyLinks decideFamilyLink
 """.split()
 BOTH = ["endSession", "catalogCourses", "catalogLessons", "myAccount", "registerGuestAccount"]
 PUBLIC = ["adultLogin", "redeemPairing", "startGuest", "childLogin"]
@@ -48,7 +48,7 @@ PAYLOAD = {
     "submitAdultAnswer": {"choiceId": "merciful"}, "assignChildService": ASSIGN | {"kind": "review"},
     "cancelChildService": EXPECT, "confirmFamilyPractice": HOME, "startChildService": HOME | {"kind": "review"},
     "recordChildServiceAudio": PLAY, "completeChildService": EXPECT,
-    "editOwnChildProfile": PROFILE, "registerGuestAccount": {"login": "fixture@example.com", "password": "test-password-fake"},
+    "setNamesTheme": {"theme": "garden"}, "editOwnChildProfile": PROFILE, "registerGuestAccount": {"login": "fixture@example.com", "password": "test-password-fake"},
     "sendFamilyLink": {"publicId": IDENTIFIER, "senderName": "Родитель"}, "decideFamilyLink": {"accept": False},
 }
 

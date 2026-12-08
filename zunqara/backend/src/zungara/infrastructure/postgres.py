@@ -13,7 +13,7 @@ class DatabaseRole(StrEnum):
     MIGRATOR = "zungara_migrator"
 
 
-SCHEMA_REVISION = "0010_optional_accounts"
+SCHEMA_REVISION = "0012_names_theme_write"
 
 
 def load_role_secret(role: DatabaseRole, directory: Path) -> str:

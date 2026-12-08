@@ -10,7 +10,7 @@ import { Header, Notice, useResource } from './ui';
 
 type Props = {
   api: Api; profile: string; device: string; onError: (error: unknown) => void; logout: () => void;
-  theme: PlatformTheme; onTheme: (theme: PlatformTheme) => void; openProfile: (style: ProfileStyle) => void;
+  theme: PlatformTheme; onTheme: (theme: PlatformTheme) => void; openProfile: (style: ProfileStyle, section?: import('./account-types').ProfileSection) => void;
 };
 
 export function PlatformChild(props: Props) {

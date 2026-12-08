@@ -7,6 +7,7 @@ export type AccountProfile = {
   mode: Mode;
   displayName: string;
   ageBand: ChildInput['ageBand'] | null;
+  namesTheme: import('./lesson-scenes').Theme | null;
   avatarKey: string;
   publicId: string | null;
   linked: boolean;
@@ -20,4 +21,5 @@ export type OutgoingLink = {
   status: 'pending' | 'accepted' | 'declined' | 'cancelled' | 'expired';
   expiresAt: string;
 };
+export type ProfileSection = 'family' | 'account';
 export type ProfileStyle = 'paper' | 'garden' | 'platform';

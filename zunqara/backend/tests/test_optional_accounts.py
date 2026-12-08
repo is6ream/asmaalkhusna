@@ -107,6 +107,30 @@ def test_link_needs_child_consent_and_preserves_progress():
     assert call("GET", "/me/learning-entry", token=fresh["accessToken"])["progress"]["completedCount"] == 1
 
 
+def test_names_theme_follows_child_across_devices_and_into_their_family():
+    child, learner = guest("child")
+    parent, _ = guest("adult")
+    sibling, _ = guest("child")
+    family_id = family(parent)
+    path = "/me/names-theme"
+    assert call("GET", ACCOUNT, token=child)["namesTheme"] is None
+    call("PUT", path, {"theme": "unknown"}, child, expected=422)
+    call("PUT", path, {"theme": "garden"}, parent, expected=403)
+    assert call("PUT", path, {"theme": "garden"}, child)["namesTheme"] == "garden"
+    registered = credentials()
+    profile = call("PUT", ACCOUNT, registered, child)
+    request(parent, family_id, profile["publicId"])
+    invitation, = call("GET", INBOX, token=child)
+    call("PUT", f"{INBOX}/{invitation['id']}", {"accept": True}, child, expected=204)
+    member, = call("GET", f"/families/{family_id}/children", token=parent)
+    assert (member["id"], member["namesTheme"]) == (learner, "garden")
+    new_device = child_login(registered)["accessToken"]
+    assert call("GET", ACCOUNT, token=new_device)["namesTheme"] == "garden"
+    call("PUT", path, {"theme": "paper"}, new_device)
+    assert call("GET", ACCOUNT, token=child)["namesTheme"] == "paper"
+    assert call("GET", ACCOUNT, token=sibling)["namesTheme"] is None
+
+
 def test_decline_and_cancel_keep_profiles_separate():
     parent, _ = guest("adult")
     child, _ = guest("child")

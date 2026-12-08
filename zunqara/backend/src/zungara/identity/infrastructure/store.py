@@ -96,15 +96,23 @@ class PostgresIdentity:
     @staticmethod
     def _profile(conn, principal):
         row = conn.execute(select(Learner.display_name, Learner.age_band, Learner.avatar_key, Learner.share_id,
-                                  Learner.family_id, account.c.login)
+                                  Learner.family_id, Learner.names_theme, account.c.login)
             .outerjoin(account, account.c.id == func.coalesce(Learner.adult_account_id, Learner.child_account_id))
             .where(Learner.id == principal.learner_id)).one()
         return dict(learnerId=principal.learner_id, mode=principal.mode, displayName=row.display_name,
-                    ageBand=row.age_band, avatarKey=row.avatar_key, publicId=row.share_id,
+                    namesTheme=row.names_theme, ageBand=row.age_band, avatarKey=row.avatar_key, publicId=row.share_id,
                     linked=row.family_id is not None, registered=row.login is not None, email=row.login)
 
     def profile(self, principal):
         with self.engine.connect() as conn:
+            return self._profile(conn, principal)
+
+    def set_names_theme(self, principal, theme):
+        check_mode(principal, "child")
+        with self.engine.begin() as conn:
+            lock_learner(conn, principal.learner_id)
+            require_live_session(conn, principal)
+            conn.execute(update(Learner).where(Learner.id == principal.learner_id).values(names_theme=theme))
             return self._profile(conn, principal)
 
     def edit_own_child(self, principal, profile):

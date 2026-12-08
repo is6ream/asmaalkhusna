@@ -144,7 +144,7 @@ def verify(directory: Path) -> None:
             psql -h 127.0.0.1 -U zungara_bootstrap -d zungara_acceptance_restore -At -v ON_ERROR_STOP=1 +                -c "SELECT version_num FROM zungara_migrations.alembic_version" +                -c "SELECT count(*) FROM zungara.course_completion" +                -c "SELECT count(*) FROM zungara.adult_saved_passage"
         """, capture=True)
         schema, completions, quotes = restore.splitlines()
-        assert schema == "0010_optional_accounts" and int(completions) > 0 and int(quotes) > 0
+        assert schema == "0012_names_theme_write" and int(completions) > 0 and int(quotes) > 0
         print("PASS: restore an independent backup of the acceptance database", flush=True)
     except Exception:
         compose("ps", "--all", check=False)

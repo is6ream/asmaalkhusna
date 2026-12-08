@@ -37,7 +37,7 @@ function App() {
     requestedSection === 'audio' || requestedSection === 'quotes' || requestedSection === 'calendar' ? requestedSection : undefined);
   const [theme, chooseTheme] = usePlatformTheme();
   const [expired, setExpired] = useState(false);
-  const [accountOpen, setAccountOpen] = useState<{ style?: ProfileStyle }>();
+  const [accountOpen, setAccountOpen] = useState<{ style?: ProfileStyle; section?: import('./account-types').ProfileSection }>();
   const focusBeforeAccount = useRef<{ node: HTMLElement | null; scroll: number }>(null);
   const api = useMemo(() => session ? apiFor(session) : null, [session]);
   const guest = session && readGuest(session.mode)?.accessToken === session.accessToken;
@@ -84,14 +84,15 @@ function App() {
     useSession(current ?? await startGuest(role), !current);
     chooseMode(next);
   }
-  function showAccount(style?: ProfileStyle) {
+  function showAccount(style?: ProfileStyle, section?: import('./account-types').ProfileSection) {
     focusBeforeAccount.current = { node: document.activeElement as HTMLElement | null, scroll: window.scrollY };
     document.querySelectorAll('audio').forEach(audio => { if (!audio.paused) audio.pause(); });
     window.speechSynthesis?.cancel();
-    setAccountOpen({ style });
+    setAccountOpen({ style, section });
   }
   function closeAccount() {
     setAccountOpen(undefined);
+    window.dispatchEvent(new Event('family-account-closed'));
     requestAnimationFrame(() => {
       const previous = focusBeforeAccount.current;
       if (!previous) return;
@@ -131,7 +132,7 @@ function App() {
       onError={checkSession} logout={exit} theme={theme} onTheme={chooseTheme} openProfile={showAccount} />;
   return <>
     <div hidden={Boolean(accountOpen)}>{screen}</div>
-    {accountOpen && <Account api={api} mode={session.mode} appearance={accountOpen.style} onError={checkSession}
+    {accountOpen && <Account api={api} mode={session.mode} appearance={accountOpen.style} section={accountOpen.section} onError={checkSession}
       signedIn={signedIn => { useSession(signedIn); closeAccount(); }} close={closeAccount} logout={logout} switchMode={leave} />}
   </>;
 }

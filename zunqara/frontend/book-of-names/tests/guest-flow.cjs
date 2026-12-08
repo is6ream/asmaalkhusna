@@ -81,7 +81,8 @@ module.exports = function verifyGuest(platform) {
     const before = await get(child,'/me/account');
     await childLesson(child);
     await click(child,'Мой профиль');
-    await heading(child,'Мой профиль');
+    await click(child,/Для взрослых/);
+    await heading(child,'Для взрослых');
     await click(child,'Изменить имя и возраст');
     await label(child,'Имя ребёнка').fill('Алия');
     await label(child,'Возраст').selectOption('3-5');
@@ -96,14 +97,20 @@ module.exports = function verifyGuest(platform) {
     await click(adult,'Отозвать заявку');
     await text(adult,'Отозвана');
     await assignFamilyLink(adult,shareId);
+    await click(child,'Назад');
+    await click(child,/Моя семья/);
     await click(child,'Обновить заявки');
     await text(child,'Мама хочет подключиться');
     await screenshot(child,'Входящая заявка ребёнку.png');
 
     if (platform) {
+      await click(child,'Назад');
+      await click(child,/Для взрослых/);
       await click(child,'Создать аккаунт');
       await submitCredentials(child,'Создать аккаунт',childAccount);
       await text(child,'Аккаунт создан. Твой прогресс сохранён.');
+      await click(child,'Назад');
+      await click(child,/Моя семья/);
     }
     await click(child,'Принять заявку');
     await text(child,'Семья подключена.');
@@ -117,6 +124,8 @@ module.exports = function verifyGuest(platform) {
     await screenshot(adult,'Семья после согласия.png');
 
     if (!platform) {
+      await click(child,'Назад');
+      await click(child,/Для взрослых/);
       await click(child,'Создать аккаунт');
       await submitCredentials(child,'Создать аккаунт',childAccount);
       await text(child,'Аккаунт создан. Твой прогресс сохранён.');
@@ -133,11 +142,13 @@ module.exports = function verifyGuest(platform) {
     await click(freshChild,'Продолжить без аккаунта');
     await click(freshChild,'Детский режим');
     await click(freshChild,'Мой профиль');
+    await click(freshChild,/Для взрослых/);
     await click(freshChild,'Войти в свой аккаунт');
     await submitCredentials(freshChild,'Войти',childAccount);
     await heading(freshChild,'Книга приключений');
     await text(freshChild,'Имя изучено');
     await click(freshChild,'Мой профиль');
+    await click(freshChild,/Моя семья/);
     await text(freshChild,'Семья подключена.');
     assert.equal(await label(freshChild,'Твой ID').inputValue(),shareId);
     await get(freshChild,report,403);
@@ -155,6 +166,8 @@ module.exports = function verifyGuest(platform) {
       const letters = courses.find(course => course.code === 'letters');
       await label(freshAdult,'Курс при входе ребёнка').selectOption(letters.courseId);
       await text(freshAdult,'Активный курс · Арабские буквы');
+      await click(freshAdult,'Дать задание');
+
       await click(freshAdult,'Назначить Алиф и ба');
       await text(freshAdult,'Назначено');
       await child.goto(origin + '?mode=child');

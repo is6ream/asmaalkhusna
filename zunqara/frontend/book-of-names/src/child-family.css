@@ -1,0 +1,36 @@
+.fh { --fh-card:#fffbf2; --fh-ink:#392d41; --fh-line:#e4d7c6; --fh-soft:#efe2ef; --fh-accent:#73427f; color:var(--fh-ink); display:flex; flex:1; flex-direction:column; gap:12px; }
+.fh-garden { --fh-card:#fffef5; --fh-ink:#223f30; --fh-line:#dce1cf; --fh-soft:#e6ecd8; --fh-accent:#285a3b; }
+.fh h1 { font-size:clamp(29px, 8vw, 37px); line-height:1.13; }
+.fh-paper h1,.fh-paper h2 { font-family:Georgia,serif; }
+.fh h2 { font-size:clamp(23px,6.6vw,29px); line-height:1.18; }
+.fh small { font-size:13px; font-weight:630; }
+.fh-guide,.fh-scene { position:relative; border-radius:17px; overflow:hidden; background-position:center; background-size:cover; height:clamp(125px,38vw,180px); }
+.fh-guide>span { position:absolute; left:14px; top:14px; border-radius:11px; padding:6px 12px; background:#fff8e9ed; font-size:13px; }
+.fh-guide b { display:block; font-size:24px; } .fh-garden .fh-guide>span { top:auto; bottom:14px; }
+.fh-preview,.fh-details { position:relative; padding:17px; border:1px solid var(--fh-line); border-radius:17px; background:var(--fh-card); }
+.fh-preview h2,.fh-details h2 { margin:5px 0; } .fh-garden .fh-preview { background:#ecf0dd; }
+.fh-envelope { float:right; color:#885b90; transform:rotate(8deg); margin:4px 2px 6px 9px; }
+.fh-envelope svg { width:56px; height:48px; fill:#e7cadd; }
+.fh .fh-cta { width:100%; min-height:49px; display:flex; justify-content:center; align-items:center; gap:10px; background:var(--fh-accent); color:white; border:0; border-radius:14px; }
+.fh-preview .fh-cta { margin-top:13px; } .fh-cta svg { width:16px; }
+.fh-row { display:flex; align-items:center; gap:12px; padding:8px 0; min-height:54px; text-align:left; color:inherit; border:0; border-bottom:1px solid var(--fh-line); background:none; }
+.fh-row i { display:grid; place-items:center; width:38px; height:38px; border-radius:13px; background:var(--fh-soft); color:var(--fh-accent); }
+.fh-row span { flex:1; } .fh-row small { display:block; font-weight:450; } .fh-row>svg { width:15px; }
+.fh-nav,.fh-switch { display:flex; padding:4px; background:var(--fh-card); border:1px solid var(--fh-line); border-radius:16px; }
+.fh-nav { margin-top:auto; } .fh-nav button,.fh-switch button { display:flex; flex:1; justify-content:center; align-items:center; gap:4px; color:inherit; background:none; border:0; border-radius:12px; min-height:44px; }
+.fh-nav button { flex-direction:column; font-size:12px; } .fh-nav [aria-current],.fh-switch [aria-pressed=true] { background:var(--fh-soft); color:var(--fh-accent); font-weight:700; }
+.fh-letter { padding:20px; margin:4px 2px 8px; border:1px solid #e3d2c0; border-radius:5px 14px 8px 8px; background:repeating-linear-gradient(transparent,transparent 26px,#dbc9c440 26px,#dbc9c440 27px),#fffaf0; box-shadow:2px 3px #f0dfc9,3px 4px #dfc7b1; }
+.fh-letter-head,.fh-signature { display:flex; align-items:center; gap:8px; } .fh-letter-head { justify-content:space-between; margin-bottom:22px; }
+.fh-letter h2 { font-size:34px; margin:4px 0 14px; } .fh-signature { margin-top:22px; font-size:13px; }
+.fh-signature i { width:38px; height:38px; border-radius:50%; background-size:255%; background-position:92% 63%; }
+.fh-scene { display:grid; place-items:center; background-image:url('/art/garden-off-story.jpg'); } .fh-scene span[lang] { background:#fff9e6; border:1px solid #e6d4a9; border-radius:10px; padding:4px 22px; transform:rotate(-5deg); font:40px Naskh,serif; color:#34513a; box-shadow:0 6px 12px #362b1f40; }
+.fh-scene .sound { position:absolute; bottom:6px; right:6px; background:var(--fh-card); }
+.fh-due { display:block; margin-top:8px; }
+.family-peek { border-left:3px solid #b98caa; border-radius:4px 12px 12px 4px; padding:15px; background:#f3ecf2; color:#513b4b; }
+.family-peek strong { font:700 22px Georgia,serif; } .family-choice { display:flex; align-items:center; gap:12px; min-height:48px; padding:10px; border-radius:12px; background:white; border:1px solid #d6e1ea; } .family-choice:has(:checked) { background:#eaf3f9; border-color:#81a6bd; }
+.learner .collection-tabs:has(> :nth-child(3)),.learner .kid-tabs:has(> :nth-child(3)) { grid-template-columns:repeat(3,minmax(0,1fr)); }
+
+.parent .family-lesson { border:0; background:transparent; padding:0; box-shadow:none; }
+.family-lesson h1 { margin:0 0 8px; line-height:1.13; font-size:clamp(29px,8vw,38px); }
+.family-lesson fieldset { min-width:0; border:0; margin:0; padding:0; }
+.family-lesson legend { margin-bottom:8px; }

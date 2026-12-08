@@ -2,8 +2,11 @@ const { playGift } = require('./gift-gestures.cjs');
 const { assert, origin, button, click, heading, label, text, login, addChild, pair, get, screenshot, run } = require('./platform-helpers.cjs');
 
 async function childActivity(page, name) {
-  await click(page,'Занятия и задания семьи');
-  await click(page,new RegExp(name + ' · Ар-Рахман'));
+  await click(page,'Письма');
+  await page.getByRole('heading', { name:'Ар-Рахман', exact:true }).waitFor();
+  const letters = page.getByLabel('Выбери письмо');
+  if (await letters.count()) await letters.selectOption({ label:name + ' · Ар-Рахман' });
+  await click(page,({'Практика дома':'Открыть задание','Повторение':'Начать повторение','Мир и награды':'Начать прогулку','Аудиоистория':'Слушать историю'})[name]);
   await heading(page,name);
 }
 
@@ -19,13 +22,17 @@ run(async makePage => {
   await label(parent,'Аватар').selectOption('flower');
   await click(parent,'Сохранить изменения');
   await parent.getByRole('button',{name:/Алия.*3–5 лет/}).waitFor();
-  await click(parent,'Назначить Ар-Рахман');
+  await click(parent,'Дать задание');
+
+  await click(parent,'Отправить письмо');
   await text(parent,'Назначено');
   await text(parent,'Задания и история');
   await parent.getByText('Задания и история',{exact:true}).click();
   await click(parent,'Снять задание');
   await text(parent,'Снято');
-  await click(parent,'Назначить Ар-Рахман');
+  await click(parent,'Дать задание');
+
+  await click(parent,'Отправить письмо');
   await pair(parent, child);
   await heading(child,'Книга приключений');
   await child.evaluate(() => {
@@ -37,15 +44,31 @@ run(async makePage => {
   assert.equal(await button(child,'Выбрать спутника').count(),0);
   await click(child,'Настройки');
   await text(child,'С тобой в этой теме — Алия.');
+  const savedTheme = child.waitForResponse(r => r.url().endsWith('/me/names-theme') && r.request().method() === 'PUT');
   await click(child,'Сад после дождя');
+  assert.equal((await savedTheme).status(), 200);
   await text(child,'С тобой в этой теме — Адам.');
   await click(child,'Вернуться');
+  await click(parent,'Дать задание');
+  await heading(parent,'Задание для ребёнка');
+  await parent.getByRole('radio',{name:'Аудиоистория'}).check();
+  await screenshot(parent,'Назначение дела.png');
+  await click(parent,'Назначить задание');
+  await text(parent,'Задание назначено · Алия.');
   await text(child,'Урок 1 · Задание от родителя');
   await button(child,'Ар-Рахман — От родителя').waitFor();
   await click(child,'Меню сада');
   await button(child,'Настройки').waitFor();
   await child.keyboard.press('Escape');
-  await click(child,'К заданию');
+  await click(child,'Мой профиль');
+  await heading(child,'Привет, Алия!');
+  await text(child,'Адам');
+  await screenshot(child,'Профиль с делом.png');
+  await click(child,'Дела');
+  await heading(child,'Мои дела');
+  await screenshot(child,'Дела семьи.png');
+  await click(child,'Карта');
+  await click(child,'Мой профиль');
   await click(child,'Начать урок');
   await button(child,'Открыть историю').waitFor();
 
@@ -87,18 +110,23 @@ run(async makePage => {
 
   await click(parent,'Обновить отчёт');
   await text(parent,'Выполнено');
-  for (const [id, title] of [['review','повторение'],['audio','аудиоисторию'],['world','прогулку'],['home','практику дома']]) {
+  for (const id of ['review','world','home']) {
+    await click(parent,'Дать задание');
     await label(parent,'Тип задания').selectOption(id);
-    await click(parent,'Назначить ' + title);
-    await text(parent,'Задание назначено для Алия.');
-    await label(parent,'Тип задания').waitFor();
+
+    await click(parent,'Отправить письмо');
+    await text(parent,'Письмо отправлено · Алия.');
+    await button(parent,'Дать задание').waitFor();
   }
   await childActivity(child,'Практика дома');
   await text(child,'За что тебе хочется поблагодарить сегодня?');
   await click(child,'К занятиям');
-  await click(child,'На карту курса');
+  await click(child,'Карта');
+  await click(parent,'Дать задание');
+  await label(parent,'Тип задания').selectOption('home');
   await click(parent,'Мы поговорили');
   await text(parent,'Семейная практика подтверждена.');
+  await click(parent,'Вернуться в дневник');
 
   await childActivity(child,'Повторение');
   for (let index = 0; index < 6; index += 1) {
@@ -107,11 +135,11 @@ run(async makePage => {
   }
   await click(child,'Завершить повторение');
   await child.getByRole('status').filter({hasText:'Повторение · результат сохранён'}).waitFor();
-  await click(child,'На карту курса');
+  await click(child,'Карта');
   await childActivity(child,'Мир и награды');
   await click(child,'Завершить прогулку');
   await child.getByRole('status').filter({hasText:'Мир и награды · результат сохранён'}).waitFor();
-  await click(child,'На карту курса');
+  await click(child,'Карта');
   await childActivity(child,'Аудиоистория');
   await child.waitForFunction(()=>document.querySelector('audio')?.duration>5);
   await child.locator('audio').evaluate(async audio => { audio.playbackRate=4; await audio.play(); });

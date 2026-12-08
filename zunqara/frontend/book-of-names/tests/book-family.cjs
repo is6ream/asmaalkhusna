@@ -46,7 +46,11 @@ async function screenshot(page, file) {
       await adult.getByRole('button', { name: new RegExp(name), pressed: true }).waitFor(timeout);
     }
     await adult.getByRole('button', {name: /Юсуф/}).click(timeout);
-    await click(adult, 'Назначить Ар-Рахман');
+    await click(adult,'Дать задание');
+
+    await heading(adult, 'Новое письмо');
+    await screenshot(adult, 'Отправка письма.png');
+    await click(adult, 'Отправить письмо');
     await visible(adult, 'Назначено');
     await click(adult, 'Получить код для ребёнка');
     const code = await adult.getByLabel('Одноразовый код').inputValue();
@@ -68,8 +72,13 @@ async function screenshot(page, file) {
     await click(child,'Вернуться');
     let packages = 0;
     child.on('request', req => { if (/\/attempts\/[^/]+\/offline$/.test(req.url())) packages++; });
-    await click(child, 'К заданию');
-    await click(child, 'Начать урок');
+    await click(child,'Мой профиль');
+    await button(child,'Открыть письмо').waitFor();
+    await screenshot(child, 'Профиль с письмом.png');
+    await click(child,'Открыть письмо');
+    await heading(child,'Письмо от семьи');
+    await screenshot(child, 'Письмо от семьи.png');
+    await click(child,'Начать урок');
     await button(child, 'Открыть историю').waitFor();
     await screenshot(child, 'Карточка имени.png');
     await click(child, 'Открыть историю');

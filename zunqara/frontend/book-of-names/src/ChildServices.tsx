@@ -4,9 +4,10 @@ import { ExerciseStep } from './ExerciseStep';
 import { unsavedPlayback } from './AdultAudio';
 import { serviceNames, type ServiceKind, type ServiceRun } from './family-types';
 import { Notice, Icon, useAction, useResource } from './ui';
+import { ChildFamilyHub, type FamilyView } from './ChildFamilyHub';
 import { platformArt } from './platform-theme';
 
-type Props = { api: Api; entry: Entry; onError: (error: unknown) => void; onBack: () => void };
+type Props = { api: Api; entry: Entry; onError: (error: unknown) => void; onBack: () => void; familyView?: FamilyView };
 type OpenSession = { run: ServiceRun; lesson: Lesson };
 function reviewKey(run: ServiceRun) { return 'zungara.review.' + run.id; }
 function rememberedAttempt(run: ServiceRun) {
@@ -19,7 +20,7 @@ function rememberAttempt(run: ServiceRun, id: string | null) {
   } catch { /* The current session can finish its repetition. */ }
 }
 
-export function ChildServices({ api, entry, onError, onBack }: Props) {
+export function ChildServices({ api, entry, onError, onBack, familyView }: Props) {
   const available = useResource(api.childServices, onError);
   const action = useAction(onError);
   const [session, setSession] = useState<OpenSession>();
@@ -115,17 +116,11 @@ export function ChildServices({ api, entry, onError, onBack }: Props) {
     </>;
   }
 
-  return <>
-    <h1>Занятия и задания семьи</h1>
-    {result && <p className="positive" role="status">{serviceNames[result]} · результат сохранён.</p>}
-    {available.error && <Notice message={available.error} retry={available.refresh} />}
-    {!available.result && !available.error && <p role="status">Загружаем занятия…</p>}
-    {pending.map(run => {
+  const own = <>
+    {pending.filter(run => !run.assigned).map(run => {
       const unit = units.find(item => item.lesson.activityId === run.activityId);
-      return unit && <button className="panel letter-item" key={run.id} disabled={action.busy}
-        onClick={() => open({ ...unit.lesson, revisionId: run.revisionId }, run.kind, run)}>
-        <span><strong>{serviceNames[run.kind]} · {run.title}</strong><small>{run.assigned ? 'Задание от родителя' : 'Продолжить'}</small></span>
-        <Icon name="next" /></button>;
+      return unit && <button className="secondary" key={run.id} disabled={action.busy}
+        onClick={() => open({ ...unit.lesson, revisionId: run.revisionId }, run.kind, run)}>Продолжить · {serviceNames[run.kind]} · {run.title}</button>;
     })}
     {chosen && available.result && <div className="panel stack">
       <h2>Заниматься самому</h2>
@@ -137,6 +132,29 @@ export function ChildServices({ api, entry, onError, onBack }: Props) {
           <button key={kind} className="secondary" disabled={action.busy} onClick={() => open(chosen.lesson, kind)}>{serviceNames[kind]}</button>)}
       {chosen.status !== 'completed' && <p>После урока откроются повторение и прогулка.</p>}
     </div>}
+  </>;
+  if (familyView) return <>
+    {result && <p className="positive" role="status">{serviceNames[result]} · результат сохранён.</p>}
+    {available.error && <Notice message={available.error} retry={available.refresh} />}
+    {!available.result && !available.error && <p role="status">Загружаем занятия…</p>}
+    {action.error && <Notice message={action.error} />}
+    <ChildFamilyHub api={api} view={familyView} entry={entry} runs={pending} loaded={Boolean(available.result)}
+      reload={available.refresh} onError={onError} busy={action.busy} own={own}
+      open={(lesson, run) => open(lesson, run.kind, run)} />
+  </>;
+  return <>
+    <h1>Занятия и задания семьи</h1>
+    {result && <p className="positive" role="status">{serviceNames[result]} · результат сохранён.</p>}
+    {available.error && <Notice message={available.error} retry={available.refresh} />}
+    {!available.result && !available.error && <p role="status">Загружаем занятия…</p>}
+    {pending.filter(run => run.assigned).map(run => {
+      const unit = units.find(item => item.lesson.activityId === run.activityId);
+      return unit && <button className="panel letter-item" key={run.id} disabled={action.busy}
+        onClick={() => open({ ...unit.lesson, revisionId: run.revisionId }, run.kind, run)}>
+        <span><strong>{serviceNames[run.kind]} · {run.title}</strong><small>{run.assigned ? 'Задание от родителя' : 'Продолжить'}</small></span>
+        <Icon name="next" /></button>;
+    })}
+    {own}
     {action.error && <Notice message={action.error} />}
     <button className="secondary bottom" onClick={onBack}>На карту курса</button>
   </>;

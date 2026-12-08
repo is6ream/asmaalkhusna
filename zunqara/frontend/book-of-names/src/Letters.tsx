@@ -105,7 +105,7 @@ export function Letters({ api, profile, device, entry, refresh, onError, logout,
     });
   }
   function continueMap() {
-    const upcoming = receipt?.nextLesson ?? next?.lesson;
+    const upcoming = receipt ? receipt.nextLesson : next?.lesson;
     if (upcoming) pickLesson(upcoming); else show('map');
   }
   function openWorld() {
@@ -214,7 +214,7 @@ export function Letters({ api, profile, device, entry, refresh, onError, logout,
         <img className="platform-cover" src={platformArt(campus ? 'garden.webp' : 'book.webp')} alt="" />
         {progress > 0 && <p>Уже изучено {progress} из {units.length} пар.</p>}
         <button className="primary bottom" disabled={action.busy} onClick={() => void leaveWorld()}>
-          {receipt?.nextLesson || next ? 'К следующему уроку' : 'На карту'}
+          {(receipt ? receipt.nextLesson : next) ? 'К следующему уроку' : 'На карту'}
         </button>
       </>}
       {page === 'services' && <ChildServices api={api} entry={entry} onError={onError} onBack={() => show('map')} />}

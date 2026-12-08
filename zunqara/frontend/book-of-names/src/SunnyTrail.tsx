@@ -12,12 +12,12 @@ const steps = {
 
 type Props = {
   title: string; arabic: string; artwork: string; sprout: string; learned: boolean;
-  step: keyof typeof steps; busy: boolean; hasAssignment: boolean; menu: ReactNode; children: ReactNode;
+  step: keyof typeof steps; busy: boolean; hasAssignment: boolean; menu: ReactNode; family: ReactNode; children: ReactNode;
   onLesson: () => void; onCollection: () => void; onLocked: () => void; onProfile: () => void;
 };
 
 export function SunnyTrail({ title, arabic, artwork, sprout, learned, step, busy, hasAssignment,
-  menu, children, onLesson, onCollection, onLocked, onProfile }: Props) {
+  menu, family, children, onLesson, onCollection, onLocked, onProfile }: Props) {
   const menuId = useId();
   const status = learned ? steps.reward.status : steps[step].status;
   return <>
@@ -65,6 +65,7 @@ export function SunnyTrail({ title, arabic, artwork, sprout, learned, step, busy
     </div>
     <nav className="collection-tabs" aria-label="Детские разделы">
       <span aria-current="page"><Icon name="map" />Карта</span>
+      {family}
       <button className="plain" onClick={onCollection}><Icon name="bookmark" />Коллекция</button>
     </nav>
   </>;

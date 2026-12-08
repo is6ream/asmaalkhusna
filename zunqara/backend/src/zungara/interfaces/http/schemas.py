@@ -72,6 +72,7 @@ class FamilyReply(BaseModel):
 
 
 class ChildReply(NewChild):
+    namesTheme: Literal["paper", "garden"] | None = None
     id: UUID
     familyId: UUID
     canPair: bool = True
