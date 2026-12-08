@@ -31,6 +31,14 @@ run(async makePage => {
   await click(child,'Выбрать спутника');
   await click(child,'Птичка');
   await click(child,'На карту');
+  await click(child,'Настройки');
+  await click(child,'Сад после дождя');
+  await click(child,'Вернуться');
+  await text(child,'Урок 1 · Задание от родителя');
+  await button(child,'Ар-Рахман — От родителя').waitFor();
+  await click(child,'Меню сада');
+  await button(child,'Спутник · Птичка').waitFor();
+  await child.keyboard.press('Escape');
   await click(child,'К заданию');
   await click(child,'Начать урок');
   await button(child,'Открыть историю').waitFor();
@@ -50,6 +58,9 @@ run(async makePage => {
   await click(child,'Продолжить');
   assert.equal((await get(child,'/me/learning-entry')).nextAction.attemptId,id);
   await click(child,'Открыть историю');
+  await click(child,'Настройки');
+  await click(child,'Живая книга');
+  await click(child,'Вернуться');
   await click(child,'К игре');
   await click(child,'Подсказка');
   await child.getByRole('status').filter({hasText:'Птичка подсказывает'}).waitFor();

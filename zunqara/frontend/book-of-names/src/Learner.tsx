@@ -4,6 +4,7 @@ import { asset, gameScene, gifts, playHints, scenes, themeNames, type Gift, type
 import { Audio, Header, Icon, Notice, useAction, useResource } from './ui';
 import { awaitingSync, localAnswersAvailable, wantsCompletion } from './offline/lesson';
 import { GiftBoard } from './GiftBoard';
+import { SunnyTrail } from './SunnyTrail';
 import { AutoDownloadSetting } from './offline/automatic';
 import { useOfflineLesson, usePrepareAttempt } from './offline/useOfflineLesson';
 import { ChildServices } from './ChildServices';
@@ -59,7 +60,10 @@ export function Learner({ api, profile, device, onError, logout, openProfile, pl
   const record = offline.record?.entry.plan.activeCourse?.code === 'names' ? offline.record : undefined;
   const downloaded = record && (!onlineAttempt || (onlineAttempt.id === record.attempt.id && onlineAttempt.version <= record.attempt.version)) ? record : undefined;
   const attempt = downloaded?.attempt ?? onlineAttempt;
-  const cachedEntry = entry.result ?? record?.entry;
+  // The download contains the assignment and next action from before this attempt was completed.
+  const cachedEntry = entry.result ?? (record?.receipt
+    ? { ...record.entry, nextAction: null, assignments: [] }
+    : record?.entry);
   const localAnswers = localAnswersAvailable(downloaded, offline.online);
   const offlineReceipt = downloaded?.receipt;
   const pendingCompletion = !!downloaded && wantsCompletion(downloaded);
@@ -69,7 +73,8 @@ export function Learner({ api, profile, device, onError, logout, openProfile, pl
   const firstLesson = progress?.units.find(unit => unit.lesson.code === 'ar-rahman');
   const learned = firstLesson?.status === 'completed' || Boolean(receipt?.firstCredit || offlineReceipt?.firstCredit);
   const next = cachedEntry?.nextAction;
-  const assigned = cachedEntry?.assignments.find(task => task.activityId === firstLesson?.lesson.activityId);
+  const assigned = cachedEntry?.assignments.some(task => task.activityId === firstLesson?.lesson.activityId &&
+    task.status !== 'fulfilled' && task.status !== 'cancelled');
   const rightCourse = cachedEntry?.plan.activeCourse?.code === 'names';
   const active = attempt && attempt.state !== 'completed' ? attempt : undefined;
   usePrepareAttempt(offline, rightCourse ? active : undefined, cachedEntry, action.busy);
@@ -175,6 +180,13 @@ export function Learner({ api, profile, device, onError, logout, openProfile, pl
   }
 
   const collection = screen === 'collection' && !settings;
+  const sunny = screen === 'map' && !settings && preference.theme === 'garden' && rightCourse && firstLesson;
+  const trailStep = pendingCompletion ? 'pending' : active || next?.kind === 'resume' ? 'resume' :
+    next?.kind === 'assignment' ? 'assigned' : learned ? 'reward' : 'start';
+  const companionButton = preference.people && <button className="secondary" onClick={() => show('companion')}>
+    {companion ? 'Спутник · ' + companions[companion] : 'Выбрать спутника'}
+  </button>;
+  const familyButton = <button className="plain" onClick={() => show('services')}>Занятия и задания семьи</button>;
   const back = screen === 'map' || collection ? undefined : () => {
     if (screen === 'story') show('lesson');
     else if (screen === 'home') show('reward');
@@ -200,8 +212,23 @@ export function Learner({ api, profile, device, onError, logout, openProfile, pl
   const narration = story?.media.find(media => media.mimeType.startsWith('audio/') && media.url.startsWith('/media/lessons/'));
   const foundText = found && scenes[found].discovered;
 
-  return <main className={`phone learner ${preference.theme}${platformTheme ? ' platform' : ''}`} data-collection={collection || undefined}>
-    {header}
+  return <main className={`phone learner ${preference.theme}${platformTheme ? ' platform' : ''}`} data-collection={collection || undefined}
+    data-sunny-trail={sunny ? true : undefined}>
+    {sunny && cachedEntry ? <SunnyTrail title={firstLesson.lesson.title} arabic={arabic} artwork={picture('map')} sprout={sproutImage}
+      learned={learned} step={trailStep} busy={action.busy || (!next && !active && !learned && !pendingCompletion)}
+      hasAssignment={!!assigned}
+      onLesson={() => openNext(cachedEntry)} onCollection={() => show('collection')} onLocked={() => show('locked')}
+      onProfile={() => openProfile(platformTheme ? 'platform' : preference.theme)}
+      menu={<>
+        <button className="plain" onClick={() => setSettings(true)}>Настройки</button>
+        {companionButton}{familyButton}
+        {learned && offline.online && <button className="plain" onClick={() => openNext(cachedEntry)}>
+          {trailStep === 'reward' ? 'Повторить урок' : 'Вернуться к уроку'}
+        </button>}
+      </>}>
+      {(!offline.online || offline.syncError || offline.syncing || pendingCompletion) && offlineStatus}
+      {error}
+    </SunnyTrail> : header}
     {settings ? <div className="screen stack">
       <h1>Оформление</h1>
       <fieldset className="theme-picker"><legend>Тема</legend>
@@ -223,7 +250,7 @@ export function Learner({ api, profile, device, onError, logout, openProfile, pl
       <button className="primary bottom" onClick={() => setSettings(false)}>Вернуться</button>
       <button className="plain" onClick={logout}>Выйти из детского режима</button>
     </div> : <>
-      {screen === 'map' && <div className="screen stack">
+      {screen === 'map' && !sunny && <div className="screen stack">
         <div className="kid-heading">
           <h1>{preference.theme === 'paper' ? 'Книга приключений' : 'Мой сад'}</h1>
           <p>Карта имён</p>
@@ -254,14 +281,12 @@ export function Learner({ api, profile, device, onError, logout, openProfile, pl
           </section>}
           {offlineStatus}
           {error}
-          {preference.people && <button className="secondary" onClick={() => show('companion')}>
-            {companion ? 'Спутник · ' + companions[companion] : 'Выбрать спутника'}
-          </button>}
+          {companionButton}
           <nav className="kid-tabs panel" aria-label="Детские разделы">
             <span className="secondary" aria-current="page"><Icon name="map" />Карта</span>
             <button className="plain" onClick={() => show('collection')}><Icon name="bookmark" />Коллекция</button>
           </nav>
-          <button className="plain" onClick={() => show('services')}>Занятия и задания семьи</button>
+          {familyButton}
         </>}
       </div>}
       {screen === 'task' && next?.kind === 'assignment' && <div className="screen stack">

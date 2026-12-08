@@ -18,7 +18,14 @@ run(async makePage => {
       if (calls === 1) await route.abort();
       else await route.continue();
     });
-    await click(page,'Начать');
+    if (theme === 'Сад после дождя') {
+      await text(page,'Пройдено 0 из 9');
+      await page.waitForFunction(() => document.querySelector('.trail-background')?.naturalWidth > 0);
+      await screenshot(page,'Солнечная тропинка — до.png');
+      assert.equal(await button(page,'Уровень 3 пока закрыт').isDisabled(),true);
+      await button(page,'Начать урок').waitFor();
+      await click(page,'Ар-Рахман — Можно начать');
+    } else await click(page,'Начать');
     await button(page,'Открыть историю').waitFor();
     assert.equal(calls,0);
     await click(page,'Настройки');

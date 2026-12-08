@@ -135,6 +135,13 @@ async function screenshot(page, file) {
     await screenshot(child, 'Коллекция — Сад после дождя.png');
     await click(child, 'На карту');
     await heading(child, 'Мой сад');
+    await visible(child, 'Пройдено 1 из 9');
+    await child.setViewportSize({ width: 390, height: 844 });
+    await child.waitForFunction(() => document.querySelector('.trail-disc img')?.naturalWidth > 0);
+    await screenshot(child, 'Солнечная тропинка — после.png');
+    await click(child, 'Ар-Рахман — Пройдено');
+    await heading(child, 'Моя коллекция');
+    await click(child, 'На карту');
     await click(child, 'Почему Ар-Рахим закрыт');
     await visible(child, 'Урок пока готовится.');
     await click(child, 'На карту');
