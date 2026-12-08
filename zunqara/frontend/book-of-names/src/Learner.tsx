@@ -9,6 +9,7 @@ import { useOfflineLesson, usePrepareAttempt } from './offline/useOfflineLesson'
 import { ChildServices } from './ChildServices';
 import { surroundings, type PlatformTheme } from './platform-theme';
 import type { ProfileStyle } from './account-types';
+import './collection.css';
 
 type Screen = 'map' | 'task' | 'lesson' | 'story' | 'gift' | 'found' | 'findings' | 'thanks' |
   'review' | 'pending' | 'reward' | 'collection' | 'locked' | 'home' | 'services' | 'companion';
@@ -17,6 +18,7 @@ type Props = { api: Api; profile: string; device: string; onError: (error: unkno
   platformTheme?: PlatformTheme; onPlatformTheme?: (theme: PlatformTheme) => void };
 const title = 'Ар-Рахман';
 const arabic = 'الرَّحْمَٰنُ';
+const sproutImage = '/art/rewards/first-sprout.webp';
 
 function readPreference(profile: string): ThemePreference {
   try {
@@ -172,16 +174,17 @@ export function Learner({ api, profile, device, onError, logout, openProfile, pl
     });
   }
 
-  const back = screen === 'map' ? undefined : () => {
+  const collection = screen === 'collection' && !settings;
+  const back = screen === 'map' || collection ? undefined : () => {
     if (screen === 'story') show('lesson');
     else if (screen === 'home') show('reward');
     else show('map');
   };
   const header = settings ? <Header title="Настройки" back={() => setSettings(false)} /> :
-    <Header title={screen === 'map' ? 'Книга имён' : screen === 'collection' ? 'Коллекция' : screen === 'task' ? 'Для тебя' : title}
+    <Header title={screen === 'map' || collection ? 'Книга имён' : screen === 'task' ? 'Для тебя' : title}
       back={back} end={<div className="account-header-actions">
         <button className="icon-button" aria-label="Мой профиль" onClick={() => openProfile(platformTheme ? 'platform' : preference.theme)}><Icon name="person" /></button>
-        <button className="icon-button" aria-label="Настройки" onClick={() => setSettings(true)}><Icon name="settings" /></button>
+        {!collection && <button className="icon-button" aria-label="Настройки" onClick={() => setSettings(true)}><Icon name="settings" /></button>}
       </div>} />;
   const error = action.error && <Notice message={action.error} retry={undefined} />;
   const offlineStatus = downloaded && (
@@ -197,7 +200,7 @@ export function Learner({ api, profile, device, onError, logout, openProfile, pl
   const narration = story?.media.find(media => media.mimeType.startsWith('audio/') && media.url.startsWith('/media/lessons/'));
   const foundText = found && scenes[found].discovered;
 
-  return <main className={`phone learner ${preference.theme}${platformTheme ? ' platform' : ''}`}>
+  return <main className={`phone learner ${preference.theme}${platformTheme ? ' platform' : ''}`} data-collection={collection || undefined}>
     {header}
     {settings ? <div className="screen stack">
       <h1>Оформление</h1>
@@ -237,8 +240,7 @@ export function Learner({ api, profile, device, onError, logout, openProfile, pl
             <img src={picture('map')} alt="" />
             <button type="button" className="pin current" aria-label={learned ? 'Открыть награду' : 'Открыть Ар-Рахман'}
               onClick={() => learned ? show('collection') : openNext(cachedEntry)} disabled={action.busy}>
-              {learned && preference.theme === 'garden' ? <img src={picture('reward')} alt="" /> :
-                <Icon name={learned ? 'check' : 'flower'} />}</button>
+              {learned ? <img src={sproutImage} alt="" /> : <Icon name="flower" />}</button>
             <button className="pin future" aria-label="Почему Ар-Рахим закрыт" onClick={() => show('locked')}><Icon name="lock" /></button>
           </div>
           {firstLesson && <section className="panel map-lesson">
@@ -257,7 +259,7 @@ export function Learner({ api, profile, device, onError, logout, openProfile, pl
           </button>}
           <nav className="kid-tabs panel" aria-label="Детские разделы">
             <span className="secondary" aria-current="page"><Icon name="map" />Карта</span>
-            <button className="plain" onClick={() => show('collection')}><Icon name="book" />Коллекция</button>
+            <button className="plain" onClick={() => show('collection')}><Icon name="bookmark" />Коллекция</button>
           </nav>
           <button className="plain" onClick={() => show('services')}>Занятия и задания семьи</button>
         </>}
@@ -342,21 +344,29 @@ export function Learner({ api, profile, device, onError, logout, openProfile, pl
         <button className="primary bottom" onClick={() => show('map')}>На карту</button>
       </div>}
       {screen === 'reward' && <div className="screen reward-screen stack">
-        <h1>Первая награда</h1><RewardArt preference={preference} />
-        <h2>{preference.theme === 'paper' ? 'Новая страница' : 'Цветок расцвёл'}</h2>
-        <p>Карточка «Ар-Рахман» теперь в твоей коллекции.</p>
+        <h1>Первая награда</h1>
+        <SproutCard />
+        <p>Значок «Первый росток» в твоей коллекции.</p>
         {receipt?.assignmentFulfilled && <p className="positive">Задание выполнено. Родитель увидит результат в отчёте.</p>}
-        <button className="primary bottom" onClick={() => show(preference.theme === 'garden' ? 'map' : 'collection')}>
-          {preference.theme === 'garden' ? 'Посмотреть в моём саду' : 'Открыть в коллекции'}
-        </button>
+        <button className="primary bottom" onClick={() => show('collection')}>Открыть в коллекции</button>
         <button className="secondary" onClick={() => show('home')}>Вместе дома</button>
       </div>}
-      {screen === 'collection' && <div className="screen stack">
-        <h1>{preference.theme === 'paper' ? 'Моя полка' : 'Моя коллекция'}</h1>
-        {learned ? <RewardArt preference={preference} /> : <img className="illustration" src={picture('map')} alt="" />}
-        {learned ? <div className="panel found-row"><Icon name="check" /><span><strong>{title}</strong><small>Милостивый · изучено</small></span></div> :
-          <p>Первая карточка появится после урока.</p>}
-        <button className="primary bottom" onClick={() => show('map')}>На карту</button>
+      {collection && <div className="collection-screen">
+        <div className="collection-content">
+          <h1>Моя коллекция</h1>
+          {learned ? <>
+            <p className="collection-progress"><span><Icon name="check" /></span>Открыто 1 из 99 имён</p>
+            <SproutCard />
+            <Audio text={arabic} lang="ar" label="Послушать имя" />
+          </> : <div className="panel collection-empty">
+            <Icon name="bookmark" />
+            <p>Первый значок появится после урока «Ар-Рахман».</p>
+          </div>}
+        </div>
+        <nav className="collection-tabs" aria-label="Детские разделы">
+          <button className="plain" aria-label="На карту" onClick={() => show('map')}><Icon name="map" />Карта</button>
+          <span aria-current="page"><Icon name="bookmark" />Коллекция</span>
+        </nav>
       </div>}
       {screen === 'locked' && <div className="screen stack">
         <img className="illustration" src={picture('map')} alt="" /><h1>Ар-Рахим</h1><p>Урок пока готовится.</p>
@@ -387,11 +397,16 @@ export function Learner({ api, profile, device, onError, logout, openProfile, pl
   </main>;
 }
 
-function RewardArt({ preference }: { preference: ThemePreference }) {
-  return <div className="reward-art">
-    <img className="illustration" src={asset(preference, 'reward')} alt="" />
-    <span><Icon name="flower" />{title}</span>
-  </div>;
+function SproutCard() {
+  return <section className="sprout-card" aria-label="Значок «Первый росток»">
+    <div className="sprout-meta"><span>Значок</span><span>№ 01</span></div>
+    <div className="sprout-stage"><img src={sproutImage} alt="" width="672" height="672" /></div>
+    <div className="sprout-caption">
+      <p>Первый росток</p>
+      <h2>{title}</h2>
+      <p>Милостивый</p>
+    </div>
+  </section>;
 }
 
 function GiftScene({

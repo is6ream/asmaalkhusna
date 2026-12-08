@@ -125,13 +125,23 @@ async function screenshot(page, file) {
     await click(child, 'Завершить урок');
     await heading(child, 'Первая награда');
     await screenshot(child, 'Награда.png');
-    await click(child, 'Посмотреть в моём саду');
+    await click(child, 'Открыть в коллекции');
+    await heading(child, 'Моя коллекция');
+    await visible(child, 'Открыто 1 из 99 имён');
+    await visible(child, 'Первый росток');
+    await button(child, 'Послушать имя').waitFor();
+    await child.waitForFunction(() => document.querySelector('.sprout-stage img')?.naturalWidth > 0);
+    await child.setViewportSize({ width: 390, height: 812 });
+    await screenshot(child, 'Коллекция — Сад после дождя.png');
+    await click(child, 'На карту');
     await heading(child, 'Мой сад');
     await click(child, 'Почему Ар-Рахим закрыт');
     await visible(child, 'Урок пока готовится.');
     await click(child, 'На карту');
     await click(child, 'Открыть награду');
-    await visible(child, 'Милостивый · изучено');
+    await visible(child, 'Милостивый');
+    await child.setViewportSize({ width: 320, height: 640 });
+    assert.equal(await child.evaluate(() => document.documentElement.scrollWidth), 320);
 
     await click(adult, 'Обновить отчёт');
     await visible(adult, 'Выполнено');

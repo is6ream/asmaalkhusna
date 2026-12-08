@@ -129,7 +129,8 @@ cite { display: block; margin-top: 10px; font-size: 12px; font-style: normal; co
   display: grid; place-items: center; box-shadow: 0 3px 11px #1e2c3850;
 }
 .pin.current { top: 76%; left: 49%; background: var(--accent); color: var(--on-accent); }
-.pin.current img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: 23% 60%; }
+.pin.current img { width: 34px; height: 34px; object-fit: contain; }
+.pin.current:has(img) { background: var(--surface); }
 .pin.future { top: 47%; left: 69%; width: 43px; height: 43px; }
 .map-lesson { display: grid; grid-template-columns: 39px minmax(0, 1fr) auto; align-items: center; gap: 9px; }
 .map-lesson .mini-icon { width: 39px; height: 39px; background: var(--soft); }
@@ -159,11 +160,6 @@ cite { display: block; margin-top: 10px; font-size: 12px; font-style: normal; co
 .choice-grid img { width: 100%; height: 92px; object-fit: cover; border-radius: 13px; }
 .choice-grid .mini-icon { margin: 14px 0; }
 .reward-screen { text-align: center; }
-.reward-art { position: relative; }
-.reward-art img { aspect-ratio: 1; }
-.reward-art span { position: absolute; top: 48%; left: 67%; transform: translate(-50%, -50%);
-  display: grid; justify-items: center; gap: 5px; font-size: clamp(10px, 3.2vw, 15px); color: var(--ink); font-weight: 800; }
-.garden .reward-art span { top: 64%; left: 69%; }
 .theme-picker { margin: 0; border: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .theme-picker legend { padding: 0 0 8px; font-weight: 750; }
 .theme-picker button { background: var(--surface); border: 1px solid var(--edge); border-radius: 14px; padding: 5px; color: var(--ink); }

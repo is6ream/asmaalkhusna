@@ -64,6 +64,8 @@ run(async makePage => {
   await click(child,'Завершить урок');
   await heading(child,'Первая награда');
   await click(child,'Открыть в коллекции');
+  await heading(child,'Моя коллекция');
+  await text(child,'Первый росток');
   await click(child,'На карту');
 
   await click(parent,'Обновить отчёт');

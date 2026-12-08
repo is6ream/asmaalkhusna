@@ -12,6 +12,7 @@ function offlineWorker(platform) {
         .filter(name => /^(?:(?:paper|garden)-(?:on|off)-|adult-).+\.jpg$/.test(name) || name.endsWith('.ttf'))
         .sort();
       artwork.push(...readdirSync(new URL('public/art/play/', root)).sort().map(file => 'play/' + file));
+      artwork.push(...readdirSync(new URL('public/art/rewards/', root)).sort().map(file => 'rewards/' + file));
       if (platform) {
         artwork.push(...readdirSync(new URL('public/art/platform/', root)).sort().map(file => 'platform/' + file));
       }

@@ -30,7 +30,7 @@ self.addEventListener('activate', event => {
 
 async function saveApp(groups) {
   const wanted = appAssets.filter(path => {
-    if (/^\/art\/(play\/|paper-|garden-)/.test(path)) return groups.includes('names');
+    if (/^\/art\/(play\/|rewards\/|paper-|garden-)/.test(path)) return groups.includes('names');
     if (path.startsWith('/art/adult-')) return groups.includes('adult');
     return true;
   });
