@@ -1,0 +1,30 @@
+body.azure{background:#e0ebf6}
+.azure #phone{--bg:#f3f7fc;--ink:#162e49;--dim:#52667c;--card:#fff;--line:#d2dfec;--soft:#e4eef8;--strong:#184e80;--tint:#dcecf9;--cta:#174a78;--ct:#fff;--radius:19px;color:var(--ink);background:var(--bg)}
+.azure .top{background:#f9fcff;border-bottom:1px solid var(--line)}
+.azure .mark,.azure .cover-cta,.azure .seg button.on,.azure .days button.chosen{background:#174b79;color:white}
+.azure .mark{outline:1px solid #b89a60;outline-offset:-3px;border-radius:10px}
+.azure .eyebrow,.azure .cover-copy .eyebrow{color:#4b6580}
+.azure .nav button{color:#586e81}.azure .nav button.on,.azure .cover-copy h2,.azure .hero-ar,.azure .nameband .arabic,.azure .nameband strong{color:#164574}
+.azure .rh-cover,.azure .nameband{background:#e0effb}
+.azure .rh-cover:after,.azure .nameband:after{background:linear-gradient(90deg,#e8f3ffe6,#e8f3ff5c 48%,transparent 74%)}
+.azure .rh-cover{border:1px solid #c7d8e7}.azure .rh-cover img{object-position:64% 57%}
+.azure .quicktile,.azure .quicktile.quotes{background:#d4e8f7}
+.azure .quicktile img{width:100%;height:100%;inset:0;object-fit:cover;object-position:50% 61%}
+.azure .quicktile:after,.azure .quicktile.quotes:after{background:linear-gradient(135deg,#f0f8fff7 2%,#f0f8ffbd 30%,transparent 60%)}
+.azure .quicktile span,.azure .quicktile i{color:#193c62}
+.azure .module{border-color:var(--line)}.azure .module .modno{color:#1b567e;background:#d4e9fa}
+.azure .m1 .modno{background:#f2e8d3;color:#745820}.azure .modline{background:#e9eff5}.azure .modline i,.azure .days button i{background:#3776a5}.azure .modend{color:#3f5c74}
+.azure .ring{background:conic-gradient(#2b6b95 var(--pct),#dce8f0 0)}
+.azure .hadith,.azure .quote,.azure .agenda .row{border-left-color:#aa864b}
+.azure .seg,.azure .tag{background:var(--soft)}.azure .days button.today{box-shadow:inset 0 0 0 1px #a99974}
+.azure .plate-copy{color:#143e62}.azure .rev-plate:after{background:linear-gradient(90deg,#e5f2fffa 10%,#e9f5ffa6 45%,transparent 74%)}
+.azure .rev-plate,.azure .trail{outline:1px solid #b2cbdc;outline-offset:-1px}
+.azure .rev-plate:not(.childplate) img{object-position:60% 60%}
+.azure .adult-part .section-symbol{color:#1e527b;background:#e2eef8}
+.azure .adult-part:nth-child(2) .section-symbol{background:#deeceb}
+.azure .adult-part:nth-child(3) .section-symbol{background:#f4e9d2}.azure .adult-part:nth-child(4) .section-symbol{background:#e3eaf5}
+.azure .rev-star{background:#f7fbffed;color:#30567e}.azure .rev-next .sect-btn:disabled,.azure .btn:disabled{background:#e1eaf3;color:#4d637b}
+.azure .childplate:after{background:linear-gradient(90deg,#eaf5fef7 5%,#e7f3fbd9 39%,transparent 77%)}
+.azure .stop{background:#edf8ff;border-color:white;color:#1a5378}
+.azure .audio{background:#214766}.azure .section-icon,.azure .quote blockquote{color:#235078}.azure .paper{border-color:var(--line)}
+.azure .welcomePic{border:1px solid var(--line)}

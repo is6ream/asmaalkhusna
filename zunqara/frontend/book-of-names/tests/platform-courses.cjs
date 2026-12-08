@@ -1,0 +1,156 @@
+const { assert, button, click, heading, label, text, login, addChild, pair, get, screenshot, run } = require('./platform-helpers.cjs');
+
+async function phase(page, failFirst = false) {
+  await button(page, 'К заданиям урока').waitFor();
+  const entry = await get(page, '/me/learning-entry');
+  assert.equal(entry.nextAction.kind, 'resume');
+  const packet = await get(page, '/me/attempts/' + entry.nextAction.attemptId + '/offline');
+  await click(page, 'К заданиям урока');
+  for (const [index, step] of packet.steps.entries()) {
+    await page.getByRole('heading', { name: step.prompt }).waitFor();
+    if (failFirst && index === 0) {
+      const wrong = step.choices.findIndex(choice => choice.id !== step.correct);
+      await page.locator('.letter-option').nth(wrong).click();
+      const answered = page.waitForResponse(async response => {
+        if (!response.ok() || !/\/(actions|sync)$/.test(response.url())) return false;
+        const body = await response.json();
+        return body.outcome === 'retry' || body.outcomes?.includes('retry');
+      });
+      await click(page, 'Проверить');
+      await answered;
+      await click(page, 'Подсказка');
+    }
+    await page.locator('.letter-option').nth(step.choices.findIndex(choice => choice.id === step.correct)).click();
+    await click(page, 'Проверить');
+  }
+  await heading(page, 'Задания выполнены');
+  await click(page, 'Завершить урок');
+  await heading(page, 'Получилось!');
+}
+
+run(async makePage => {
+  const parent = await makePage();
+  const campus = await makePage();
+  const library = await makePage(false);
+  await login(parent, 'platform');
+  await heading(parent, 'Кампус знаний');
+  await screenshot(parent, 'Кампус — главная.png');
+  await click(parent, 'Настройки платформы');
+  await click(parent, 'Библиотека');
+  await click(parent, 'Настройки платформы');
+  await heading(parent, 'Библиотека');
+  await screenshot(parent, 'Библиотека — главная.png');
+  await click(parent, 'Курсы');
+  await heading(parent, 'Каталог курсов');
+  await click(parent, 'Открыть пробное занятие');
+  await heading(parent, 'Что нужно растению?');
+  await click(parent, 'Пока не знаю');
+  await heading(parent, 'Сравни два ростка');
+  await click(parent, 'У окна');
+  await click(parent, 'Проверю землю позже');
+  await heading(parent, 'Первое наблюдение');
+  await click(parent, 'В каталог');
+  await button(parent, /Арабские буквы/).click();
+  await heading(parent, 'Арабские буквы');
+  await parent.locator('.course-program-row').nth(13).waitFor();
+  assert.equal(await parent.locator('.course-program-row').count(), 14);
+  await click(parent, 'К заданиям семьи');
+  await click(parent, 'Создать семью');
+  for (const name of ['Юсуф','Алия']) await addChild(parent, name);
+
+  await parent.getByRole('button', {name:/Юсуф/}).click();
+  await label(parent, 'Курс при входе ребёнка').selectOption({label:'Арабские буквы'});
+  await text(parent, 'Активный курс · Арабские буквы');
+  await click(parent, 'Назначить Алиф и ба');
+  await text(parent, 'Назначено');
+  await pair(parent, campus);
+  await heading(campus, 'Путь по буквам');
+  assert.equal(await button(campus, 'Каталог курсов').count(),0);
+  assert.ok(await button(campus, /02 · Та и са/).isDisabled());
+  await click(campus, /К заданию · Алиф и ба/);
+  await click(campus, 'Начать урок');
+  await phase(campus, true);
+  await screenshot(campus, 'Кампус — награда.png');
+  await click(campus, 'Посмотреть сад на карте');
+  await heading(campus, 'Открытый сад');
+  await campus.getByAltText('Открытые ворота сада').waitFor();
+  await screenshot(campus, 'Кампус — открытый сад.png');
+  await click(campus, 'Войти в сад');
+  await heading(campus, 'Прогулка по саду');
+  await click(campus, 'К следующему уроку');
+  await heading(campus, 'Та и са');
+  for (let index = 2; index <= 14; index += 1) {
+    await phase(campus);
+    if (index < 14) await click(campus, /Следующая пара · /);
+  }
+  await click(campus, 'На карту');
+  await text(campus, 'Арабские буквы · 14 из 14 изучено');
+  const course = await get(campus, '/me/learning-entry');
+  assert.equal(course.progress.completedCount, 14);
+  assert.equal(course.nextAction, null);
+  await click(parent, 'Обновить отчёт');
+  await text(parent, 'Выполнено');
+  await parent.locator('.report-item[data-category=lesson]').nth(13).waitFor();
+  assert.equal(await parent.locator('.report-item[data-category=lesson]').count(), 14);
+
+  await parent.getByRole('button',{name:/Алия/}).click();
+  await text(parent,'За эту неделю завершённых уроков пока нет.');
+  await label(parent,'Курс при входе ребёнка').selectOption({label:'Арабские буквы'});
+  await text(parent,'Активный курс · Арабские буквы');
+  await click(parent,'Назначить Алиф и ба');
+  await pair(parent,library);
+  await heading(library,'Путь по буквам');
+  await click(library,'Настройки');
+  await click(library,'Библиотека');
+  await click(library,'Вернуться');
+  await heading(library,'Полка арабских букв');
+  assert.equal(await library.getByAltText('Новая закладка на полке').count(),0);
+  await click(library,/К заданию · Алиф и ба/);
+  await click(library,'Начать урок');
+  assert.equal(await button(library,'Скачать урок для офлайна').count(),0);
+  await text(library,'Урок скачан.');
+  const entry = await get(library,'/me/learning-entry');
+  const packet = await get(library,'/me/attempts/' + entry.nextAction.attemptId + '/offline');
+  await library.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  await library.context().setOffline(true);
+  assert.ok((await library.reload({waitUntil:'domcontentloaded'})).fromServiceWorker());
+  await click(library,/Продолжить · Алиф и ба/);
+  await click(library,'К заданиям урока');
+  const first = packet.steps[0];
+  const wrong = first.choices.findIndex(item => item.id !== first.correct);
+  await library.locator('.letter-option').nth(wrong).click();
+  await click(library,'Проверить');
+  await library.getByRole('status').filter({hasText:'Попробуй ещё раз'}).waitFor();
+  await click(library,'Подсказка');
+  for (const step of packet.steps) {
+    await library.getByRole('heading',{name:step.prompt}).waitFor();
+    await library.locator('.letter-option').nth(step.choices.findIndex(item => item.id === step.correct)).click();
+    await click(library,'Проверить');
+  }
+  await click(library,'Завершить урок');
+  await heading(library,'Урок пройден');
+  await click(parent,'Обновить отчёт');
+  await text(parent,'За эту неделю завершённых уроков пока нет.');
+  await library.context().setOffline(false);
+  await heading(library,'Получилось!');
+  await click(library,'Посмотреть на полке');
+  await heading(library,'Моя полка');
+  await library.getByAltText('Новая закладка на полке').waitFor();
+  assert.equal(await library.locator('.letter-map').count(),1);
+  await screenshot(library,'Библиотека — закладка на полке.png');
+  await click(library,'Открыть страницу');
+  await heading(library,'Страница на закладке');
+  await click(parent,'Обновить отчёт');
+  await text(parent,'Выполнено');
+  assert.equal(await parent.locator('.report-item').count(),1);
+  if (process.env.BOOK_TEST_BOOK_URL) {
+    const book = await makePage();
+    await login(book, 'parent', false, process.env.BOOK_TEST_BOOK_URL);
+    await book.getByRole('button', { name: /Юсуф/ }).click();
+    await heading(book, 'Курсы · Юсуф');
+    await text(book, 'За эту неделю завершённых уроков пока нет.');
+    assert.equal(await book.locator('.report-item').count(), 0);
+    assert.equal(await book.getByText('Алиф и ба', { exact: true }).count(), 0);
+  }
+  console.log('Passed: both themes, separate children, 14 ordered letter pairs, assignment and offline letters through parent reports.');
+});

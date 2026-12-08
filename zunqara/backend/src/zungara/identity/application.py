@@ -1,0 +1,36 @@
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Protocol
+from uuid import UUID
+
+
+@dataclass(frozen=True, slots=True)
+class Principal:
+    token_digest: str
+    account_id: UUID
+    device_id: UUID
+    learner_id: UUID
+    mode: str
+
+
+@dataclass(frozen=True, slots=True)
+class IssuedSession:
+    access_token: str
+    expires_at: datetime
+    mode: str
+    device_id: UUID
+    learner_id: UUID
+
+
+class Identity(Protocol):
+    def authenticate(self, token: str) -> Principal: ...
+    def login(self, login: str, password: str, device_id: UUID, peer: str, mode: str = "adult") -> IssuedSession: ...
+    def guest(self, mode: str, device_id: UUID, peer: str) -> IssuedSession: ...
+    def profile(self, principal: Principal) -> dict: ...
+    def edit_own_child(self, principal: Principal, profile: dict) -> dict: ...
+    def register(self, principal: Principal, login: str, password: str, peer: str) -> dict: ...
+    def pair(self, principal: Principal, child_id: UUID) -> tuple[str, datetime]: ...
+    def redeem(self, code: str, device_id: UUID, peer: str) -> IssuedSession: ...
+    def end(self, principal: Principal) -> None: ...
+    def child_devices(self, principal: Principal, child_id: UUID) -> list[dict]: ...
+    def revoke_device(self, principal: Principal, child_id: UUID, device_id: UUID) -> None: ...

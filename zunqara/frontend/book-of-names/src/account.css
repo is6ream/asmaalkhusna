@@ -1,0 +1,18 @@
+.account-screen h1:focus { outline: none; }
+.account-screen .field input, .account-screen .field select, .account-id { color: var(--ink); }
+.account-id {
+  width: 100%; padding: 12px 10px; border: 1px solid var(--edge); border-radius: 12px;
+  background: var(--page); font: 12px/1.5 ui-monospace, monospace;
+}
+.account-request { border-top: 1px solid var(--edge); padding-top: 14px; }
+.account-request > small { color: var(--muted); }
+.account-header-actions { display: flex; align-items: center; gap: 7px; }
+.account-header-actions .plain { white-space: nowrap; }
+.link-public-id { overflow-wrap: anywhere; color: var(--muted); font: 12px/1.5 ui-monospace, monospace; }
+.mode-picker h1:focus { outline: none; }
+.mode-option {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center;
+  min-height: 78px; color: var(--ink); text-align: left;
+}
+.mode-option strong, .mode-option small { display: block; }
+.mode-option small { margin-top: 3px; color: var(--muted); }

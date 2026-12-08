@@ -1,0 +1,158 @@
+const { playGift } = require('./gift-gestures.cjs');
+const { assert, origin, button, click, heading, label, text, login, addChild, pair, get, screenshot, run } = require('./platform-helpers.cjs');
+
+async function childActivity(page, name) {
+  await click(page,'Занятия и задания семьи');
+  await click(page,new RegExp(name + ' · Ар-Рахман'));
+  await heading(page,name);
+}
+
+run(async makePage => {
+  const parent = await makePage();
+  const child = await makePage();
+  const stranger = await makePage(false);
+  await login(parent, 'parent');
+  await click(parent,'Создать семью');
+  await addChild(parent,'Алия');
+  await click(parent,'Редактировать профиль');
+  await label(parent,'Возраст').selectOption('3-5');
+  await label(parent,'Аватар').selectOption('flower');
+  await click(parent,'Сохранить изменения');
+  await parent.getByRole('button',{name:/Алия.*3–5 лет/}).waitFor();
+  await click(parent,'Назначить Ар-Рахман');
+  await text(parent,'Назначено');
+  await text(parent,'Задания и история');
+  await parent.getByText('Задания и история',{exact:true}).click();
+  await click(parent,'Снять задание');
+  await text(parent,'Снято');
+  await click(parent,'Назначить Ар-Рахман');
+  await pair(parent, child);
+  await heading(child,'Книга приключений');
+  await click(child,'Выбрать спутника');
+  await click(child,'Птичка');
+  await click(child,'На карту');
+  await click(child,'К заданию');
+  await click(child,'Начать урок');
+  await button(child,'Открыть историю').waitFor();
+
+  const own = await get(child,'/me/learning-entry');
+  const id = own.nextAction.attemptId;
+  assert.ok(id);
+  await get(child,'/families',403);
+  await label(parent,'Курс при входе ребёнка').selectOption({label:'Арабские буквы'});
+  await text(parent,'Активный курс · Арабские буквы');
+  await child.reload();
+  await heading(child,'Путь по буквам');
+  await get(child,'/me/attempts/' + id,404);
+  await label(parent,'Курс при входе ребёнка').selectOption({label:'Имена Аллаха'});
+  await text(parent,'Активный курс · Имена Аллаха');
+  await child.reload();
+  await click(child,'Продолжить');
+  assert.equal((await get(child,'/me/learning-entry')).nextAction.attemptId,id);
+  await click(child,'Открыть историю');
+  await click(child,'К игре');
+  await click(child,'Подсказка');
+  await child.getByRole('status').filter({hasText:'Птичка подсказывает'}).waitFor();
+  const giftActions = ['Капля','Яблоко','Девочка','Мягкая щётка','Одеяло'];
+  for (const [index, title] of giftActions.entries()) {
+    await playGift(child,title);
+    await click(child,index < giftActions.length - 1 ? 'Следующая находка' : 'Мои находки');
+  }
+  await click(child,'Перелистнуть');
+  await click(child,'Солнце');
+  await click(child,'Далее');
+  await click(child,'Завершить урок');
+  await heading(child,'Первая награда');
+  await click(child,'Открыть в коллекции');
+  await click(child,'На карту');
+
+  await click(parent,'Обновить отчёт');
+  await text(parent,'Выполнено');
+  for (const [id, title] of [['review','повторение'],['audio','аудиоисторию'],['world','прогулку'],['home','практику дома']]) {
+    await label(parent,'Тип задания').selectOption(id);
+    await click(parent,'Назначить ' + title);
+    await text(parent,'Задание назначено для Алия.');
+    await label(parent,'Тип задания').waitFor();
+  }
+  await childActivity(child,'Практика дома');
+  await text(child,'За что тебе хочется поблагодарить сегодня?');
+  await click(child,'К занятиям');
+  await click(child,'На карту курса');
+  await click(parent,'Мы поговорили');
+  await text(parent,'Семейная практика подтверждена.');
+
+  await childActivity(child,'Повторение');
+  for (let index = 0; index < 6; index += 1) {
+    await child.locator('.letter-option:not([disabled])').first().click();
+    await click(child,'Проверить');
+  }
+  await click(child,'Завершить повторение');
+  await child.getByRole('status').filter({hasText:'Повторение · результат сохранён'}).waitFor();
+  await click(child,'На карту курса');
+  await childActivity(child,'Мир и награды');
+  await click(child,'Завершить прогулку');
+  await child.getByRole('status').filter({hasText:'Мир и награды · результат сохранён'}).waitFor();
+  await click(child,'На карту курса');
+  await childActivity(child,'Аудиоистория');
+  await child.waitForFunction(()=>document.querySelector('audio')?.duration>5);
+  await child.locator('audio').evaluate(async audio => { audio.playbackRate=4; await audio.play(); });
+  await text(child,'Запись прослушана');
+  await click(child,'Завершить прослушивание');
+  await child.getByRole('status').filter({hasText:'Аудиоистория · результат сохранён'}).waitFor();
+
+  await click(parent,'Обновить отчёт');
+  await label(parent,'Вид занятия').selectOption('service');
+  assert.equal(await parent.locator('.report-item[data-category=service]').count(),3);
+  assert.equal(await parent.locator('.report-item[data-category=lesson]').count(),0);
+  assert.deepEqual(await parent.locator('.stats strong').allTextContents(),['0','3']);
+  await label(parent,'Вид занятия').selectOption('home');
+  assert.equal(await parent.locator('.report-item[data-category=home]').count(),1);
+  await label(parent,'Вид занятия').selectOption('all');
+  await label(parent,'Период').selectOption('date');
+  const dateRequest = parent.waitForResponse(response => response.url().includes('/reports/week?throughDate='));
+  await click(parent,'Показать период');
+  assert.equal((await dateRequest).status(),200);
+  await heading(parent,'Отчёт за выбранный период');
+  await parent.locator('.report-item[data-category=home]').waitFor();
+  await screenshot(parent,'Семейный отчёт и сервисы.png');
+  await click(parent,'Уведомления');
+  await heading(parent,'Уведомления');
+  await parent.locator('.report-link').first().waitFor();
+  const notificationUpdate = parent.waitForResponse(response => response.url().endsWith('/notifications/settings') &&
+    response.request().method() === 'PUT');
+  await parent.getByRole('checkbox',{name:'Завершённые сервисы'}).uncheck();
+  assert.equal((await notificationUpdate).status(),200);
+  assert.equal(await parent.getByRole('checkbox',{name:'Завершённые сервисы'}).isChecked(),false);
+  await parent.locator('.report-link').first().click();
+  await heading(parent,'Отчёт за неделю');
+
+  const families = await get(parent,'/families');
+  const [profile] = await get(parent,'/families/' + families[0].id + '/children');
+  await login(stranger,'parent',true);
+  await heading(stranger,'Семейный дневник');
+  await get(stranger,'/children/' + profile.id + '/reports/week',404);
+  await get(stranger,'/children/' + profile.id + '/devices',404);
+  await stranger.goto(origin+'?mode=platform');
+  for (const [service, title] of [['Цитатник','Цитатник'],['Аудиотека','Аудиотека'],['Повторение','Мой календарь']]) {
+    await click(stranger,service);
+    if (service === 'Цитатник') {
+      await heading(stranger,'Как к вам обращаться?');
+      await label(stranger,'Имя или псевдоним').fill('Амин');
+      await click(stranger,'Далее');
+    }
+    await heading(stranger,title);
+    await stranger.reload();
+    await heading(stranger,title);
+    await click(stranger,'Личный профиль');
+    await click(stranger,'Сменить режим');
+    await heading(stranger,'Кампус знаний');
+  }
+  await parent.getByText('Подключённые устройства',{exact:true}).click();
+  await click(parent,'Обновить список устройств');
+  await click(parent,'Отозвать доступ');
+  await click(parent,'Отключить устройство');
+  await text(parent,'Пока нет активных устройств.');
+  await child.goto(origin+'?mode=child');
+  await heading(child,'Вход для ребёнка');
+  console.log('Passed: course switched with draft preserved, profiles, cancel/reassign, all four services, adult service links, report filters, notifications, family permissions and device revocation.');
+});

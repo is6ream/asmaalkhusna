@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" type="image/svg+xml" href="assets/zungara-sky/favicon.svg">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fdfcf8">
+  <title>99 имён Аллаха · Zungara</title>
+  <style>
+    @font-face {
+      font-family: Montserrat;
+      src: url("assets/zungara-kids/Montserrat-Variable.ttf") format("truetype");
+      font-weight: 100 900;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: Naskh;
+      src: url("assets/zungara-kids/NotoNaskhArabic-Regular.ttf") format("truetype");
+      font-display: swap;
+    }
+    :root {
+      color-scheme: light;
+      --paper: #fdfcf8;
+      --ink: #143438;
+      --muted: #456962;
+      --teal: #08695e;
+      --pine: #0a4039;
+      --line: #d3e4dc;
+      --mint: #eaf4ed;
+      --gold: #f5ddac;
+      font: 500 16px/1.52 Montserrat, system-ui, sans-serif;
+      color: var(--ink);
+      background: #e5efea;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: radial-gradient(ellipse at top, #f8fcfb, transparent 80%);
+    }
+    .shell {
+      width: min(100%, 690px);
+      min-height: 100dvh;
+      margin: auto;
+      padding: max(10px, env(safe-area-inset-top)) clamp(16px, 5vw, 40px) max(22px, env(safe-area-inset-bottom));
+      background: var(--paper);
+    }
+    @media (min-width: 740px) {
+      body { display: grid; align-items: center; padding: 36px 24px; }
+      .shell { min-height: 0; border: 1px solid var(--line); border-radius: 22px; padding-bottom: 32px; }
+    }
+    header { display: flex; align-items: center; min-height: 49px; }
+    .brand { display: inline-flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 850; letter-spacing: -.06em; }
+    .brand-mark { position: relative; width: 34px; height: 34px; border-radius: 10px; background: var(--teal); }
+    .brand-mark::before {
+      content: ""; position: absolute; top: 12px; left: 7px; width: 20px; height: 15px; background: #e0f8ef;
+      clip-path: polygon(0 3%, 20% 0, 46% 19%, 46% 100%, 21% 80%, 0 79%, 0 3%, 100% 3%, 100% 79%, 79% 80%, 54% 100%, 54% 19%, 80% 0, 100% 3%);
+    }
+    .brand-mark::after { content: ""; position: absolute; top: 5px; left: 14px; width: 6px; height: 8px; background: var(--gold); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+    main { padding-top: 12px; }
+    h1, h2, p, blockquote, figure, dl, dd { margin: 0; }
+    h1 { font: normal clamp(28px, 7vw, 43px)/1.1 Georgia, serif; letter-spacing: -.035em; }
+    h2 { font-size: 17px; line-height: 1.3; }
+    .quote-card {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      margin-top: 14px;
+      padding: clamp(16px, 4vw, 30px);
+      border-radius: 19px;
+      border: 1px solid #165951;
+      background: linear-gradient(135deg, #0d5147, var(--pine) 68%);
+      color: #fffdf3;
+    }
+    .quote-card::before, .quote-card::after {
+      content: "";
+      position: absolute;
+      inset: -48px -38px auto auto;
+      width: 128px;
+      aspect-ratio: 1;
+      z-index: -1;
+      border: 1px solid #f5ddac42;
+      transform: rotate(45deg);
+      pointer-events: none;
+    }
+    .quote-card::after { right: -24px; top: -34px; width: 100px; }
+    .arabic { font-family: Naskh, serif; font-size: 23px; line-height: 1.65; }
+    .quote-card .arabic { color: var(--gold); text-align: center; font-size: clamp(24px, 5vw, 37px); }
+    .quote-card blockquote { margin-top: 8px; font: normal clamp(21px, 4.6vw, 32px)/1.33 Georgia, serif; }
+    .quote-card figcaption { margin-top: 14px; padding-top: 10px; border-top: 1px solid #f5ddac42; font-size: 12px; color: var(--gold); }
+    a { color: var(--teal); }
+    figcaption a { color: inherit; text-underline-offset: 3px; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+    .action {
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 9px 12px; min-height: 46px; border: 1px solid var(--line); border-radius: 12px;
+      background: #fff; font-size: 13px; font-weight: 750; line-height: 1.25; text-align: center; text-decoration: none;
+    }
+    .action:hover { background: var(--mint); }
+    .primary { border-color: var(--teal); background: var(--teal); color: #fff; }
+    .primary:hover { background: var(--pine); }
+    .lens { position: relative; width: 12px; height: 12px; flex: 0 0 auto; border: 1.8px solid currentColor; border-radius: 50%; margin: 0 3px 3px 0; }
+    .lens::after { position: absolute; content: ""; width: 6px; height: 2px; top: 9px; left: 8px; background: currentColor; border-radius: 2px; transform: rotate(45deg); }
+    .back { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; font-weight: 750; text-underline-offset: 3px; }
+    .back + h1 { margin-top: 6px; }
+    .detail { margin-top: 20px; }
+    .translation { padding: 16px; background: var(--mint); border-radius: 14px; }
+    .translation p { margin-top: 8px; }
+    .source { font-size: 13px; color: var(--muted); }
+    .expressions { margin-top: 8px; }
+    .expressions div { padding-block: 10px; border-bottom: 1px solid var(--line); }
+    .expressions dt { color: var(--teal); }
+    .expressions dd { font-size: 14px; margin-top: 2px; }
+    .explanation { margin-top: 15px; font-size: 14px; }
+    .explanation .arabic { font-size: 19px; }
+    .view > .primary { margin-top: 18px; }
+    .modes { display: grid; gap: 10px; margin-top: 18px; }
+    .mode {
+      display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 12px;
+      min-height: 70px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 13px;
+      color: var(--ink); background: var(--mint); text-decoration: none;
+    }
+    .mode:hover { border-color: var(--teal); }
+    .mode strong { font-size: 16px; }
+    .mode span { font-size: 13px; color: var(--muted); }
+    .mode .arrow { grid-column: 2; grid-row: 1 / span 2; color: var(--teal); font-size: 20px; }
+    :focus-visible { outline: 3px solid #8a5c26; outline-offset: 3px; }
+    h1[tabindex="-1"]:focus { outline: none; }
+    @media (max-width: 370px) {
+      .actions { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header><span class="brand"><span class="brand-mark" aria-hidden="true"></span>Zungara</span></header>
+    <main>
+      <section class="view" id="quote" aria-labelledby="quote-title">
+        <h1 id="quote-title" tabindex="-1">99 имён Аллаха</h1>
+        <figure class="quote-card">
+          <p class="arabic" lang="ar" dir="rtl">لِلَّهِ تِسْعَةٌ وَتِسْعُونَ اسْمًا</p>
+          <blockquote>«У Аллаха девяносто девять имён, сто без одного. Кто постигнет их — войдёт в Рай. И Он — Один, и любит нечётное».</blockquote>
+          <figcaption>Пророк Мухаммад ﷺ<br><a href="https://sunnah.com/bukhari:6410" target="_blank" rel="noopener noreferrer">Сахих аль-Бухари, 6410</a></figcaption>
+        </figure>
+        <div class="actions">
+          <a class="action" href="#hadith"><span class="lens" aria-hidden="true"></span>Узнай больше</a>
+          <a class="action primary" href="#demo">К демонстрации</a>
+        </div>
+      </section>
+
+      <section class="view" id="hadith" aria-labelledby="hadith-title" hidden>
+        <a class="back" href="#quote">← К цитате</a>
+        <h1 id="hadith-title" tabindex="-1">Хадис о 99 именах</h1>
+        <section class="detail translation" aria-labelledby="translation-title">
+          <h2 id="translation-title">Перевод с арабского на русский</h2>
+          <p>Передал нам Али ибн Абдуллах. Передал нам Суфьян, который сказал: «Мы запомнили это от Абу аз-Зинада, от аль-А‘раджа, от Абу Хурайры, который передал следующие слова».</p>
+          <blockquote><p>«Поистине, у Аллаха девяносто девять имён — сто без одного. Тот, кто сохранит их (выучит и будет помнить), войдёт в Рай. И Аллах — Один, и Он любит нечётное число».</p></blockquote>
+          <p class="source">Хадис Абу Хурайры (да будет доволен им Аллах). <a href="https://sunnah.com/bukhari:6410" target="_blank" rel="noopener noreferrer">Сахих аль-Бухари, 6410</a>.</p>
+        </section>
+        <section class="detail" aria-labelledby="expressions-title">
+          <h2 id="expressions-title">Пояснение к важным выражениям</h2>
+          <dl class="expressions">
+            <div><dt class="arabic" lang="ar" dir="rtl">لِلَّهِ تِسْعَةٌ وَتِسْعُونَ اسْمًا</dt><dd>У Аллаха девяносто девять имён.</dd></div>
+            <div><dt class="arabic" lang="ar" dir="rtl">مِائَةٌ إِلَّا وَاحِدًا</dt><dd>Сто без одного.</dd></div>
+            <div><dt class="arabic" lang="ar" dir="rtl">لَا يَحْفَظُهَا أَحَدٌ إِلَّا دَخَلَ الْجَنَّةَ</dt><dd>Тот, кто выучит, сохранит и будет помнить их, войдёт в Рай.</dd></div>
+            <div><dt class="arabic" lang="ar" dir="rtl">وَهُوَ وَتْرٌ يُحِبُّ الْوَتْرَ</dt><dd>Он Один (Нечётный) и любит нечётное.</dd></div>
+          </dl>
+          <p class="explanation"><strong>Важный нюанс.</strong> Слово <bdi class="arabic" lang="ar" dir="rtl">يَحْفَظُهَا</bdi> означает «запомнит и сохранит в памяти». В контексте хадиса это выражение также поясняют как изучение и усвоение имён Аллаха.</p>
+        </section>
+        <a class="action primary" href="#demo">К демонстрации</a>
+      </section>
+
+      <section class="view" id="demo" aria-labelledby="demo-title" hidden>
+        <a class="back" href="#quote">← К цитате</a>
+        <h1 id="demo-title" tabindex="-1">Выберите режим</h1>
+        <div class="modes">
+          <a class="mode" href="./family.html#home/alia"><strong>Главная платформы</strong><span>Выбрать курс или семейный сервис</span><span class="arrow" aria-hidden="true">›</span></a>
+          <a class="mode" href="./family.html#family/alia"><strong>Семейный кабинет</strong><span>Назначить занятие и увидеть результат каждого ребёнка</span><span class="arrow" aria-hidden="true">›</span></a>
+          <a class="mode" href="./family.html?child=alia"><strong>Детский кабинет</strong><span>Открыть курс, который родитель выбрал для Алии</span><span class="arrow" aria-hidden="true">›</span></a>
+          <a class="mode" href="./family.html#adult"><strong>Моё обучение</strong><span>Ар-Рахман, практика и личный цитатник</span><span class="arrow" aria-hidden="true">›</span></a>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script>
+    const views = [...document.querySelectorAll(".view")];
+    function showView(focus) {
+      const view = views.find(section => "#" + section.id === location.hash) || views[0];
+      for (const section of views) section.hidden = section !== view;
+      const title = view.querySelector("h1");
+      document.title = title.textContent + " · Zungara";
+      if (focus) {
+        window.scrollTo(0, 0);
+        title.focus({preventScroll:true});
+      }
+    }
+    window.addEventListener("hashchange", () => showView(true));
+    showView(Boolean(location.hash));
+  </script>
+</body>
+</html>

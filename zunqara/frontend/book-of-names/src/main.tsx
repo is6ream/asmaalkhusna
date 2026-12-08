@@ -1,0 +1,237 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { createRoot } from 'react-dom/client';
+import { ApiError, apiFor, forgetGuest, readGuest, readSession, saveGuest, saveSession, signIn, startGuest,
+  type Mode, type Session } from './api';
+import { Learner } from './Learner';
+import { Parent } from './Parent';
+import { Adult } from './Adult';
+import { AdultHeader, AdultTitle } from './AdultLayout';
+import { Header, Icon, Notice, useAction } from './ui';
+import { PlatformHub } from './PlatformHub';
+import { PlatformChild } from './PlatformChild';
+import { platformArt, surroundings, usePlatformTheme } from './platform-theme';
+import type { AdultEntry } from './adult-types';
+import type { ProfileStyle } from './account-types';
+import { Account, CredentialsFields, readCredentials } from './Account';
+import './styles.css';
+
+const search = new URLSearchParams(location.search);
+const requested = search.get('mode');
+const requestedSection = search.get('section');
+const requestedAccess = search.get('access');
+type Destination = Mode | 'parent' | 'platform';
+const initialMode = requested === 'adult' || requested === 'child' || requested === 'parent' || (__PLATFORM__ && requested === 'platform') ? requested : null;
+const authMode = (mode: Destination): Mode => mode === 'child' ? 'child' : 'adult';
+type AccessForm = 'login' | 'pair' | null;
+
+function App() {
+  const [session, setSession] = useState<Session | null>(() => {
+    const active = readSession();
+    if (!initialMode || active?.mode === authMode(initialMode)) return active;
+    return requestedAccess ? null : readGuest(authMode(initialMode));
+  });
+  const [mode, setMode] = useState<Destination | null>(() =>
+    initialMode ?? (readSession()?.mode === 'child' ? 'child' : readSession() ? __PLATFORM__ ? 'platform' : 'parent' : null));
+  const [access, setAccess] = useState<AccessForm>(requestedAccess === 'login' || requestedAccess === 'pair' ? requestedAccess : null);
+  const [adultEntry, setAdultEntry] = useState<AdultEntry | undefined>(
+    requestedSection === 'audio' || requestedSection === 'quotes' || requestedSection === 'calendar' ? requestedSection : undefined);
+  const [theme, chooseTheme] = usePlatformTheme();
+  const [expired, setExpired] = useState(false);
+  const [accountOpen, setAccountOpen] = useState<{ style?: ProfileStyle }>();
+  const focusBeforeAccount = useRef<{ node: HTMLElement | null; scroll: number }>(null);
+  const api = useMemo(() => session ? apiFor(session) : null, [session]);
+  const guest = session && readGuest(session.mode)?.accessToken === session.accessToken;
+  useEffect(() => {
+    if (__PLATFORM__) {
+      document.title = 'Zungara';
+      document.documentElement.dataset.platformTheme = theme;
+    }
+  }, [theme]);
+
+  const clearSession = useCallback(() => {
+    saveSession(null);
+    setAccountOpen(undefined);
+    setSession(null);
+  }, []);
+  const checkSession = useCallback((error: unknown) => {
+    if (!(error instanceof ApiError) || error.status !== 401) return;
+    if (session) forgetGuest(session);
+    clearSession();
+    setExpired(true);
+  }, [clearSession, session]);
+
+  function chooseMode(mode: Destination | null, section?: AdultEntry, form: AccessForm = null) {
+    const url = new URL(location.href);
+    if (mode) url.searchParams.set('mode', mode);
+    else url.searchParams.delete('mode');
+    if (section) url.searchParams.set('section', section);
+    else url.searchParams.delete('section');
+    if (form) url.searchParams.set('access', form);
+    else url.searchParams.delete('access');
+    history.replaceState(null, '', url);
+    setAdultEntry(section);
+    setMode(mode);
+    setAccess(form);
+  }
+
+  function useSession(next: Session, remember = false) {
+    if (remember) saveGuest(next);
+    saveSession(next); setSession(next); setExpired(false);
+  }
+  async function enter(next: Destination) {
+    const role = authMode(next);
+    const current = session?.mode === role ? session : readGuest(role);
+    useSession(current ?? await startGuest(role), !current);
+    chooseMode(next);
+  }
+  function showAccount(style?: ProfileStyle) {
+    focusBeforeAccount.current = { node: document.activeElement as HTMLElement | null, scroll: window.scrollY };
+    document.querySelectorAll('audio').forEach(audio => { if (!audio.paused) audio.pause(); });
+    window.speechSynthesis?.cancel();
+    setAccountOpen({ style });
+  }
+  function closeAccount() {
+    setAccountOpen(undefined);
+    requestAnimationFrame(() => {
+      const previous = focusBeforeAccount.current;
+      if (!previous) return;
+      window.scrollTo(0, previous.scroll);
+      previous.node?.focus({ preventScroll: true });
+    });
+  }
+  function leave() {
+    clearSession();
+    chooseMode(null);
+  }
+
+  if (!mode || !session || !api || session.mode !== authMode(mode)) {
+    return <Access mode={mode} form={access} expired={expired} onMode={(mode, form) => chooseMode(mode, undefined, form)}
+      theme={theme} onTheme={chooseTheme} onEnter={enter} onSignedIn={signedIn => {
+        useSession(signedIn);
+        chooseMode(mode, adultEntry);
+      }} />;
+  }
+  function logout() {
+    if (session) forgetGuest(session);
+    leave();
+    void api?.logout().catch(() => undefined);
+  }
+  const exit = guest ? leave : logout;
+  const profileButton = () => showAccount();
+  const ChildApp = __PLATFORM__ ? PlatformChild : Learner;
+  const screen = mode === 'platform' ? <PlatformHub api={api} theme={theme} onTheme={chooseTheme}
+    onError={checkSession} logout={exit} openProfile={profileButton} openAdult={section => chooseMode('adult', section)}
+    openFamily={() => chooseMode('parent')} /> :
+    mode === 'adult' ? <Adult key={session.learnerId} api={api} learnerId={session.learnerId} onError={checkSession}
+      initialSection={adultEntry} guest={Boolean(guest)} logout={exit} openAccount={profileButton} toParent={() => chooseMode('parent')}
+      switchMode={() => chooseMode(__PLATFORM__ ? 'platform' : null)} /> :
+    mode === 'parent' ? <Parent key={session.learnerId} api={api} onError={checkSession} logout={exit} openProfile={profileButton}
+      back={__PLATFORM__ ? () => chooseMode('platform') : () => chooseMode('adult')} /> :
+    <ChildApp key={session.learnerId + '/' + session.deviceId} api={api} profile={session.learnerId} device={session.deviceId}
+      onError={checkSession} logout={exit} theme={theme} onTheme={chooseTheme} openProfile={showAccount} />;
+  return <>
+    <div hidden={Boolean(accountOpen)}>{screen}</div>
+    {accountOpen && <Account api={api} mode={session.mode} appearance={accountOpen.style} onError={checkSession}
+      signedIn={signedIn => { useSession(signedIn); closeAccount(); }} close={closeAccount} logout={logout} switchMode={leave} />}
+  </>;
+}
+
+function Access({ mode, form, expired, onMode, onSignedIn, onEnter, theme, onTheme }: {
+  mode: Destination | null; form: AccessForm; expired: boolean; onMode: (mode: Destination | null, form?: AccessForm) => void;
+  onSignedIn: (session: Session) => void; onEnter: (mode: Destination) => Promise<void>;
+  theme: ReturnType<typeof usePlatformTheme>[0]; onTheme: ReturnType<typeof usePlatformTheme>[1];
+}) {
+  const action = useAction();
+  const [choosingMode, setChoosingMode] = useState(false);
+  const modeTitle = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (choosingMode) modeTitle.current?.focus();
+  }, [choosingMode]);
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!mode) return;
+    const credentials = form === 'pair' && mode === 'child'
+      ? { code: String(new FormData(event.currentTarget).get('code') ?? '').trim() }
+      : readCredentials(event.currentTarget);
+    void action.run(async () => { onSignedIn(await signIn(authMode(mode), credentials)); });
+  }
+
+  function choose(mode: Destination | null, form?: AccessForm) { action.clear(); onMode(mode, form); }
+  const enter = (mode: Destination) => void action.run(() => onEnter(mode));
+  if (!mode && choosingMode) return <main className={`phone ${__PLATFORM__ ? 'platform' : ''}`}>
+    <Header title={__PLATFORM__ ? 'Zungara' : 'Книга имён'} back={action.busy ? undefined : () => {
+      action.clear(); setChoosingMode(false);
+    }} />
+    <div className="screen stack mode-picker">
+      <header className="page-title">
+        <h1 ref={modeTitle} tabIndex={-1}>Выберите режим</h1>
+      </header>
+      <button className="panel mode-option" aria-labelledby="guest-child-mode" aria-describedby="guest-child-details"
+        disabled={action.busy} onClick={() => enter('child')}>
+        <span className="mini-icon"><Icon name="map" /></span>
+        <span><strong id="guest-child-mode">Детский режим</strong><small id="guest-child-details">Игры, уроки и награды</small></span>
+        <Icon name="next" />
+      </button>
+      <button className="panel mode-option" aria-labelledby="guest-adult-mode" aria-describedby="guest-adult-details"
+        disabled={action.busy} onClick={() => enter(__PLATFORM__ ? 'platform' : 'adult')}>
+        <span className="mini-icon"><Icon name="book" /></span>
+        <span><strong id="guest-adult-mode">Взрослый режим</strong>
+          <small id="guest-adult-details">{__PLATFORM__ ? 'Курсы и личные занятия' : 'Изучение имён в своём темпе'}</small></span>
+        <Icon name="next" />
+      </button>
+      <button className="plain" disabled={action.busy} onClick={() => enter('parent')}>Я родитель</button>
+      {action.error && <Notice message={action.error} />}
+    </div>
+  </main>;
+  if (!mode && __PLATFORM__) return <main className="phone platform">
+    <Header title="Zungara" />
+    <div className="screen stack">
+      <div className="platform-hero"><img src={platformArt(theme + '.webp')} alt="" />
+        <div className="platform-hero-copy"><h1>{surroundings[theme]}</h1></div></div>
+      <fieldset className="panel pair"><legend>Тема платформы</legend>
+        <button className="secondary" aria-pressed={theme === 'campus'} onClick={() => onTheme('campus')}>Кампус</button>
+        <button className="secondary" aria-pressed={theme === 'library'} onClick={() => onTheme('library')}>Библиотека</button>
+      </fieldset>
+      <button className="primary bottom" onClick={() => setChoosingMode(true)}>Продолжить без аккаунта</button>
+    </div>
+  </main>;
+  if (!mode) return <main className="phone azure-app azure-welcome">
+    <AdultHeader />
+    <div className="azure-content">
+      <AdultTitle eyebrow="99 имён Аллаха">Книга имён</AdultTitle>
+      <blockquote className="azure-hadith">
+        «У Аллаха — девяносто девять имён, сто без одного. Кто постигнет их — войдёт в Рай».
+        <cite>Сахих аль-Бухари, 6410 · фрагмент</cite>
+      </blockquote>
+      <img className="azure-setup-art" src="/art/adult-folio.jpg" alt="" />
+    </div>
+    <footer className="azure-footer azure-access-options">
+      <button className="primary" onClick={() => setChoosingMode(true)}>Продолжить без аккаунта <Icon name="next" /></button>
+    </footer>
+  </main>;
+
+  return <main className={`phone ${__PLATFORM__ ? 'platform' : mode === 'child' ? 'learner paper' : 'parent'}`}>
+    <Header title={__PLATFORM__ ? 'Zungara' : 'Книга имён'} back={action.busy ? undefined : () => form ? choose(mode) : choose(null)} />
+    <div className="screen auth stack">
+      <div className="mini-icon"><Icon name={mode === 'child' ? 'lock' : 'book'} /></div>
+      <h1>{mode === 'child' ? 'Вход для ребёнка' : mode === 'parent' ? 'Кабинет родителя' : 'Вход во взрослый режим'}</h1>
+      {expired && <p className="notice" role="status">Срок сессии закончился. Можно войти в сохранённый аккаунт или начать заново.</p>}
+      {form ? <form className="panel stack" onSubmit={submit}>
+        {form === 'pair' && mode === 'child' ?
+          <label className="field">Код от родителя<input name="code" autoComplete="off" spellCheck={false} required minLength={32} maxLength={256} /></label> :
+          <CredentialsFields registering={false} />}
+        <button className="primary" disabled={action.busy}>{action.busy ? 'Входим…' : 'Войти'}</button>
+      </form> : <div className="panel stack">
+        <button className="primary" disabled={action.busy} onClick={() => enter(mode)}>
+          {mode === 'child' ? 'Открыть детский режим' : mode === 'parent' ? 'Открыть кабинет родителя' : 'Открыть взрослый режим'}
+        </button>
+        <button className="secondary" disabled={action.busy} onClick={() => choose(mode, 'login')}>Войти в свой аккаунт</button>
+        {mode === 'child' && <button className="plain" disabled={action.busy} onClick={() => choose(mode, 'pair')}>У меня есть код от родителя</button>}
+      </div>}
+      {action.error && <Notice message={action.error} />}
+    </div>
+  </main>;
+}
+
+createRoot(document.getElementById('root')!).render(<App />);

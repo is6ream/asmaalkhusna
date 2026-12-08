@@ -1,0 +1,31 @@
+.azure .adult-name-plate .plate-copy{padding:9px 17px}
+.azure .adult-name-plate .plate-ar{font-size:52px;line-height:1.16}
+.azure .adult-name-plate .name-translation{margin-top:4px;font-size:14px;line-height:1.2;font-weight:650;color:#23486c}
+.azure .adult-name-plate .plate-sound{position:absolute;right:10px;bottom:10px;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#fbfdff;color:#254d79;box-shadow:0 2px 6px #19355133}
+.azure .plate-sound svg{width:17px;height:17px}
+.azure .meaning-audio{display:inline-flex;align-items:center;gap:6px;min-height:36px;margin:1px 0 0 1px;color:var(--strong);font-size:12px;font-weight:650;text-align:left}
+.azure .meaning-audio svg{width:16px;height:16px}
+.azure .adult-progress{gap:10px;margin:5px 0 10px}
+.azure .adult-progress h2{margin:0;font-size:20px;line-height:1.18;letter-spacing:-.55px}
+.azure .adult-progress p{margin:3px 0 0;color:var(--dim);font-size:11px;line-height:1.3}
+.azure .adult-progress .ring{width:44px;height:44px;animation:none}
+.azure .adult-progress .ring span{line-height:1}
+.azure .adult-sections .adult-part{min-height:45px;padding:4px 11px 4px 8px;gap:9px}
+.azure .adult-sections .section-icon{width:28px;height:28px;flex:none;border-radius:8px;color:#415f8a;background:#e5edf9}
+.azure .adult-sections .section-icon.si1{color:#426d5f;background:#e2eee8}
+.azure .adult-sections .section-icon.si2{color:#8b6232;background:#f9edd8}
+.azure .adult-sections .section-icon.si3{color:#5d5c87;background:#ececf6}
+.azure .adult-sections .section-icon svg{width:15px;height:15px;stroke-width:1.6}
+.azure .adult-sections .part-state{width:13px;flex:none;color:#63788f}
+.azure .adult-sections .part-state[role="img"]{color:#426f56}
+.azure .adult-sections .part-state svg{width:13px;height:13px}
+@media(max-height:740px){
+ .azure .adult-name-plate .plate-ar{font-size:42px}
+ .azure .adult-name-plate .plate-copy h1{font-size:25px}
+ .azure .adult-sections .adult-part{min-height:42px}
+}
+@media(max-width:345px){
+ .azure .adult-sections .adult-part{gap:6px}
+ .azure .adult-sections .part-label{gap:5px}
+ .azure .adult-sections .adult-part small{font-size:9px}
+}

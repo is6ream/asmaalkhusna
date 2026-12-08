@@ -1,0 +1,50 @@
+const {assert,button,click,heading,origin,run,screenshot,text} = require('./platform-helpers.cjs');
+const {playGift} = require('./gift-gestures.cjs');
+
+run(async makePage => {
+  for (const [theme,people] of [['Сад после дождя',true],['Живая книга',false]]) {
+    const page = await makePage();
+    await page.goto(origin+'?mode=child');
+    await click(page,'Открыть детский режим');
+    await click(page,'Настройки');
+    await click(page,theme);
+    await page.getByRole('checkbox',{name:/Показывать людей и животных/}).setChecked(people);
+    const automatic = page.getByRole('checkbox',{name:/Автоскачивание уроков/});
+    await automatic.uncheck();
+    await click(page,'Вернуться');
+    let calls = 0;
+    await page.route('**/me/attempts/*/offline', async route => {
+      calls++;
+      if (calls === 1) await route.abort();
+      else await route.continue();
+    });
+    await click(page,'Начать');
+    await button(page,'Открыть историю').waitFor();
+    assert.equal(calls,0);
+    await click(page,'Настройки');
+    await automatic.check();
+    await click(page,'Вернуться');
+    await text(page,'Урок скачан.');
+    assert.equal(calls,2,'failed preparation retries in the background');
+    await click(page,'Открыть историю');
+    await click(page,'К игре');
+    const subjects = ['Капля','Яблоко',people?'Мальчик':'Плед',people?'Мягкая щётка':'Кувшин','Одеяло'];
+    for (const [i,subject] of subjects.entries()) {
+      await text(page,i+' из 5');
+      if (i===2) await screenshot(page,people?'Обними маму.png':'Укрой скамейку.png');
+      if (i===4) await screenshot(page,'Одеяло — '+theme+'.png');
+      if (i===0) await playGift(page,subject,{touch:true,cancel:true});
+      if (i===0 || i===2) {
+        await button(page,subject).tap();
+        await text(page,i+' из 5');
+        await page.locator('.play-target:enabled').tap();
+      } else await playGift(page,subject,{touch:true});
+      await text(page,(i+1)+' из 5');
+      assert.equal(await page.locator('.play-board[data-placed="true"]').count(),1);
+      await click(page,i===4?'Мои находки':'Следующая находка');
+    }
+    await heading(page,'Мои находки');
+    await page.context().close();
+  }
+  console.log('Passed: garden characters and paper object-only scenes, five accepted moves per mode, two-tap alternative and automatic retry after a failed download.');
+});
