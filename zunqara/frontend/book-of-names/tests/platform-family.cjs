@@ -52,6 +52,7 @@ run(async makePage => {
   await click(parent,'Дать задание');
   await heading(parent,'Задание для ребёнка');
   await parent.getByRole('radio',{name:'Аудиоистория'}).check();
+  assert.equal(await parent.getByText('Письмо отправлено · Алия.',{exact:true}).count(), 0);
   await screenshot(parent,'Назначение дела.png');
   await click(parent,'Назначить задание');
   await text(parent,'Задание назначено · Алия.');

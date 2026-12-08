@@ -191,7 +191,10 @@ function ChildDashboard({ child, courses, lessons, family, api, onError, refresh
   }, [dashboard.refresh]);
 
   useEffect(() => {
-    if (writing) dashboard.refresh();
+    if (writing) {
+      setNotice('');
+      dashboard.refresh();
+    }
   }, [writing, dashboard.refresh]);
 
   function assign(event: FormEvent<HTMLFormElement>) {
@@ -210,6 +213,11 @@ function ChildDashboard({ child, courses, lessons, family, api, onError, refresh
     setPairing(await api.pairing(child.id)); setCopied(false);
   });
 
+  const activityChoice = (kind: 'lesson' | ServiceKind) => <label key={kind} className="family-choice">
+    <input type="radio" name="family-kind" checked={actionKind === kind} onChange={() => setActionKind(kind)} />
+    {kind === 'lesson' ? 'Урок' : serviceNames[kind]}
+  </label>;
+
   if (writing) return <div className="stack family-detail">
     {dashboard.error && <Notice message={dashboard.error} retry={refresh} />}
     {!data && !dashboard.error && <p role="status">Открываем занятия…</p>}
@@ -221,9 +229,11 @@ function ChildDashboard({ child, courses, lessons, family, api, onError, refresh
           setTargetCourse(event.currentTarget.value); setTargetLesson('');
         }}>{courses.map(item => <option key={item.courseId} value={item.courseId}>{item.title}</option>)}</select></label>}
         {familyNames && !letter ? <fieldset className="stack"><legend>Выберите занятие</legend>
-          {(['lesson','review','audio','world','home'] as const).map(kind => <label key={kind} className="family-choice">
-            <input type="radio" name="family-kind" checked={actionKind === kind} onChange={() => setActionKind(kind)} />
-            {kind === 'lesson' ? 'Урок' : serviceNames[kind]}</label>)}</fieldset> :
+          {(['lesson','review','audio'] as const).map(activityChoice)}
+          <details open={actionKind === 'world' || actionKind === 'home' || undefined}>
+            <summary>Другие занятия</summary>
+            {(['world','home'] as const).map(activityChoice)}
+          </details></fieldset> :
         <label className="field">Тип задания<select aria-label="Тип задания" value={actionKind} onChange={event => setActionKind(event.currentTarget.value as typeof actionKind)}>
           <option value="lesson">Урок</option>{Object.entries(serviceNames).map(([kind, label]) =>
             <option key={kind} value={kind}>{label}</option>)}
