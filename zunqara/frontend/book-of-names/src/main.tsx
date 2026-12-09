@@ -14,6 +14,9 @@ import { platformArt, surroundings, usePlatformTheme } from './platform-theme';
 import type { AdultEntry } from './adult-types';
 import type { ProfileStyle } from './account-types';
 import { Account, CredentialsFields, readCredentials } from './Account';
+import { ChildThemePicker } from './ChildThemePicker';
+import type { ThemePreference } from './lesson-scenes';
+import { readNamesAppearance, rememberNamesAppearance } from './useNamesAppearance';
 import './styles.css';
 
 const search = new URLSearchParams(location.search);
@@ -32,12 +35,13 @@ function App() {
     return requestedAccess ? null : readGuest(authMode(initialMode));
   });
   const [mode, setMode] = useState<Destination | null>(() =>
-    initialMode ?? (readSession()?.mode === 'child' ? 'child' : readSession() ? __PLATFORM__ ? 'platform' : 'parent' : null));
+    initialMode ?? (session?.mode === 'child' ? 'child' : session ? __PLATFORM__ ? 'platform' : 'adult' : null));
   const [access, setAccess] = useState<AccessForm>(requestedAccess === 'login' || requestedAccess === 'pair' ? requestedAccess : null);
   const [adultEntry, setAdultEntry] = useState<AdultEntry | undefined>(
     requestedSection === 'audio' || requestedSection === 'quotes' || requestedSection === 'calendar' ? requestedSection : undefined);
   const [theme, chooseTheme] = usePlatformTheme();
   const [expired, setExpired] = useState(false);
+  const [startingAppearance, setStartingAppearance] = useState<{ profile: string; value: ThemePreference }>();
   const [accountOpen, setAccountOpen] = useState<{ style?: ProfileStyle; section?: import('./account-types').ProfileSection }>();
   const focusBeforeAccount = useRef<{ node: HTMLElement | null; scroll: number }>(null);
   const api = useMemo(() => session ? apiFor(session) : null, [session]);
@@ -51,6 +55,7 @@ function App() {
 
   const clearSession = useCallback(() => {
     saveSession(null);
+    setStartingAppearance(undefined);
     setAccountOpen(undefined);
     setSession(null);
   }, []);
@@ -79,10 +84,15 @@ function App() {
     if (remember) saveGuest(next);
     saveSession(next); setSession(next); setExpired(false);
   }
-  async function enter(next: Destination) {
+  async function enter(next: Destination, appearance?: ThemePreference) {
     const role = authMode(next);
     const current = session?.mode === role ? session : readGuest(role);
-    useSession(current ?? await startGuest(role), !current);
+    const active = current ?? await startGuest(role);
+    if (appearance) {
+      rememberNamesAppearance(active.learnerId, appearance);
+      setStartingAppearance({ profile: active.learnerId, value: appearance });
+    }
+    useSession(active, !current);
     chooseMode(next);
   }
   function showAccount(style?: ProfileStyle, section?: import('./account-types').ProfileSection) {
@@ -130,6 +140,7 @@ function App() {
     mode === 'parent' ? <Parent key={session.learnerId} api={api} onError={checkSession} logout={exit} openProfile={profileButton}
       back={__PLATFORM__ ? () => chooseMode('platform') : () => chooseMode('adult')} /> :
     <ChildApp key={session.learnerId + '/' + session.deviceId} api={api} profile={session.learnerId} device={session.deviceId}
+      initialAppearance={startingAppearance?.profile === session.learnerId ? startingAppearance.value : undefined}
       onError={checkSession} logout={exit} theme={theme} onTheme={chooseTheme} openProfile={showAccount} />;
   return <>
     <div hidden={Boolean(accountOpen)}>{screen}</div>
@@ -140,15 +151,16 @@ function App() {
 
 function Access({ mode, form, expired, onMode, onSignedIn, onEnter, theme, onTheme }: {
   mode: Destination | null; form: AccessForm; expired: boolean; onMode: (mode: Destination | null, form?: AccessForm) => void;
-  onSignedIn: (session: Session) => void; onEnter: (mode: Destination) => Promise<void>;
+  onSignedIn: (session: Session) => void; onEnter: (mode: Destination, preference?: ThemePreference) => Promise<void>;
   theme: ReturnType<typeof usePlatformTheme>[0]; onTheme: ReturnType<typeof usePlatformTheme>[1];
 }) {
   const action = useAction();
   const [choosingMode, setChoosingMode] = useState(false);
+  const [childAppearance, setChildAppearance] = useState<ThemePreference>();
   const modeTitle = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
-    if (choosingMode) modeTitle.current?.focus();
-  }, [choosingMode]);
+    if (choosingMode && !childAppearance) modeTitle.current?.focus();
+  }, [choosingMode, childAppearance]);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -161,6 +173,9 @@ function Access({ mode, form, expired, onMode, onSignedIn, onEnter, theme, onThe
 
   function choose(mode: Destination | null, form?: AccessForm) { action.clear(); onMode(mode, form); }
   const enter = (mode: Destination) => void action.run(() => onEnter(mode));
+  if (!mode && childAppearance && !__PLATFORM__) return <ChildThemePicker value={childAppearance} onChange={setChildAppearance}
+    busy={action.busy} error={action.error} onBack={() => { action.clear(); setChildAppearance(undefined); }}
+    onContinue={() => void action.run(() => onEnter('child', childAppearance))} />;
   if (!mode && choosingMode) return <main className={`phone ${__PLATFORM__ ? 'platform' : ''}`}>
     <Header title={__PLATFORM__ ? 'Zungara' : 'Книга имён'} back={action.busy ? undefined : () => {
       action.clear(); setChoosingMode(false);
@@ -170,7 +185,10 @@ function Access({ mode, form, expired, onMode, onSignedIn, onEnter, theme, onThe
         <h1 ref={modeTitle} tabIndex={-1}>Выберите режим</h1>
       </header>
       <button className="panel mode-option" aria-labelledby="guest-child-mode" aria-describedby="guest-child-details"
-        disabled={action.busy} onClick={() => enter('child')}>
+        disabled={action.busy} onClick={() => {
+          if (__PLATFORM__) enter('child');
+          else setChildAppearance(readNamesAppearance(readGuest('child')?.learnerId));
+        }}>
         <span className="mini-icon"><Icon name="map" /></span>
         <span><strong id="guest-child-mode">Детский режим</strong><small id="guest-child-details">Игры, уроки и награды</small></span>
         <Icon name="next" />
@@ -182,7 +200,7 @@ function Access({ mode, form, expired, onMode, onSignedIn, onEnter, theme, onThe
           <small id="guest-adult-details">{__PLATFORM__ ? 'Курсы и личные занятия' : 'Изучение имён в своём темпе'}</small></span>
         <Icon name="next" />
       </button>
-      <button className="plain" disabled={action.busy} onClick={() => enter('parent')}>Я родитель</button>
+      {__PLATFORM__ && <button className="plain" disabled={action.busy} onClick={() => enter('parent')}>Я родитель</button>}
       {action.error && <Notice message={action.error} />}
     </div>
   </main>;

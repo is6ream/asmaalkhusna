@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import type { Api } from './api';
 import type { Theme, ThemePreference } from './lesson-scenes';
 
-function readPreference(profile: string): ThemePreference {
+export function readNamesAppearance(profile?: string): ThemePreference {
   try {
-    const stored = JSON.parse(localStorage.getItem('zungara.book.appearance.' + profile) ?? 'null');
+    const stored = profile && JSON.parse(localStorage.getItem('zungara.book.appearance.' + profile) ?? 'null');
     if (stored && ['paper', 'garden'].includes(stored.theme) && typeof stored.people === 'boolean') return stored;
   } catch {
     // Default appearance works without browser storage.
@@ -22,10 +22,17 @@ function persist(key: string, value: string | null) {
   } catch { /* The current session also keeps its selection in memory. */ }
 }
 
-export function useNamesAppearance(api: Api, profile: string, onError: (error: unknown) => void) {
+export function rememberNamesAppearance(profile: string, preference: ThemePreference) {
   const key = 'zungara.book.appearance.' + profile;
-  const [value, setValue] = useState(() => readPreference(profile));
-  const pending = useRef(stored(key + '.pending') as Theme | null);
+  persist(key, JSON.stringify(preference));
+  persist(key + '.pending', preference.theme);
+}
+
+export function useNamesAppearance(api: Api, profile: string, onError: (error: unknown) => void,
+  initial?: ThemePreference) {
+  const key = 'zungara.book.appearance.' + profile;
+  const [value, setValue] = useState(() => initial ?? readNamesAppearance(profile));
+  const pending = useRef(initial?.theme ?? (stored(key + '.pending') as Theme | null));
   const local = useRef(value);
   const sync = useRef<() => void>(() => {});
   useEffect(() => {

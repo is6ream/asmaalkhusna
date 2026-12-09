@@ -47,7 +47,7 @@ export function Account({ api, mode, appearance, section, onError, signedIn, clo
   useEffect(() => { if (result) setSaved(undefined); }, [result]);
 
   useEffect(() => {
-    titleRef.current?.focus();
+    titleRef.current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }, [view]);
   useEffect(() => {
@@ -102,11 +102,21 @@ export function Account({ api, mode, appearance, section, onError, signedIn, clo
     setNotice(accept ? 'Семья подключена. Твои уроки и награды остались на месте.' : 'Заявка отклонена.');
   }
 
+  async function copyChildId(publicId: string) {
+    try {
+      await navigator.clipboard.writeText(publicId);
+      setNotice('ID скопирован.');
+    } catch {
+      document.getElementById('child-public-id')?.focus();
+    }
+  }
+
   const linkDisabled = action.busy || !result;
-  return <main className={`phone account-screen ${appearance ?? (__PLATFORM__ ? 'platform' : '')}`}>
+  const guardian = !__PLATFORM__ && child && section === 'account' && view === 'profile';
+  return <main className={`phone account-screen ${appearance ?? (__PLATFORM__ ? 'platform' : '')}${guardian ? ' account-guardian' : ''}`}>
     <Header title={__PLATFORM__ ? 'Zungara' : 'Книга имён'} back={view === 'profile' ? close : () => show('profile')} />
     <div className="screen stack">
-      <div className="mini-icon"><Icon name="person" /></div>
+      {!guardian && <div className="mini-icon"><Icon name="person" /></div>}
       <h1 ref={titleRef} tabIndex={-1}>{view === 'register' ? 'Создать аккаунт' : view === 'login' ? 'Вход в аккаунт' : section === 'family' ? 'Моя семья' : section === 'account' ? 'Для взрослых' : 'Мой профиль'}</h1>
       {view !== 'profile' ? <>
         <p>{view === 'register' ? child ? 'Попроси взрослого помочь с почтой и паролем. Твои уроки сохранятся.'
@@ -119,11 +129,19 @@ export function Account({ api, mode, appearance, section, onError, signedIn, clo
         {error && <Notice message={error} retry={refresh} />}
         {!profile && !error && <p role="status">Открываем профиль…</p>}
         {profile && <>
-          {section !== 'family' && <div className="panel stack">
-            <h2>{child ? profile.displayName : profile.registered ? 'Аккаунт' : 'Гостевой профиль'}</h2>
-            <p className="muted">{profile.registered ? profile.email : child ? 'Гостевой профиль' :
-              'Создайте аккаунт, чтобы открыть свой прогресс на другом устройстве.'}</p>
-            {child && <button className="plain" aria-expanded={edit} onClick={() => setEdit(open => !open)}>Изменить имя и возраст</button>}
+          {section !== 'family' && <div className="panel stack account-person">
+            <div className="account-person-summary">
+              {guardian && <div className="mini-icon"><Icon name="person" /></div>}
+              <div>
+                <h2>{child ? profile.displayName : profile.registered ? 'Аккаунт' : 'Гостевой профиль'}</h2>
+                <p className="muted">{guardian && profile.ageBand ? (profile.ageBand === '3-5' ? '3–5 лет · ' : '6–8 лет · ') : ''}
+                  {guardian ? profile.registered ? 'Есть аккаунт' : 'Гостевой профиль' :
+                    profile.registered ? profile.email : child ? 'Гостевой профиль' :
+                      'Создайте аккаунт, чтобы открыть свой прогресс на другом устройстве.'}</p>
+              </div>
+            </div>
+            {child && <button className={guardian ? 'account-edit secondary' : 'plain'} aria-expanded={edit}
+              onClick={() => setEdit(open => !open)}>Изменить имя и возраст</button>}
             {edit && <form className="stack" onSubmit={updateChild}>
               <label className="field">Имя ребёнка<input name="name" required maxLength={60} defaultValue={profile.displayName} /></label>
               <label className="field">Возраст<select aria-label="Возраст" name="age" defaultValue={profile.ageBand ?? '6-8'}>
@@ -133,17 +151,16 @@ export function Account({ api, mode, appearance, section, onError, signedIn, clo
             </form>}
           </div>}
           {child && <section className="stack" aria-label="Связь с семьёй">
-            {profile.publicId && <div className="panel stack">
-              <h2>Твой ID</h2>
-              <input id="child-public-id" aria-label="Твой ID" className="account-id" readOnly value={profile.publicId}
-                onFocus={event => event.currentTarget.select()} />
-              <button className="secondary" onClick={() => void action.run(async () => {
-                if (!navigator.clipboard) {
-                  document.getElementById('child-public-id')?.focus(); return;
-                }
-                try { await navigator.clipboard.writeText(profile.publicId!); setNotice('ID скопирован.'); }
-                catch { document.getElementById('child-public-id')?.focus(); }
-              })}>Скопировать ID</button>
+            {profile.publicId && <div className="panel stack account-family-id">
+              <div>
+                <h2>{guardian ? 'Подключение семьи' : 'Твой ID'}</h2>
+                {guardian && <p className="muted">Родитель может отправить заявку по ID ребёнка.</p>}
+              </div>
+              <div className="account-copy">
+                <input id="child-public-id" aria-label="Твой ID" className="account-id" readOnly value={profile.publicId}
+                  onFocus={event => event.currentTarget.select()} />
+                <button className="secondary" onClick={() => void copyChildId(profile.publicId!)}>Скопировать ID</button>
+              </div>
             </div>}
             {section !== 'account' && <div className="panel stack">
               <div className="section-heading"><h2>Семья</h2>
@@ -160,11 +177,21 @@ export function Account({ api, mode, appearance, section, onError, signedIn, clo
               </article>)}
             </div>}
           </section>}
-          {section !== 'family' && !profile.registered && <>
+          {guardian && <section className="panel stack account-signin">
+            <div>
+              <h2>Аккаунт ребёнка</h2>
+              <p className="muted">{profile.registered ? profile.email : 'Чтобы продолжить уроки на другом устройстве.'}</p>
+            </div>
+            {!profile.registered && <>
+              <button className="primary" onClick={() => show('register')}>Создать аккаунт</button>
+              <button className="plain" onClick={() => show('login')}>Войти в свой аккаунт</button>
+            </>}
+          </section>}
+          {section !== 'family' && !guardian && !profile.registered && <>
             <button className="primary" onClick={() => show('register')}>Создать аккаунт</button>
             <button className="secondary" onClick={() => show('login')}>Войти в свой аккаунт</button>
           </>}
-          {section !== 'family' && <button className="plain" onClick={profile.registered ? logout : switchMode}>
+          {section !== 'family' && <button className={guardian ? 'plain account-exit' : 'plain'} onClick={profile.registered ? logout : switchMode}>
             {profile.registered ? 'Выйти из аккаунта' : child ? 'Выйти из детского режима' : 'Сменить режим'}
           </button>}
         </>}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Api, Attempt, Completed, Entry, Lesson } from './api';
-import { asset, gameScene, gifts, playHints, scenes, themeNames, type Gift, type Theme, type ThemePreference } from './lesson-scenes';
+import { asset, gameScene, gifts, playHints, scenes, themeGuides, themeNames, type Gift, type Theme, type ThemePreference } from './lesson-scenes';
 import { Audio, Header, Icon, Notice, useAction, useResource } from './ui';
 import { awaitingSync, localAnswersAvailable, wantsCompletion } from './offline/lesson';
 import { GiftBoard } from './GiftBoard';
@@ -18,7 +18,7 @@ type Screen = 'map' | 'task' | 'lesson' | 'story' | 'gift' | 'found' | 'findings
   'review' | 'pending' | 'reward' | 'collection' | 'locked' | 'home';
 type Props = { api: Api; profile: string; device: string; onError: (error: unknown) => void; logout: () => void;
   openProfile: (style: ProfileStyle, section?: import('./account-types').ProfileSection) => void;
-  platformTheme?: PlatformTheme; onPlatformTheme?: (theme: PlatformTheme) => void };
+  initialAppearance?: ThemePreference; platformTheme?: PlatformTheme; onPlatformTheme?: (theme: PlatformTheme) => void };
 const title = 'Ар-Рахман';
 const arabic = 'الرَّحْمَٰنُ';
 const sproutImage = '/art/rewards/first-sprout.webp';
@@ -28,9 +28,7 @@ function stepScreen(attempt: Attempt): Screen {
   return attempt.currentStep?.id === 'thanks' ? 'findings' : 'gift';
 }
 
-const themeGuides: Record<Theme, string> = { paper: 'Алия', garden: 'Адам' };
-
-export function Learner({ api, profile, device, onError, logout, openProfile, platformTheme, onPlatformTheme }: Props) {
+export function Learner({ api, profile, device, onError, logout, openProfile, initialAppearance, platformTheme, onPlatformTheme }: Props) {
   const entry = useResource(api.entry, onError);
   const offline = useOfflineLesson(api, profile, device, onError);
   const action = useAction(onError);
@@ -42,7 +40,7 @@ export function Learner({ api, profile, device, onError, logout, openProfile, pl
   const [feedback, setFeedback] = useState('');
   const [familyPage, setFamilyPage] = useState<'profile' | 'tasks'>();
   const [settings, setSettings] = useState(false);
-  const [preference, appearance] = useNamesAppearance(api, profile, onError);
+  const [preference, appearance] = useNamesAppearance(api, profile, onError, initialAppearance);
   const guide = preference.people ? themeGuides[preference.theme] : undefined;
   const record = offline.record?.entry.plan.activeCourse?.code === 'names' ? offline.record : undefined;
   const downloaded = record && (!onlineAttempt || (onlineAttempt.id === record.attempt.id && onlineAttempt.version <= record.attempt.version)) ? record : undefined;

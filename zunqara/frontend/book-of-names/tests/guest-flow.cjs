@@ -50,6 +50,7 @@ module.exports = function verifyGuest(platform) {
     await click(adult,'Продолжить без аккаунта');
     await heading(adult,'Выберите режим');
     await button(adult,'Детский режим').waitFor();
+    assert.equal(await button(adult,'Я родитель').count(), platform ? 1 : 0);
     assert.equal(guestRequests,0);
     await click(adult,'Назад');
     await click(adult,'Продолжить без аккаунта');
@@ -61,6 +62,10 @@ module.exports = function verifyGuest(platform) {
     assert.equal(parentBefore.registered,false);
     assert.equal(await label(adult,'Пароль').count(),0);
     if (!platform) {
+      await adult.goto(origin);
+      await heading(adult,'Карта имён');
+      assert.equal((await get(adult,'/me/account')).learnerId,parentBefore.learnerId);
+      assert.equal(guestRequests,1);
       await adult.locator('.azure-name-row').filter({hasText:'Ар-Рахман'}).first().click();
       await adult.locator('.azure-part').filter({hasText:'Урок'}).first().click();
       await click(adult,'Прочитано');
@@ -76,6 +81,19 @@ module.exports = function verifyGuest(platform) {
     await click(child,'Продолжить без аккаунта');
     await heading(child,'Выберите режим');
     await click(child,'Детский режим');
+    if (!platform) {
+      await heading(child,'Выбери свой мир');
+      const world = child.getByRole('radio', { name: 'Живая книга' });
+      const people = child.getByRole('switch', { name: 'Показывать людей и животных' });
+      assert.equal(await world.isChecked(),true);
+      assert.equal(await people.isChecked(),true);
+      await child.getByRole('radio', { name: 'Сад после дождя' }).check();
+      await people.uncheck();
+      assert.equal(await child.locator('.child-world-garden img').getAttribute('src'),'/art/garden-off-lesson.jpg');
+      await people.check();
+      await world.check();
+      await click(child,'Начать путешествие');
+    }
     await heading(child,'Карта имён');
     assert.equal(await label(child,'Пароль').count(),0);
     const before = await get(child,'/me/account');
@@ -138,9 +156,11 @@ module.exports = function verifyGuest(platform) {
     assert.equal((await get(adult,'/me/account')).learnerId,parentBefore.learnerId);
 
     const freshChild = await makePage();
-    await freshChild.goto(platform && process.env.BOOK_TEST_BOOK_URL || origin);
+    const bookUrl = !platform ? origin : process.env.BOOK_TEST_BOOK_URL;
+    await freshChild.goto(bookUrl || origin);
     await click(freshChild,'Продолжить без аккаунта');
     await click(freshChild,'Детский режим');
+    if (bookUrl) await click(freshChild,'Начать путешествие');
     await click(freshChild,'Мой профиль');
     await click(freshChild,/Для взрослых/);
     await click(freshChild,'Войти в свой аккаунт');

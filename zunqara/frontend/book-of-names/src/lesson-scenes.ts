@@ -2,6 +2,7 @@ export type Theme = 'paper' | 'garden';
 export type ThemePreference = { theme: Theme; people: boolean };
 
 export const themeNames: Record<Theme, string> = { paper: 'Живая книга', garden: 'Сад после дождя' };
+export const themeGuides: Record<Theme, string> = { paper: 'Алия', garden: 'Адам' };
 export const asset = ({ theme, people }: ThemePreference, id: string) =>
   theme === 'garden' && id === 'map' ? '/art/garden-sunny-trail.webp' : `/art/${theme}-${people ? 'on' : 'off'}-${id}.jpg`;
 
