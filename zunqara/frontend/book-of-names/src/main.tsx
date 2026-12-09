@@ -236,6 +236,5 @@ function Access({ mode, form, expired, onMode, onSignedIn, onEnter, theme, onThe
   </main>;
 }
 
-document.title = __PLATFORM__ ? 'Zungara' : 'Книга имён';
 createRoot(document.getElementById('root')!).render(<App />);
 requestAnimationFrame(openTelegramMiniApp);

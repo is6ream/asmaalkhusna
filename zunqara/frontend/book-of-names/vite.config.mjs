@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { defineConfig, loadEnv } from 'vite';
 
-function offlineWorker(platform) {
+function offlineWorker(platform, identity) {
   const root = new URL('./', import.meta.url);
   return {
     name: 'book-of-names-offline',
@@ -18,7 +18,7 @@ function offlineWorker(platform) {
         artwork.push(...readdirSync(new URL('public/art/platform/', root)).sort().map(file => 'platform/' + file));
       }
       const worker = readFileSync(new URL('offline-worker.js', root), 'utf8');
-      const hash = createHash('sha256').update(worker).update(readFileSync(new URL('index.html', root)));
+      const hash = createHash('sha256').update(worker).update(readFileSync(new URL('index.html', root))).update(JSON.stringify(identity));
       for (const name of artwork) hash.update(readFileSync(new URL('public/art/' + name, root)));
       const builds = Object.keys(bundle).filter(name => /\.(js|css)$/.test(name)).sort();
       hash.update(JSON.stringify(builds));
@@ -38,8 +38,33 @@ export default defineConfig(({ mode }) => {
   const proxy = { '/api/v1': { target: ZUNGARA_API }, '/media/lessons': { target: ZUNGARA_API } };
   const platform = mode === 'platform';
   const port = platform ? 4178 : 4173;
+  const identity = platform
+    ? {
+      title: 'Zungara — семейное обучение',
+      description: 'Курсы для детей и взрослых, игровые уроки и семейный дневник.',
+      color: '#f5f6ef',
+    }
+    : {
+      title: 'Книга имён — Имена Аллаха',
+      description: 'Изучайте имена Аллаха с историями и играми для детей, уроками и цитатником для взрослых.',
+      color: '#e9f1f8',
+    };
   return {
-    plugins: [offlineWorker(platform)],
+    plugins: [
+      {
+        name: 'application-metadata',
+        transformIndexHtml() {
+          return [
+            { tag: 'title', children: identity.title, injectTo: 'head' },
+            { tag: 'meta', attrs: { name: 'theme-color', content: identity.color } },
+            { tag: 'meta', attrs: { name: 'description', content: identity.description } },
+            { tag: 'meta', attrs: { property: 'og:title', content: identity.title } },
+            { tag: 'meta', attrs: { property: 'og:description', content: identity.description } },
+          ];
+        },
+      },
+      offlineWorker(platform, identity),
+    ],
     define: { __PLATFORM__: JSON.stringify(platform) },
     build: { outDir: platform ? 'dist-platform' : 'dist' },
     server: { port, strictPort: true, proxy },

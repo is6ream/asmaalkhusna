@@ -2,6 +2,11 @@
 
 На VPS исходники находятся в `/opt/zungara/repo`. Ветка `feature/zungara-apps-and-course-materials` отслеживает публикации в GitHub. Caddy обслуживает платформу на `zungara.halaltrain.shop` и «Книгу имён» на `imena.halaltrain.shop`. Оба адреса проксируют API и материалы уроков к одному FastAPI на loopback. PostgreSQL хранит данные в томе `zungara_data`.
 
+## Telegram
+
+- Платформа Zungara открывается через [@ZungaraFamilyBot](https://t.me/ZungaraFamilyBot?startapp) и использует `https://zungara.halaltrain.shop/`.
+- «Книга имён» открывается через [@KnigaImenBot](https://t.me/KnigaImenBot?startapp) и использует `https://imena.halaltrain.shop/`.
+
 ## Обновление
 
 После публикации изменений в GitHub запустите на сервере:
