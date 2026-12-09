@@ -288,7 +288,7 @@ export function Learner({ api, profile, device, onError, logout, openProfile, in
         {error}
         <button className="primary bottom" disabled={action.busy} onClick={() => show('story')}>Открыть историю</button>
       </div>}
-      {screen === 'story' && story && <div className="screen stack">
+      {screen === 'story' && story && <div className="screen stack child-story">
         <h1>{story.title}</h1><img className="illustration story" src={picture('story')} alt="" />
         <p>{story.text}</p><Audio text={story.text} src={narration?.url} />
         <button className="primary bottom" onClick={() => show('gift')}>Играть в «Найди пять благ»</button>
