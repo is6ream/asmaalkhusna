@@ -13,6 +13,13 @@ run(async makePage => {
     const automatic = page.getByRole('checkbox',{name:/Автоскачивание уроков/});
     await automatic.uncheck();
     await click(page,'Вернуться');
+    await click(page,'Письма');
+    await heading(page,'Письма от семьи');
+    await text(page,'Новых писем пока нет. Здесь появятся задания от семьи.');
+    assert.equal(await button(page,'Заниматься самому').count(),0);
+    assert.equal(await button(page,'Хочу сам').count(),0);
+    await click(page,'Карта');
+    assert.equal(await button(page,'Повторить урок').count(),0);
     let calls = 0;
     await page.route('**/me/attempts/*/offline', async route => {
       calls++;
@@ -45,7 +52,7 @@ run(async makePage => {
     await text(page,'Урок скачан.');
     assert.equal(calls,2,'failed preparation retries in the background');
     await click(page,'Открыть историю');
-    await click(page,'К игре');
+    await click(page,'Играть в «Найди пять благ»');
     await click(page,'Подсказка');
     const hint = page.getByRole('status').filter({hasText:/капл/i});
     await hint.first().waitFor();
@@ -64,29 +71,37 @@ run(async makePage => {
       } else await playGift(page,subject,{touch:true});
       await text(page,(i+1)+' из 5');
       assert.equal(await page.locator('.play-board[data-placed="true"]').count(),1);
-      await click(page,i===4?'Мои находки':'Следующая находка');
+      await click(page,i===4?'Посмотреть все находки':'Следующая находка');
     }
     await heading(page,'Мои находки');
-    if (!people) {
-      await click(page,'Перелистнуть');
-      await click(page,'Солнце');
-      await click(page,'Далее');
-      await click(page,'Завершить урок');
-      await heading(page,'Первая награда');
-      await click(page,'Открыть в коллекции');
-      await click(page,'На карту');
-      await text(page,'Пройдено 1 из 9');
-      await button(page,'Почему Ар-Рахим закрыт').waitFor();
-      await screenshot(page,'Бумажные закладки — после.png');
-      await click(page,'Открыть награду');
-      await text(page,'Первый росток');
-      await click(page,'На карту');
-      await page.setViewportSize({width:320,height:640});
-      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth),320);
-      await click(page,'Ар-Рахман — Пройдено');
-      await heading(page,'Моя коллекция');
-    }
+    await click(page,'Играть в «Спасибо, Ар-Рахман!»');
+    await click(page,'Солнце');
+    await click(page,'Сохранить ответ');
+    await click(page,'Завершить урок');
+    await heading(page,'Первая награда');
+    await screenshot(page,'Первая награда — '+theme+'.png');
+    await click(page,'Открыть вопрос для семьи');
+    await heading(page,'Вопрос для семьи');
+    await heading(page,'Какие блага ты заметил сегодня?');
+    await screenshot(page,'Вопрос для семьи — '+theme+'.png');
+    await click(page,'Назад');
+    await heading(page,'Первая награда');
+    await click(page,'Открыть коллекцию');
+    await click(page,'На карту');
+    await text(page,'Пройдено 1 из 9');
+    await button(page,'Почему Ар-Рахим закрыт').waitFor();
+    await screenshot(page,'Карта с повторением — '+theme+'.png');
+    await click(page,'Посмотреть значок');
+    await text(page,'Первый росток');
+    await click(page,'На карту');
+    await page.setViewportSize({width:320,height:640});
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth),320);
+    await click(page,'Ар-Рахман — Пройдено');
+    await heading(page,'Моя коллекция');
+    await click(page,'На карту');
+    await click(page,'Повторить урок');
+    await button(page,'Открыть историю').waitFor();
     await page.context().close();
   }
-  console.log('Passed: garden characters and paper object-only scenes, five accepted moves per mode, two-tap alternative automatic retry after a failed download, bookmark map before/after, locked levels and reward navigation.');
+  console.log('Passed: both themes, gestures, empty family letters, reward and optional family question, and repeating the lesson from the map.');
 });

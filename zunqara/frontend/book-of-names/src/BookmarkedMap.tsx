@@ -6,9 +6,10 @@ import './bookmarked-map.css';
 export const bookmarksArtwork = '/art/paper-bookmarks.webp';
 
 export function BookmarkedMap({ title, arabic, sprout, learned, step, busy, hasAssignment, menu, family,
-  children, onLesson, onCollection, onLocked, onProfile }: Omit<NamesMapProps, 'artwork'>) {
+  children, onLesson, onCollection, onLocked, onProfile, onRepeat }: Omit<NamesMapProps, 'artwork'>) {
   const menuId = useId();
-  const status = learned ? mapSteps.reward.status : mapSteps[step].status;
+  const { label, status } = mapSteps[step];
+  const open = step === 'reward' ? onCollection : onLesson;
   return <>
     <header className="top bookmarking-header">
       <button className="trail-menu-button" popoverTarget={menuId} aria-label="Меню книги">
@@ -33,7 +34,7 @@ export function BookmarkedMap({ title, arabic, sprout, learned, step, busy, hasA
       <div className="bookmark-map-art" role="group" aria-label="Уроки «Абрикосового сада»">
         <img className="bookmark-map-background" src={bookmarksArtwork} alt="" width="900" height="1000" />
         <button className="bookmark-map-stop" data-stop="first" data-done={learned} aria-label={title + ' — ' + status}
-          disabled={busy} onClick={learned ? onCollection : onLesson}>
+          disabled={busy} onClick={open}>
           <span className="bookmark-map-seal">
             {learned ? <><img src={sprout} alt="" /><span className="bookmark-map-check"><Icon name="check" /></span></> : <Icon name="play" />}
           </span>
@@ -53,10 +54,10 @@ export function BookmarkedMap({ title, arabic, sprout, learned, step, busy, hasA
           <div><small>{hasAssignment ? 'Урок 1 · Задание от родителя' : 'Урок 1'}</small><h2>{title}</h2><p>Милостивый</p></div>
           <span className="arabic" dir="rtl" lang="ar">{arabic}</span>
         </div>
-        <button className="primary" data-reward={step === 'reward'} disabled={busy}
-          onClick={step === 'reward' ? onCollection : onLesson}>
-          <Icon name={step === 'reward' ? 'bookmark' : 'play'} />{mapSteps[step].label}<Icon name="next" />
+        <button className="primary" data-reward={step === 'reward'} disabled={busy} onClick={open}>
+          <Icon name={step === 'reward' ? 'bookmark' : 'play'} />{label}<Icon name="next" />
         </button>
+        {onRepeat && <button className="plain map-repeat" disabled={busy} onClick={onRepeat}>Повторить урок</button>}
       </section>
       {children}
     </div>

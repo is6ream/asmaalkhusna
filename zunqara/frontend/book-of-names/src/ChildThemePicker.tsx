@@ -25,7 +25,8 @@ export function ChildThemePicker({ value, onChange, onBack, onContinue, busy, er
           return <label className={`child-world child-world-${theme}`} key={theme}>
             <input type="radio" name="child-world" checked={selected} aria-label={themeNames[theme]}
               onChange={() => onChange({ ...value, theme })} />
-            <img className="child-world-art" src={asset({ theme, people: value.people }, 'lesson')} alt="" />
+            <img className="child-world-art" data-portrait={value.people || undefined}
+              src={value.people ? '/art/theme-' + theme + '.webp' : asset({ theme, people: false }, 'lesson')} alt="" />
             <span className="child-world-mark" aria-hidden="true">{selected && <Icon name="check" />}</span>
             <span className="child-world-copy">
               <strong>{themeNames[theme]}</strong>

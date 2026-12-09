@@ -112,9 +112,19 @@ export function ChildServices({ api, entry, onError, onBack, familyView }: Props
       <button className="secondary" disabled={action.busy} onClick={() => void action.run(async () => {
         if (flushBeforeExit.current && !await flushBeforeExit.current()) return;
         setSession(undefined); available.refresh();
-      })}>К занятиям</button>
+      })}>{familyView ? 'Вернуться к письмам' : 'К занятиям'}</button>
     </>;
   }
+
+  if (familyView) return <>
+    {result && <p className="positive" role="status">{serviceNames[result]} · результат сохранён.</p>}
+    {available.error && <Notice message={available.error} retry={available.refresh} />}
+    {!available.result && !available.error && <p role="status">Загружаем письма…</p>}
+    {action.error && <Notice message={action.error} />}
+    <ChildFamilyHub api={api} view={familyView} entry={entry} runs={pending} loaded={Boolean(available.result)}
+      reload={available.refresh} onError={onError} busy={action.busy}
+      open={(lesson, run) => open(lesson, run.kind, run)} />
+  </>;
 
   const own = <>
     {pending.filter(run => !run.assigned).map(run => {
@@ -132,15 +142,6 @@ export function ChildServices({ api, entry, onError, onBack, familyView }: Props
           <button key={kind} className="secondary" disabled={action.busy} onClick={() => open(chosen.lesson, kind)}>{serviceNames[kind]}</button>)}
       {chosen.status !== 'completed' && <p>После урока откроются повторение и прогулка.</p>}
     </div>}
-  </>;
-  if (familyView) return <>
-    {result && <p className="positive" role="status">{serviceNames[result]} · результат сохранён.</p>}
-    {available.error && <Notice message={available.error} retry={available.refresh} />}
-    {!available.result && !available.error && <p role="status">Загружаем занятия…</p>}
-    {action.error && <Notice message={action.error} />}
-    <ChildFamilyHub api={api} view={familyView} entry={entry} runs={pending} loaded={Boolean(available.result)}
-      reload={available.refresh} onError={onError} busy={action.busy} own={own}
-      open={(lesson, run) => open(lesson, run.kind, run)} />
   </>;
   return <>
     <h1>Занятия и задания семьи</h1>

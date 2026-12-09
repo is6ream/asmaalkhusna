@@ -17,14 +17,14 @@ async function submitCredentials(page, form, account) {
 async function childLesson(page) {
   await click(page, 'Начать урок');
   await click(page, 'Открыть историю');
-  await click(page, 'К игре');
+  await click(page, 'Играть в «Найди пять благ»');
   for (const [index, title] of ['Капля', 'Яблоко', 'Девочка', 'Мягкая щётка', 'Одеяло'].entries()) {
     await playGift(page,title,{keyboard:index % 2 === 0});
-    await click(page, index < 4 ? 'Следующая находка' : 'Мои находки');
+    await click(page, index < 4 ? 'Следующая находка' : 'Посмотреть все находки');
   }
-  await click(page, 'Перелистнуть');
+  await click(page, 'Играть в «Спасибо, Ар-Рахман!»');
   await click(page, 'Солнце');
-  await click(page, 'Далее');
+  await click(page, 'Сохранить ответ');
   await click(page, 'Завершить урок');
   await heading(page, 'Первая награда');
 }

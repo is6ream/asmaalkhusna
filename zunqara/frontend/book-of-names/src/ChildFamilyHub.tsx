@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { Api, Assignment, Entry, Lesson } from './api';
 import type { ProfileSection } from './account-types';
 import { serviceNames, type ServiceRun } from './family-types';
@@ -14,9 +14,9 @@ export type FamilyView = {
 };
 type Task = { id: string; kind: FamilyKind; title: string; due: string | null; start: () => void };
 
-export function ChildFamilyHub({ api, view, entry, runs, open, own, busy, onError, loaded, reload }: {
+export function ChildFamilyHub({ api, view, entry, runs, open, busy, onError, loaded, reload }: {
   api: Api; view: FamilyView; entry: Entry; runs: ServiceRun[]; loaded: boolean; busy: boolean;
-  onError: (error: unknown) => void; reload: () => void; open: (lesson: Lesson, run: ServiceRun) => void; own: ReactNode;
+  onError: (error: unknown) => void; reload: () => void; open: (lesson: Lesson, run: ServiceRun) => void;
 }) {
   const who = useCallback(async (signal: AbortSignal) => {
     const [account, links] = await Promise.all([api.account(signal), api.receivedLinks(signal)]);
@@ -35,9 +35,7 @@ export function ChildFamilyHub({ api, view, entry, runs, open, own, busy, onErro
       document.removeEventListener('visibilitychange', refresh); };
   }, [refreshProfile, refreshEntry, reload]);
   const [selected, select] = useState('');
-  const [self, setSelf] = useState(false);
   const paper = view.appearance.theme === 'paper';
-  const label = paper ? 'Письма' : 'Дела';
   const name = person.result?.account.displayName;
   const guide = paper ? 'Алия' : 'Адам';
   const data = latest.result ?? entry;
@@ -56,14 +54,14 @@ export function ChildFamilyHub({ api, view, entry, runs, open, own, busy, onErro
   }
   const task = tasks.find(t => t.id === selected) ?? tasks[0];
   const activity = task && familyActivity[task.kind];
-  const row = (title: string, sub: string, icon: 'person'|'settings'|'book', click: () => void) =>
+  const row = (title: string, sub: string, icon: 'person'|'settings', click: () => void) =>
     <button className="fh-row" onClick={click}><i><Icon name={icon} /></i><span><b>{title}</b><small>{sub}</small></span><Icon name="next" /></button>;
   const button = (text: string, click: () => void, icon: 'play'|'mail'='play') =>
     <button className="primary fh-cta" disabled={busy} onClick={click}>{text}<Icon name={icon} /></button>;
-  const mailbox = () => { setSelf(false); view.onPage('tasks'); };
+  const mailbox = () => view.onPage('tasks');
   const error = person.error || latest.error;
   const due = task?.due && <small className="fh-due">До {new Date(task.due + 'T12:00:00').toLocaleDateString('ru-RU', { day:'numeric', month:'long' })}</small>;
-  const read = task && activity && <Audio label={paper ? 'Послушать письмо' : 'Послушать задание'} text={[activity.prompt, task.title, activity.detail].join('. ')} />;
+  const read = task && activity && <Audio label="Послушать письмо" text={[activity.prompt, task.title, activity.detail].join('. ')} />;
   return <div className={'fh ' + (paper ? 'fh-paper' : 'fh-garden')}>
     {view.page === 'profile' ? <>
       <small>{paper ? 'Живая книга' : 'Мой сад'}</small><h1>{name && name !== 'Путешественник' ? 'Привет, ' + name + '!' : 'Привет!'}</h1>
@@ -71,35 +69,33 @@ export function ChildFamilyHub({ api, view, entry, runs, open, own, busy, onErro
         {view.appearance.people && <span>С тобой<b>{guide}</b></span>}
       </div>
       {task && activity ? <section className="fh-preview"><small>От семьи</small>
-        {paper && <span className="fh-envelope"><Icon name="mail" /></span>}
+        <span className="fh-envelope"><Icon name="mail" /></span>
         <h2>{paper ? 'Тебе письмо' : activity.verb + ' · ' + task.title}</h2>
-        {paper && <p>Внутри задание для тебя.</p>}{button(paper ? 'Открыть письмо' : activity.start, paper ? mailbox : task.start, paper ? 'mail' : 'play')}
-      </section> : loaded && !latest.error && latest.result ? <section className="fh-preview"><h2>{paper ? 'Писем пока нет' : 'Пока нет заданий'}</h2>
-        <p>Можно выбрать занятие самому.</p>{button('Выбрать занятие', () => { setSelf(true); view.onPage('tasks'); })}</section> : null}
+        {paper && <p>Внутри задание для тебя.</p>}{button('Открыть письмо', mailbox, 'mail')}
+      </section> : loaded && !latest.error && latest.result ? <section className="fh-preview"><h2>Писем пока нет</h2>
+        <p>Здесь появятся задания от семьи.</p></section> : null}
       {row('Моя семья', person.result?.links.length ? 'Есть заявка на подключение' : person.result?.account.linked ? 'Семья подключена' : 'Связь с родителем', 'person', () => view.account('family'))}
       {row('Для взрослых', 'Имя, ID и аккаунт', 'settings', () => view.account('account'))}
     </> : <>
-      <h1>{paper ? self ? 'Мои занятия' : 'Письмо от семьи' : 'Мои дела'}</h1>
-      {(!paper || self) && <div className="fh-switch">{[false,true].map(value =>
-        <button key={String(value)} aria-pressed={self === value} onClick={() => setSelf(value)}>{value ? 'Хочу сам' : 'От семьи' + (tasks.length ? ' · ' + tasks.length : '')}</button>)}</div>}
-      {self ? own : <>
-        {tasks.length > 1 && <label className="field">{paper ? 'Выбери письмо' : 'Выбери задание'}<select value={task.id} onChange={e => select(e.target.value)}>
-          {tasks.map(t => <option key={t.id} value={t.id}>{t.kind === 'lesson' ? 'Урок' : serviceNames[t.kind]} · {t.title}</option>)}</select></label>}
-        {task && activity ? <>
-          {paper ? <article className="fh-letter"><div className="fh-letter-head"><i>{name || 'Для тебя'}</i>{read}</div>
-            <p>{activity.prompt}</p><h2>{task.title}</h2><p>{activity.detail}</p>{due}
-            {view.appearance.people && <span className="fh-signature"><i style={{ backgroundImage: 'url(' + asset(view.appearance,'lesson') + ')' }} />Алия рядом</span>}
-          </article> : <div className="fh-scene"><span dir="rtl" lang="ar">الرَّحْمَٰنُ</span>{read}</div>}
-          {!paper && <div className="fh-details"><small>{task.kind === 'lesson' ? 'Урок' : serviceNames[task.kind]}</small>
-            <h2>{activity.verb} · {task.title}</h2><p>{activity.detail}</p>{due}</div>}
-          {button(activity.start, task.start)}
-        </> : loaded && latest.result && <p>{paper ? 'Новых писем пока нет.' : 'Семья пока ничего не назначила.'}</p>}
-        {paper && row('Заниматься самому', 'Выбрать занятие', 'book', () => setSelf(true))}
-      </>}
+      <h1>Письма от семьи</h1>
+      {tasks.length > 1 && <label className="field">Выбери письмо
+        <select value={task.id} onChange={e => select(e.target.value)}>
+          {tasks.map(t => <option key={t.id} value={t.id}>{t.kind === 'lesson' ? 'Урок' : serviceNames[t.kind]} · {t.title}</option>)}
+        </select>
+      </label>}
+      {task && activity ? <>
+        {paper ? <article className="fh-letter"><div className="fh-letter-head"><i>{name || 'Для тебя'}</i>{read}</div>
+          <p>{activity.prompt}</p><h2>{task.title}</h2><p>{activity.detail}</p>{due}
+          {view.appearance.people && <span className="fh-signature"><i style={{ backgroundImage: 'url(' + asset(view.appearance,'lesson') + ')' }} />Алия рядом</span>}
+        </article> : <div className="fh-scene"><span dir="rtl" lang="ar">الرَّحْمَٰنُ</span>{read}</div>}
+        {!paper && <div className="fh-details"><small>{task.kind === 'lesson' ? 'Урок' : serviceNames[task.kind]}</small>
+          <h2>{activity.verb} · {task.title}</h2><p>{activity.detail}</p>{due}</div>}
+        {button(activity.start, task.start)}
+      </> : loaded && latest.result && <div className="fh-preview"><p>Новых писем пока нет. Здесь появятся задания от семьи.</p></div>}
     </>}
     {error && <Notice message={error} retry={() => { refreshProfile(); refreshEntry(); }} />}
     <nav className="fh-nav" aria-label="Детские разделы"><button onClick={view.map}><Icon name="map" />Карта</button>
-      <button onClick={mailbox} aria-current={view.page === 'tasks' ? 'page' : undefined}><Icon name={paper ? 'mail' : 'flag'} />{label}</button>
+      <button onClick={mailbox} aria-current={view.page === 'tasks' ? 'page' : undefined}><Icon name="mail" />Письма</button>
       <button onClick={view.collection}><Icon name="bookmark" />Коллекция</button></nav>
   </div>;
 }

@@ -66,11 +66,12 @@ run(async makePage => {
   await heading(child,'Привет, Алия!');
   await text(child,'Адам');
   await screenshot(child,'Профиль с делом.png');
-  await click(child,'Дела');
-  await heading(child,'Мои дела');
+  await click(child,'Письма');
+  await heading(child,'Письма от семьи');
   await screenshot(child,'Дела семьи.png');
   await click(child,'Карта');
   await click(child,'Мой профиль');
+  await click(child,'Открыть письмо');
   await click(child,'Начать урок');
   await button(child,'Открыть историю').waitFor();
 
@@ -86,26 +87,26 @@ run(async makePage => {
   await label(parent,'Курс при входе ребёнка').selectOption({label:'Имена Аллаха'});
   await text(parent,'Активный курс · Имена Аллаха');
   await child.reload();
-  await click(child,'Продолжить');
+  await click(child,'Продолжить урок');
   assert.equal((await get(child,'/me/learning-entry')).nextAction.attemptId,id);
   await click(child,'Открыть историю');
   await click(child,'Настройки');
   await click(child,'Живая книга');
   await click(child,'Вернуться');
-  await click(child,'К игре');
+  await click(child,'Играть в «Найди пять благ»');
   await click(child,'Подсказка');
   await child.getByRole('status').filter({hasText:'Алия подсказывает'}).waitFor();
   const giftActions = ['Капля','Яблоко','Девочка','Мягкая щётка','Одеяло'];
   for (const [index, title] of giftActions.entries()) {
     await playGift(child,title);
-    await click(child,index < giftActions.length - 1 ? 'Следующая находка' : 'Мои находки');
+    await click(child,index < giftActions.length - 1 ? 'Следующая находка' : 'Посмотреть все находки');
   }
-  await click(child,'Перелистнуть');
+  await click(child,'Играть в «Спасибо, Ар-Рахман!»');
   await click(child,'Солнце');
-  await click(child,'Далее');
+  await click(child,'Сохранить ответ');
   await click(child,'Завершить урок');
   await heading(child,'Первая награда');
-  await click(child,'Открыть в коллекции');
+  await click(child,'Открыть коллекцию');
   await heading(child,'Моя коллекция');
   await text(child,'Первый росток');
   await click(child,'На карту');
@@ -122,7 +123,7 @@ run(async makePage => {
   }
   await childActivity(child,'Практика дома');
   await text(child,'За что тебе хочется поблагодарить сегодня?');
-  await click(child,'К занятиям');
+  await click(child,'Вернуться к письмам');
   await click(child,'Карта');
   await click(parent,'Дать задание');
   await label(parent,'Тип задания').selectOption('home');

@@ -121,3 +121,11 @@
 .trail-lesson .primary svg:last-child { position: absolute; right: 13px; width: 15px; }
 .trail-content > .notice, .trail-content > .offline-status { margin-top: 12px; }
 .phone[data-sunny-trail] .collection-tabs { margin: 24px 14px 17px; }
+.learner .map-repeat {
+  justify-self: center;
+  align-self: center;
+  color: var(--ink);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

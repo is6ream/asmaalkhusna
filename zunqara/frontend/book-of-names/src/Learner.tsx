@@ -100,7 +100,6 @@ export function Learner({ api, profile, device, onError, logout, openProfile, in
   }
   function openNext(data: Entry) {
     if (pendingCompletion) { show('pending'); return; }
-    if (!offline.online && learned && !active) { show('collection'); return; }
     if (active) { show(active.version === 1 ? 'lesson' : stepScreen(active)); return; }
     const next = data.nextAction;
     if (next?.lesson.code !== 'ar-rahman') {
@@ -171,14 +170,14 @@ export function Learner({ api, profile, device, onError, logout, openProfile, in
     window.scrollTo(0, 0);
     setFamilyPage(page);
   };
-  const familyButton = <button className="plain" onClick={() => openFamily('tasks')}><Icon name={preference.theme === 'paper' ? 'mail' : 'flag'} />{preference.theme === 'paper' ? 'Письма' : 'Дела'}</button>;
+  const familyButton = <button className="plain" onClick={() => openFamily('tasks')}><Icon name="mail" />Письма</button>;
   const back = screen === 'map' || collection ? undefined : () => {
     if (screen === 'story') show('lesson');
     else if (screen === 'home') show('reward');
     else show('map');
   };
   const header = settings ? <Header title="Настройки" back={() => setSettings(false)} /> :
-    <Header title={screen === 'map' || collection ? 'Книга имён' : screen === 'task' ? 'Для тебя' : title}
+    <Header title={screen === 'map' || collection ? 'Книга имён' : screen === 'task' ? 'Задание от родителя' : title}
       back={back} end={<div className="account-header-actions">
         <button className="icon-button" aria-label="Мой профиль" onClick={() => openFamily('profile')}><Icon name="person" /></button>
         {!collection && <button className="icon-button" aria-label="Настройки" onClick={() => setSettings(true)}><Icon name="settings" /></button>}
@@ -198,7 +197,7 @@ export function Learner({ api, profile, device, onError, logout, openProfile, in
   const foundText = found && scenes[found].discovered;
 
   if (familyPage) return <main className={`phone learner ${preference.theme}`}>
-    <Header title={familyPage === 'profile' ? 'Мой профиль' : preference.theme === 'paper' ? 'Мои письма' : 'Мой сад'} back={() => setFamilyPage(undefined)} />
+    <Header title={familyPage === 'profile' ? 'Мой профиль' : 'Мои письма'} back={() => setFamilyPage(undefined)} />
     <div className="screen stack">{error}
       <ChildServices api={api} entry={cachedEntry ?? { plan: { activeCourse: null, version: 0, selection: 'none' }, assignments: [], progress: null, nextAction: null }}
         onError={onError} onBack={() => show('map')} familyView={{ page: familyPage, appearance: preference, onPage: openFamily,
@@ -224,13 +223,11 @@ export function Learner({ api, profile, device, onError, logout, openProfile, in
       learned={learned} step={trailStep} busy={action.busy || (!next && !active && !learned && !pendingCompletion)}
       hasAssignment={!!assigned}
       onLesson={() => openNext(cachedEntry)} onCollection={() => show('collection')} onLocked={() => show('locked')}
+      onRepeat={trailStep === 'reward' && offline.online ? () => void begin(firstLesson.lesson, null) : undefined}
       onProfile={() => openFamily('profile')}
       family={familyButton}
       menu={<>
         <button className="plain" onClick={() => setSettings(true)}>Настройки</button>
-        {learned && offline.online && <button className="plain" onClick={() => openNext(cachedEntry)}>
-          {trailStep === 'reward' ? 'Повторить урок' : 'Вернуться к уроку'}
-        </button>}
       </>}>
       {(!offline.online || offline.syncError || offline.syncing || pendingCompletion) && offlineStatus}
       {error}
@@ -274,7 +271,7 @@ export function Learner({ api, profile, device, onError, logout, openProfile, in
       </div>}
       {screen === 'task' && next?.kind === 'assignment' && <div className="screen stack">
         <img className="illustration task-art" src={picture('lesson')} alt="" />
-        <div><h1>{next.lesson.title}</h1><p>Задание от родителя</p></div>
+        <h1>{next.lesson.title}</h1>
         <div className="panel"><h2>Пройди две игры</h2><p>Когда удобно</p></div>{error}
         <button className="primary bottom" disabled={action.busy} onClick={() => begin(next.lesson, next.assignmentId)}>Начать урок</button>
       </div>}
@@ -295,7 +292,7 @@ export function Learner({ api, profile, device, onError, logout, openProfile, in
       {screen === 'story' && story && <div className="screen stack">
         <h1>{story.title}</h1><img className="illustration story" src={picture('story')} alt="" />
         <p>{story.text}</p><Audio text={story.text} src={narration?.url} />
-        <button className="primary bottom" onClick={() => show('gift')}>К игре</button>
+        <button className="primary bottom" onClick={() => show('gift')}>Играть в «Найди пять благ»</button>
       </div>}
       {screen === 'gift' && currentGift && <GiftScene key={currentGift} gift={currentGift} preference={preference}
         count={unlocked.size} hint={gameHint && guide
@@ -317,12 +314,12 @@ export function Learner({ api, profile, device, onError, logout, openProfile, in
         <GiftBoard gift={found} preference={preference} complete />
         <div className="panel"><h2>{foundText}</h2></div>
         <button className="primary bottom" onClick={() => show(step?.id === 'thanks' ? 'findings' : 'gift')}>
-          {step?.id === 'thanks' ? 'Мои находки' : 'Следующая находка'}</button>
+          {step?.id === 'thanks' ? 'Посмотреть все находки' : 'Следующая находка'}</button>
       </div>}
       {screen === 'findings' && <div className="screen stack">
         <h1>Мои находки</h1><p>Пять благ, которые ты заметил.</p>
         {gifts.map(gift => <div className="panel found-row" key={gift}><Icon name="check" />{scenes[gift].discovered}</div>)}
-        <button className="primary bottom" onClick={() => show('thanks')}>Перелистнуть</button>
+        <button className="primary bottom" onClick={() => show('thanks')}>Играть в «Спасибо, Ар-Рахман!»</button>
       </div>}
       {screen === 'thanks' && step?.id === 'thanks' && <div className="screen stack">
         <h1>Спасибо, Ар-Рахман!</h1><p>{step.prompt}</p>
@@ -333,7 +330,7 @@ export function Learner({ api, profile, device, onError, logout, openProfile, in
             <strong>{item.id === 'mother' && !preference.people ? 'Забота мамы' : item.label}</strong>
           </button>)}</div>
         {choice && <p>Можно сказать вслух: «Спасибо, Ар-Рахман!»</p>}{error}
-        <button className="primary bottom" disabled={!choice || action.busy} onClick={submitThanks}>Далее</button>
+        <button className="primary bottom" disabled={!choice || action.busy} onClick={submitThanks}>Сохранить ответ</button>
       </div>}
       {screen === 'review' && <div className="screen stack">
         <div className="name-cover"><img src={picture('lesson')} alt="" /><div>
@@ -342,12 +339,12 @@ export function Learner({ api, profile, device, onError, logout, openProfile, in
         <div className="section-heading"><h2>Две игры</h2><span className="count">2 из 2</span></div>
         <div className="panel found-row"><Icon name="check" />Помоги — прояви милость</div>
         <div className="panel found-row"><Icon name="check" />Спасибо, Ар-Рахман!</div>
-        {error}<button className="primary bottom" aria-label="Завершить урок" disabled={action.busy} onClick={complete}>Далее</button>
+        {error}<button className="primary bottom" disabled={action.busy} onClick={complete}>Завершить урок</button>
       </div>}
       {screen === 'pending' && <div className="screen stack">
         <h1>Урок пройден</h1>
         <img className="illustration" src={picture('lesson')} alt="" />
-        <p>Когда появится интернет, приложение отправит результат родителю.</p>
+        <p>Когда появится интернет, приложение отправит ответы и обновит прогресс.</p>
         {offlineStatus}
         <button className="primary bottom" onClick={() => show('map')}>На карту</button>
       </div>}
@@ -356,8 +353,8 @@ export function Learner({ api, profile, device, onError, logout, openProfile, in
         <SproutCard />
         <p>Значок «Первый росток» в твоей коллекции.</p>
         {receipt?.assignmentFulfilled && <p className="positive">Задание выполнено. Родитель увидит результат в отчёте.</p>}
-        <button className="primary bottom" onClick={() => show('collection')}>Открыть в коллекции</button>
-        <button className="secondary" onClick={() => show('home')}>Вместе дома</button>
+        <button className="primary bottom" onClick={() => show('collection')}>Открыть коллекцию</button>
+        <button className="secondary" onClick={() => show('home')}>Открыть вопрос для семьи</button>
       </div>}
       {collection && <div className="collection-screen">
         <div className="collection-content">
@@ -382,9 +379,10 @@ export function Learner({ api, profile, device, onError, logout, openProfile, in
         <button className="primary bottom" onClick={() => show('map')}>На карту</button>
       </div>}
       {screen === 'home' && <div className="screen stack">
-        <img className="illustration" src={picture('hug')} alt="" /><h1>Вместе дома</h1>
-        <p>Вечером вспомни одно или два блага сегодняшнего дня. Можно вместе с мамой или папой.</p>
-        <button className="primary bottom" onClick={() => show('map')}>На карту</button>
+        <h1>Вопрос для семьи</h1><img className="illustration" src={picture('hug')} alt="" />
+        <h2>Какие блага ты заметил сегодня?</h2>
+        <p>Вечером расскажи маме или папе об одном или двух благах дня.</p>
+        <button className="primary bottom" onClick={() => show('map')}>На карту имён</button>
       </div>}
       {!action.busy && !action.error && feedback && screen === 'thanks' && <p role="status" className="note">{feedback}</p>}
     </>}
@@ -416,7 +414,7 @@ function GiftScene({
     {error && <Notice message={error} />}
     <div className="pair">
       <button className="secondary" disabled={busy || !canHint} onClick={onHint}>Подсказка</button>
-      <button className="secondary" disabled={busy} onClick={onPause}>Пауза</button>
+      <button className="secondary" disabled={busy} onClick={onPause}>На карту</button>
     </div>
   </div>;
 }

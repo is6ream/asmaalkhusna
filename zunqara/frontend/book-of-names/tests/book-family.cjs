@@ -60,7 +60,7 @@ async function screenshot(page, file) {
     await fill(child, 'Код от родителя', code);
     await click(child, 'Войти');
     await heading(child, 'Карта имён');
-    await button(child, 'К заданию').waitFor();
+    await button(child, 'Открыть задание').waitFor();
     await screenshot(child, 'Карта ребёнка.png');
     await click(child,'Меню книги');
     await click(child,'Настройки');
@@ -78,14 +78,14 @@ async function screenshot(page, file) {
     await button(child,'Открыть письмо').waitFor();
     await screenshot(child, 'Профиль с письмом.png');
     await click(child,'Открыть письмо');
-    await heading(child,'Письмо от семьи');
+    await heading(child,'Письма от семьи');
     await screenshot(child, 'Письмо от семьи.png');
     await click(child,'Начать урок');
     await button(child, 'Открыть историю').waitFor();
     await screenshot(child, 'Карточка имени.png');
     await click(child, 'Открыть историю');
     await heading(child, 'После дождя');
-    await click(child, 'К игре');
+    await click(child, 'Играть в «Найди пять благ»');
     await visible(child, '0 из 5');
     await click(child, 'Подсказка');
     await child.getByRole('status').waitFor();
@@ -112,9 +112,9 @@ async function screenshot(page, file) {
     assert.equal(commandKeys.length, 2);
     assert.ok(commandKeys[0] && commandKeys[0] === commandKeys[1]);
     await click(child, 'Следующая находка');
-    await click(child, 'Пауза');
+    await click(child, 'На карту');
     await child.reload();
-    await click(child, 'Продолжить');
+    await click(child, 'Продолжить урок');
     await visible(child, '1 из 5');
 
     await click(child, 'Настройки');
@@ -126,17 +126,17 @@ async function screenshot(page, file) {
     for (const [label, count] of [['Яблоко',2],['Плед',3],['Кувшин',4],['Одеяло',5]]) {
       await playGift(child,label);
       await visible(child, count + ' из 5');
-      await click(child, count < 5 ? 'Следующая находка' : 'Мои находки');
+      await click(child, count < 5 ? 'Следующая находка' : 'Посмотреть все находки');
     }
-    await click(child, 'Перелистнуть');
-    assert.equal(await button(child, 'Далее').isDisabled(), true);
+    await click(child, 'Играть в «Спасибо, Ар-Рахман!»');
+    assert.equal(await button(child, 'Сохранить ответ').isDisabled(), true);
     await click(child, 'Солнце');
-    await click(child, 'Далее');
+    await click(child, 'Сохранить ответ');
     await visible(child, '2 из 2');
     await click(child, 'Завершить урок');
     await heading(child, 'Первая награда');
     await screenshot(child, 'Награда.png');
-    await click(child, 'Открыть в коллекции');
+    await click(child, 'Открыть коллекцию');
     await heading(child, 'Моя коллекция');
     await visible(child, 'Открыто 1 из 99 имён');
     await visible(child, 'Первый росток');
@@ -156,7 +156,7 @@ async function screenshot(page, file) {
     await click(child, 'Почему Ар-Рахим закрыт');
     await visible(child, 'Урок пока готовится.');
     await click(child, 'На карту');
-    await click(child, 'Открыть награду');
+    await click(child, 'Посмотреть значок');
     await visible(child, 'Милостивый');
     await child.setViewportSize({ width: 320, height: 640 });
     assert.equal(await child.evaluate(() => document.documentElement.scrollWidth), 320);

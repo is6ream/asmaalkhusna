@@ -4,22 +4,23 @@ import './sunny-trail.css';
 
 export const mapSteps = {
   start: { label: 'Начать урок', status: 'Можно начать' },
-  assigned: { label: 'К заданию', status: 'От родителя' },
-  resume: { label: 'Продолжить', status: 'В процессе' },
-  pending: { label: 'К результату', status: 'Ответы сохранены' },
-  reward: { label: 'Открыть награду', status: 'Пройдено' },
+  assigned: { label: 'Открыть задание', status: 'От родителя' },
+  resume: { label: 'Продолжить урок', status: 'В процессе' },
+  pending: { label: 'Посмотреть статус урока', status: 'Ответы сохранены' },
+  reward: { label: 'Посмотреть значок', status: 'Пройдено' },
 };
 
 export type NamesMapProps = {
   title: string; arabic: string; artwork: string; sprout: string; learned: boolean;
   step: keyof typeof mapSteps; busy: boolean; hasAssignment: boolean; menu: ReactNode; family: ReactNode; children: ReactNode;
-  onLesson: () => void; onCollection: () => void; onLocked: () => void; onProfile: () => void;
+  onLesson: () => void; onCollection: () => void; onLocked: () => void; onProfile: () => void; onRepeat?: () => void;
 };
 
 export function SunnyTrail({ title, arabic, artwork, sprout, learned, step, busy, hasAssignment,
-  menu, family, children, onLesson, onCollection, onLocked, onProfile }: NamesMapProps) {
+  menu, family, children, onLesson, onCollection, onLocked, onProfile, onRepeat }: NamesMapProps) {
   const menuId = useId();
-  const status = learned ? mapSteps.reward.status : mapSteps[step].status;
+  const { label, status } = mapSteps[step];
+  const open = step === 'reward' ? onCollection : onLesson;
   return <>
     <header className="top trail-header">
       <button className="trail-menu-button" popoverTarget={menuId} aria-label="Меню сада">
@@ -37,7 +38,7 @@ export function SunnyTrail({ title, arabic, artwork, sprout, learned, step, busy
       <div className="sunny-scene" role="group" aria-label="Тропинка по саду">
         <img className="trail-background" src={artwork} alt="" />
         <button className="trail-stop first" data-complete={learned} disabled={busy}
-          aria-label={title + ' — ' + status} onClick={learned ? onCollection : onLesson}>
+          aria-label={title + ' — ' + status} onClick={open}>
           <span className="trail-disc">
             {learned ? <><img src={sprout} alt="" /><i><Icon name="check" /></i></> : <Icon name="play" />}
           </span>
@@ -56,10 +57,10 @@ export function SunnyTrail({ title, arabic, artwork, sprout, learned, step, busy
           <div><small>{hasAssignment ? 'Урок 1 · Задание от родителя' : 'Урок 1'}</small><h2>{title}</h2><p>Милостивый</p></div>
           <span className="arabic" dir="rtl" lang="ar">{arabic}</span>
         </div>
-        <button className="primary" data-reward={step === 'reward'} disabled={busy}
-          onClick={step === 'reward' ? onCollection : onLesson}>
-          <Icon name={step === 'reward' ? 'bookmark' : 'play'} />{mapSteps[step].label}<Icon name="next" />
+        <button className="primary" data-reward={step === 'reward'} disabled={busy} onClick={open}>
+          <Icon name={step === 'reward' ? 'bookmark' : 'play'} />{label}<Icon name="next" />
         </button>
+        {onRepeat && <button className="plain map-repeat" disabled={busy} onClick={onRepeat}>Повторить урок</button>}
       </section>
       {children}
     </div>
