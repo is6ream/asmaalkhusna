@@ -62,7 +62,7 @@
 .azure-plate-cover strong { order: -1; }
 .azure-plate-cover .azure-eyebrow { order: -2; }
 .azure-plate-cover .azure-ar { margin: 3px 0 8px; font-size: 42px; }
-.azure-cover-cta { min-height: 36px; border-radius: 19px; font-size: 12px; }
+.primary.azure-cover-cta { min-height: 48px; min-width: min(146px, 100%); border-radius: 16px; font-size: 14px; }
 .azure-cover-cta svg, .azure-inline svg { width: 14px; height: 14px; }
 .azure-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 14px; }
 .azure-quick button { min-height: 107px; position: relative; isolation: isolate; overflow: hidden; text-align: left;

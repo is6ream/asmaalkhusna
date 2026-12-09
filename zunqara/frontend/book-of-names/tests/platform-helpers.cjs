@@ -9,6 +9,29 @@ const click = (page, name) => button(page, name).click();
 const heading = (page, name) => page.getByRole('heading', { name, exact: true }).waitFor();
 const text = (page, name) => page.getByText(name, { exact: true }).waitFor();
 
+async function checkRaisedAction(page, target, face, edge) {
+  await target.scrollIntoViewIfNeeded();
+  const normal = await target.evaluate(element => ({
+    top: parseFloat(getComputedStyle(element,'::after').top),
+    face: getComputedStyle(element,'::after').backgroundColor,
+    edge: getComputedStyle(element,'::before').backgroundColor,
+  }));
+  assert.equal(normal.face,face);
+  assert.equal(normal.edge,edge);
+  const box = await target.boundingBox();
+  await page.mouse.move(box.x + box.width / 2,box.y + box.height / 2);
+  await page.mouse.down();
+  try {
+    const handle = await target.elementHandle();
+    await page.waitForFunction(({element,top}) =>
+      parseFloat(getComputedStyle(element,'::after').top) === top,{element:handle,top:normal.top + 4});
+    assert.deepEqual(await target.boundingBox(),box,'the touch target stays in place during the press');
+  } finally {
+    await page.mouse.move(0,0);
+    await page.mouse.up();
+  }
+}
+
 async function browserRun(task) {
   const browser = await chromium.launch({ channel: process.env.BOOK_BROWSER_CHANNEL, headless: true });
   const errors = [];
@@ -76,4 +99,4 @@ function run(task) {
   browserRun(task).catch(error => { console.error(error); process.exitCode = 1; });
 }
 
-module.exports = { assert, origin, button, click, heading, label, text, login, addChild, pair, get, screenshot, run };
+module.exports = { assert, origin, button, click, heading, label, text, login, addChild, pair, get, screenshot, run, checkRaisedAction };

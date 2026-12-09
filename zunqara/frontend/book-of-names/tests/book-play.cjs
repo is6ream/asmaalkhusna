@@ -1,4 +1,4 @@
-const {assert,button,click,heading,origin,run,screenshot,text} = require('./platform-helpers.cjs');
+const {assert,button,click,heading,origin,run,screenshot,text,checkRaisedAction} = require('./platform-helpers.cjs');
 const {playGift} = require('./gift-gestures.cjs');
 
 async function tabsPosition(page, current) {
@@ -143,6 +143,9 @@ run(async makePage => {
     const compactCollectionDock = await tabsPosition(page, 'Коллекция');
     const audioBottom = await button(page,'Послушать имя').evaluate(element => element.getBoundingClientRect().bottom);
     assert.ok(audioBottom + 5 <= compactCollectionDock.top, 'the collection and audio action fit on a short screen');
+    await checkRaisedAction(page,button(page,'Послушать имя'),
+      theme === 'Живая книга' ? 'rgb(116, 56, 132)' : 'rgb(38, 82, 59)',
+      theme === 'Живая книга' ? 'rgb(81, 37, 96)' : 'rgb(23, 58, 42)');
     await click(page,'На карту');
     const compactMapDock = await tabsPosition(page, 'Карта');
     const mapBottom = await page.locator('.sunny-scene, .bookmark-map-art').evaluate(element => element.getBoundingClientRect().bottom);

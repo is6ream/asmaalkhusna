@@ -142,10 +142,10 @@
   margin-top: 17px;
 }
 .collection-content .sound button {
-  min-height: 54px;
-  border-radius: 18px;
+  min-height: 60px;
+  border-radius: 16px;
   background: var(--collection-action);
   color: #fff;
-  font-size: 16px;
+  font-size: clamp(16px, 4.9vw, 19px);
   gap: 11px;
 }

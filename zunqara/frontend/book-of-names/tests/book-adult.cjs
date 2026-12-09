@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs/promises');
 const { chromium } = require('playwright');
+const { checkRaisedAction } = require('./platform-helpers.cjs');
 const origin = process.env.BOOK_TEST_URL;
 const out = path.join(process.env.BOOK_TEST_OUTPUT, 'adult');
 const button = (p, name) => p.getByRole('button', { name, exact: true });
@@ -83,6 +84,7 @@ async function finishName(p, expectedCount) {
     await capture(p, '18-home.png');
     await p.reload();
     await role(p,'Мои занятия').waitFor();
+    await checkRaisedAction(p,button(p,'Продолжить'),'rgb(255, 218, 148)','rgb(203, 153, 79)');
     await button(p,'Продолжить').click();
     await role(p,'Урок').waitFor();
     await clickBack(p);
