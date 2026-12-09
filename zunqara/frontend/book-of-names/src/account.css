@@ -1,0 +1,68 @@
+.account-screen h1:focus { outline: none; }
+.account-screen .field input, .account-screen .field select, .account-id { color: var(--ink); }
+.account-id {
+  width: 100%; padding: 12px 10px; border: 1px solid var(--edge); border-radius: 12px;
+  background: var(--page); font: 12px/1.5 ui-monospace, monospace;
+}
+.account-copy { display: grid; gap: 10px; }
+.field .family-link-id { font: clamp(11px, 3vw, 12px)/1.5 ui-monospace, monospace; }
+.account-qr-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+.child-connection-qr {
+  display: block;
+  width: clamp(116px, 36vw, 152px);
+  height: auto;
+  aspect-ratio: 1;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: white;
+  shape-rendering: crispEdges;
+}
+.family-scan-dialog {
+  width: min(390px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  padding: 18px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+}
+.family-scan-dialog::backdrop { background: #10223080; }
+.family-scan-preview {
+  overflow: hidden;
+  height: min(46dvh, 295px);
+  border-radius: 13px;
+  background: #172f47;
+}
+.family-scan-preview video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.account-guardian .screen { gap: 12px; }
+.account-guardian .panel { gap: 11px; }
+.account-guardian h1 { font-family: inherit; font-size: clamp(30px, 8.3vw, 36px); margin-bottom: 4px; }
+.account-guardian h2 { font-size: 17px; }
+.account-guardian .panel p { font-size: 13px; line-height: 1.4; }
+.account-guardian .account-person-summary { display: flex; align-items: center; gap: 12px; }
+.account-guardian .account-person-summary .mini-icon { flex: 0 0 44px; background: var(--soft); border-color: transparent; }
+.account-guardian .account-edit { align-self: stretch; }
+.account-guardian .account-copy { grid-template-columns: minmax(0, 1fr) auto; gap: 7px; }
+.account-guardian .account-copy input { min-width: 0; }
+.account-guardian .account-copy button { padding-inline: 9px; font-size: 12px; }
+.account-guardian .account-signin { padding-bottom: 7px; }
+.account-guardian .account-signin .plain { margin-top: -6px; color: var(--ink); }
+.account-guardian .account-exit { align-self: center; color: var(--muted); }
+.account-request { border-top: 1px solid var(--edge); padding-top: 14px; }
+.account-request > small { color: var(--muted); }
+.account-header-actions { display: flex; align-items: center; gap: 7px; }
+.account-header-actions .plain { white-space: nowrap; }
+.link-public-id { overflow-wrap: anywhere; color: var(--muted); font: 12px/1.5 ui-monospace, monospace; }
+.mode-picker h1:focus { outline: none; }
+.mode-option {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center;
+  min-height: 78px; color: var(--ink); text-align: left;
+}
+.mode-option strong, .mode-option small { display: block; }
+.mode-option small { margin-top: 3px; color: var(--muted); }

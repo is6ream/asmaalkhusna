@@ -1,0 +1,2656 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Zungara · семейный учебный маршрут",
+    "version": "0.2.0",
+    "description": "Проект контракта первого вертикального среза. Детские упражнения выбора, выдача подсказки, отчёт и права двух устройств. Ответы с персональными данными и токенами — Cache-Control: no-store. Публичные эндпоинты ограничиваются по частоте."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "paths": {
+    "/sessions/adult": {
+      "post": {
+        "operationId": "adultLogin",
+        "summary": "Вход взрослого на зарегистрированную учётную запись",
+        "description": "Локальная приёмка использует заранее созданные тестовые аккаунты. Ответ с токеном помечается Cache-Control: no-store. Ошибка входа одинакова для неизвестного адреса и неверного пароля.",
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Успех",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Login"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions/current": {
+      "delete": {
+        "operationId": "endSession",
+        "summary": "Завершить текущую сессию",
+        "description": "Завершить текущую сессию",
+        "security": [
+          {
+            "adultSession": []
+          },
+          {
+            "childSession": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Успех"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/families": {
+      "get": {
+        "operationId": "myFamilies",
+        "summary": "Доступные семьи взрослого",
+        "description": "Доступные семьи взрослого",
+        "security": [
+          {
+            "adultSession": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Успех",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Families"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createFamily",
+        "summary": "Создать семью и членство владельца",
+        "description": "Создать семью и членство владельца",
+        "security": [
+          {
+            "adultSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CommandKey"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Успех",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Family"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FamilyCreate"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/families/{familyId}/children": {
+      "get": {
+        "operationId": "listChildren",
+        "summary": "Дети, на которых есть действующие полномочия",
+        "description": "Дети, на которых есть действующие полномочия",
+        "security": [
+          {
+            "adultSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "familyId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успех",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Children"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      },
+      "post": {
+        "operationId": "addChild",
+        "summary": "Создать детский профиль в своей семье",
+        "description": "Создать детский профиль в своей семье",
+        "security": [
+          {
+            "adultSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "familyId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/CommandKey"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Успех",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Child"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChildCreate"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/children/{childId}/pairings": {
+      "post": {
+        "operationId": "issuePairing",
+        "summary": "Выдать одноразовый код детского устройства",
+        "description": "Только владелец для ребёнка своей семьи. Новый выпуск инвалидирует предыдущий непогашенный код ребёнка. Время жизни 5 минут; ответ no-store.",
+        "security": [
+          {
+            "adultSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "childId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Успех",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pairing"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/sessions/child": {
+      "post": {
+        "operationId": "redeemPairing",
+        "summary": "Погасить код и войти в детский режим",
+        "description": "Погашение одноразовое, атомарное. При потере ответа родитель выпускает новый код. Ответ no-store.",
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Успех",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PairExchange"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/children/{childId}/devices/{deviceId}": {
+      "delete": {
+        "operationId": "revokeChildDevice",
+        "summary": "Отозвать все детские сессии этого устройства для ребёнка",
+        "description": "Отозвать все детские сессии этого устройства для ребёнка",
+        "security": [
+          {
+            "adultSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "childId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "path",
+            "name": "deviceId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Успех"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/catalog/courses": {
+      "get": {
+        "operationId": "catalogCourses",
+        "summary": "Опубликованные дорожки, доступные текущему субъекту",
+        "description": "Взрослому доступен каталог. Детской сессии возвращается только опубликованная дорожка её текущего курса.",
+        "security": [
+          {
+            "adultSession": []
+          },
+          {
+            "childSession": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Успех",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Courses"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/catalog/releases/{releaseId}/lessons": {
+      "get": {
+        "operationId": "catalogLessons",
+        "summary": "Уроки выбранной дорожки в порядке программы",
+        "description": "Детской сессии доступна программа только текущего курса; прочие релизы недоступны.",
+        "security": [
+          {
+            "adultSession": []
+          },
+          {
+            "childSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "releaseId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успех",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lessons"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/children/{childId}/assignments": {
+      "post": {
+        "operationId": "assignLesson",
+        "summary": "Назначить ребёнку опубликованную редакцию занятия",
+        "description": "Требуются полномочия назначать. Проверяются принадлежность редакции занятию и текущей детской программе. Повтор активного назначения с новым ключом — 409 assignment_active.",
+        "security": [
+          {
+            "adultSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "childId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/CommandKey"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Успех",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Assignment"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignmentInput"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "listAssignments",
+        "summary": "Задания конкретного ребёнка",
+        "description": "Детская сессия видит только собственные задания текущего курса. Взрослый с соответствующими полномочиями видит также сохранённые задания других курсов. Сортировка по времени создания и UUID; курсор связан с профилем, фильтром и видимой дорожкой.",
+        "security": [
+          {
+            "adultSession": []
+          },
+          {
+            "childSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "childId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "in_progress",
+                "fulfilled",
+                "cancelled"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успех",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentsPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/assignments/{assignmentId}/cancel": {
+      "post": {
+        "operationId": "cancelAssignment",
+        "summary": "Снять активное назначение",
+        "description": "Снять активное назначение",
+        "security": [
+          {
+            "adultSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignmentId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/CommandKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успех",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Assignment"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpectedVersion"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/attempts": {
+      "post": {
+        "operationId": "startAttempt",
+        "summary": "Начать или возобновить занятие текущего ребёнка",
+        "description": "Профиль и устройство определяются сессией. Назначение, активность и редакция должны относиться к текущему курсу. Для назначенного урока активность и версия совпадают с назначением. Курс вне текущего недоступен. Черновики другого курса сохраняются.",
+        "security": [
+          {
+            "childSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CommandKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успех",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Attempt"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartAttempt"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/attempts/{attemptId}": {
+      "get": {
+        "operationId": "readAttempt",
+        "summary": "Восстановить состояние своей попытки",
+        "description": "Восстановить состояние своей попытки Детская сессия работает в пределах своего текущего курса; прежний прогресс сохраняется.",
+        "security": [
+          {
+            "childSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attemptId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успех",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Attempt"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/me/attempts/{attemptId}/actions": {
+      "post": {
+        "operationId": "recordAction",
+        "summary": "Ответить либо открыть подсказку на текущем шаге",
+        "description": "Проверяется устройство попытки и версия. Ошибочный выбор из доступных вариантов — 200 retry. Готовые ключи ответов клиенту не выдаются. Последний правильный ответ переводит попытку в ready. Детская сессия работает в пределах своего текущего курса; прежний прогресс сохраняется.",
+        "security": [
+          {
+            "childSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attemptId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/CommandKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успех",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Action"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/attempts/{attemptId}/complete": {
+      "post": {
+        "operationId": "completeAttempt",
+        "summary": "Подтвердить завершение и получить следующий урок",
+        "description": "Успех из ready. Завершение, зачёт, запись награды и закрытие действующего назначения фиксируются атомарно. Повтор с исходным ключом возвращает исходный результат. Другой ключ для уже закрытой попытки — 409 attempt_completed. Детская сессия работает в пределах своего текущего курса; прежний прогресс сохраняется.",
+        "security": [
+          {
+            "childSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attemptId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/CommandKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успех",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Completed"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpectedVersion"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/children/{childId}/courses/{courseId}/progress": {
+      "get": {
+        "operationId": "courseProgress",
+        "summary": "Прогресс выбранного ребёнка по детской дорожке курса",
+        "description": "Прогресс выбранного ребёнка по детской дорожке курса Детская сессия работает в пределах своего текущего курса; прежний прогресс сохраняется.",
+        "security": [
+          {
+            "adultSession": []
+          },
+          {
+            "childSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "childId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "path",
+            "name": "courseId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успех",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseProgress"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/children/{childId}/reports/week": {
+      "get": {
+        "operationId": "weeklyReport",
+        "summary": "Семь локальных дат и основания результата по ребёнку",
+        "description": "Требуется право просмотра прогресса. Первое чтение фиксирует asOf и границы периода в курсоре; итог относится ко всему периоду. Записи упорядочены по recordedAt DESC, id DESC. Каждый новый запрос заново проверяет доступ.",
+        "security": [
+          {
+            "adultSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "childId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "in": "query",
+            "name": "throughDate",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Последний из семи дней в зоне семьи; по умолчанию сегодня."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успех",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Week"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/children/{childId}/learning-plan": {
+      "get": {
+        "operationId": "readChildLearningPlan",
+        "summary": "Прочитать выбранный курс ребёнка",
+        "description": "Владелец или взрослый с правом просмотра. Версия 0 обозначает предустановленный курс «Имена Аллаха» или отсутствие доступного курса до первой явной настройки.",
+        "security": [
+          {
+            "adultSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успех",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChildLearningPlan"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      },
+      "put": {
+        "operationId": "selectChildCourse",
+        "summary": "Выбрать курс для детского входа",
+        "description": "Владелец или взрослый с явным правом выбора курса для конкретного ребёнка. Курс обязан иметь опубликованную детскую дорожку. Смена курса сохраняет прогресс и назначения. Проверяет expectedVersion; конкурентное изменение даёт version_conflict.",
+        "security": [
+          {
+            "adultSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/CommandKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Успех",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChildLearningPlan"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChildCourseSelection"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/learning-entry": {
+      "get": {
+        "operationId": "childLearningEntry",
+        "summary": "Открыть текущий курс при детском входе",
+        "description": "Профиль берётся из детской сессии. Один согласованный снимок: активный курс, персональный прогресс и открытые задания этого курса. Приоритет: пригодная к продолжению попытка на этом устройстве, затем открытое назначение, затем первый непройденный урок. nextAction=null означает завершённую дорожку или отсутствие доступной дорожки.",
+        "security": [
+          {
+            "childSession": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Успех",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChildEntry"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "adultSession": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Проверенная сессия взрослого"
+      },
+      "childSession": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Детская сессия, привязанная к одному ученику и устройству"
+      }
+    },
+    "schemas": {
+      "Login": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "login",
+          "password",
+          "deviceId"
+        ],
+        "properties": {
+          "login": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "minLength": 1,
+            "maxLength": 256,
+            "writeOnly": true
+          },
+          "deviceId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "Session": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "accessToken",
+          "tokenType",
+          "expiresAt",
+          "mode",
+          "deviceId",
+          "learnerId"
+        ],
+        "properties": {
+          "accessToken": {
+            "type": "string",
+            "minLength": 32
+          },
+          "tokenType": {
+            "const": "Bearer"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "adult",
+              "child"
+            ]
+          },
+          "deviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "learnerId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "FamilyCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "timeZone"
+        ],
+        "properties": {
+          "timeZone": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Каноническое имя зоны IANA; допустимость проверяет сервер."
+          }
+        }
+      },
+      "Family": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "timeZone"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "timeZone": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Каноническое имя зоны IANA; допустимость проверяет сервер."
+          }
+        }
+      },
+      "ChildCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "displayName",
+          "ageBand",
+          "avatarKey"
+        ],
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "ageBand": {
+            "type": "string",
+            "enum": [
+              "3-5",
+              "6-8"
+            ]
+          },
+          "avatarKey": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._-]{0,79}$"
+          }
+        }
+      },
+      "Child": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "familyId",
+          "displayName",
+          "ageBand",
+          "avatarKey"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "familyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "ageBand": {
+            "type": "string",
+            "enum": [
+              "3-5",
+              "6-8"
+            ]
+          },
+          "avatarKey": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._-]{0,79}$"
+          }
+        }
+      },
+      "Families": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Family"
+        },
+        "maxItems": 200
+      },
+      "Children": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Child"
+        },
+        "maxItems": 200
+      },
+      "Pairing": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "expiresAt"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 32
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PairExchange": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "deviceId"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 32,
+            "maxLength": 256
+          },
+          "deviceId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "Lesson": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "activityId",
+          "revisionId",
+          "code",
+          "title",
+          "ordinal"
+        ],
+        "properties": {
+          "activityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revisionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._-]{0,79}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "ordinal": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "Course": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "courseId",
+          "code",
+          "title",
+          "releaseId",
+          "unitCount",
+          "track"
+        ],
+        "properties": {
+          "courseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._-]{0,79}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "releaseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unitCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "track": {
+            "type": "string",
+            "enum": [
+              "child",
+              "adult"
+            ]
+          }
+        }
+      },
+      "Courses": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Course"
+        },
+        "maxItems": 200
+      },
+      "Lessons": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Lesson"
+        },
+        "maxItems": 200
+      },
+      "Choice": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._-]{0,79}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        }
+      },
+      "Media": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "url",
+          "mimeType",
+          "sha256",
+          "alt"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri-reference"
+          },
+          "mimeType": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "alt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        }
+      },
+      "Card": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "text",
+          "media"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "text": {
+            "type": "string"
+          },
+          "media": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Media"
+            },
+            "maxItems": 12
+          }
+        }
+      },
+      "AssignmentInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "activityId",
+          "revisionId",
+          "dueDate"
+        ],
+        "properties": {
+          "activityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revisionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dueDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Assignment": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "learnerId",
+          "activityId",
+          "revisionId",
+          "title",
+          "status",
+          "version",
+          "dueDate",
+          "fulfilledByAttemptId"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "learnerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "activityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revisionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "in_progress",
+              "fulfilled",
+              "cancelled"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "dueDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fulfilledByAttemptId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "AssignmentsPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Assignment"
+            },
+            "maxItems": 100
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "ExpectedVersion": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "expectedVersion"
+        ],
+        "properties": {
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "StartAttempt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "activityId",
+          "revisionId",
+          "assignmentId"
+        ],
+        "properties": {
+          "activityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revisionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assignmentId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Step": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "prompt",
+          "choices",
+          "media",
+          "hintAvailable"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._-]{0,79}$"
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Choice"
+            },
+            "maxItems": 12
+          },
+          "media": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Media"
+            },
+            "maxItems": 12
+          },
+          "hintAvailable": {
+            "type": "boolean"
+          },
+          "selectedChoiceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9._-]{0,79}$"
+            },
+            "maxItems": 12,
+            "description": "Уже открытые варианты текущего шага с выбором нескольких благ."
+          }
+        }
+      },
+      "Attempt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "learnerId",
+          "activityId",
+          "revisionId",
+          "assignmentId",
+          "version",
+          "state",
+          "cards",
+          "currentStep",
+          "stepIndex",
+          "stepCount",
+          "shownHint"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "learnerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "activityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revisionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assignmentId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "active",
+              "ready",
+              "completed"
+            ]
+          },
+          "cards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Card"
+            },
+            "maxItems": 12
+          },
+          "currentStep": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Step"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stepIndex": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "stepCount": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "shownHint": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Answer": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "stepId",
+          "choiceId",
+          "expectedVersion"
+        ],
+        "properties": {
+          "kind": {
+            "const": "answer"
+          },
+          "stepId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._-]{0,79}$"
+          },
+          "choiceId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._-]{0,79}$"
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "Hint": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "stepId",
+          "expectedVersion"
+        ],
+        "properties": {
+          "kind": {
+            "const": "reveal_hint"
+          },
+          "stepId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._-]{0,79}$"
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "Action": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Answer"
+          },
+          {
+            "$ref": "#/components/schemas/Hint"
+          }
+        ]
+      },
+      "ActionResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "outcome",
+          "message",
+          "attempt"
+        ],
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "correct",
+              "retry",
+              "hint",
+              "recorded"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "attempt": {
+            "$ref": "#/components/schemas/Attempt"
+          }
+        }
+      },
+      "Completed": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "attemptId",
+          "learnerId",
+          "completedAt",
+          "firstCredit",
+          "assignmentFulfilled",
+          "awardKey",
+          "courseComplete",
+          "nextLesson"
+        ],
+        "properties": {
+          "attemptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "learnerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "firstCredit": {
+            "type": "boolean"
+          },
+          "assignmentFulfilled": {
+            "type": "boolean"
+          },
+          "awardKey": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9._-]{0,79}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "courseComplete": {
+            "type": "boolean"
+          },
+          "nextLesson": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Lesson"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "UnitStatus": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "lesson",
+          "status"
+        ],
+        "properties": {
+          "lesson": {
+            "$ref": "#/components/schemas/Lesson"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "started",
+              "completed"
+            ]
+          }
+        }
+      },
+      "CourseProgress": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "learnerId",
+          "course",
+          "completedCount",
+          "availableCount",
+          "units",
+          "asOf"
+        ],
+        "properties": {
+          "learnerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "course": {
+            "$ref": "#/components/schemas/Course"
+          },
+          "completedCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "availableCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "units": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnitStatus"
+            },
+            "maxItems": 200
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Proof": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "stepId",
+          "label",
+          "choiceLabel",
+          "assisted"
+        ],
+        "properties": {
+          "stepId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._-]{0,79}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "choiceLabel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "assisted": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SessionFact": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "category",
+          "title",
+          "recordedAt",
+          "source",
+          "repeat",
+          "answers"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "lesson",
+              "service",
+              "home"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "parent_assignment",
+              "self",
+              "guardian_mark"
+            ]
+          },
+          "repeat": {
+            "type": "boolean"
+          },
+          "answers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Proof"
+            },
+            "maxItems": 100
+          }
+        }
+      },
+      "Week": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "learnerId",
+          "fromDate",
+          "throughDate",
+          "timeZone",
+          "newLessonCount",
+          "lessonAttemptCount",
+          "serviceSessionCount",
+          "homePracticeCount",
+          "items",
+          "nextCursor",
+          "asOf"
+        ],
+        "properties": {
+          "learnerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fromDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "throughDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "timeZone": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Каноническое имя зоны IANA; допустимость проверяет сервер."
+          },
+          "newLessonCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "lessonAttemptCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "serviceSessionCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "homePracticeCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SessionFact"
+            },
+            "maxItems": 100
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "requestId"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._-]{0,79}$"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "currentVersion": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "ChildCourseSelection": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "courseId",
+          "expectedVersion"
+        ],
+        "properties": {
+          "courseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "ChildLearningPlan": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "learnerId",
+          "activeCourse",
+          "version",
+          "selection"
+        ],
+        "properties": {
+          "learnerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "activeCourse": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Course"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "selection": {
+            "type": "string",
+            "enum": [
+              "default",
+              "parent",
+              "none"
+            ]
+          }
+        }
+      },
+      "ContinueCourse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "attemptId",
+          "lesson"
+        ],
+        "properties": {
+          "kind": {
+            "const": "resume"
+          },
+          "attemptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lesson": {
+            "$ref": "#/components/schemas/Lesson"
+          }
+        }
+      },
+      "AssignedCourseLesson": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "assignmentId",
+          "lesson"
+        ],
+        "properties": {
+          "kind": {
+            "const": "assignment"
+          },
+          "assignmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lesson": {
+            "$ref": "#/components/schemas/Lesson"
+          }
+        }
+      },
+      "NextCourseLesson": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "lesson"
+        ],
+        "properties": {
+          "kind": {
+            "const": "lesson"
+          },
+          "lesson": {
+            "$ref": "#/components/schemas/Lesson"
+          }
+        }
+      },
+      "ChildEntry": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "plan",
+          "nextAction",
+          "progress",
+          "assignments"
+        ],
+        "properties": {
+          "plan": {
+            "$ref": "#/components/schemas/ChildLearningPlan"
+          },
+          "nextAction": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ContinueCourse"
+              },
+              {
+                "$ref": "#/components/schemas/AssignedCourseLesson"
+              },
+              {
+                "$ref": "#/components/schemas/NextCourseLesson"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "progress": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CourseProgress"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "assignments": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/Assignment"
+            },
+            "description": "Первая страница открытых заданий этого курса. Полный список доступен через listAssignments."
+          }
+        }
+      }
+    },
+    "parameters": {
+      "CommandKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "description": "Новый UUID для нового намерения. Повторять без изменения тела, адреса и ожидаемой версии.",
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "Cursor": {
+        "name": "cursor",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "maxLength": 512
+        }
+      },
+      "Limit": {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 50
+        }
+      }
+    },
+    "responses": {
+      "E400": {
+        "description": "Некорректный запрос",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E401": {
+        "description": "Требуется действующая сессия или действительный код обмена",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E403": {
+        "description": "Данный вид сессии не допускает операции",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E404": {
+        "description": "Ресурс недоступен субъекту либо отсутствует",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E409": {
+        "description": "Конфликт версии, состояния, редакции или ключа команды",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E422": {
+        "description": "Неверные поля команды или неизвестный вариант ответа",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E429": {
+        "description": "Слишком много запросов",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E503": {
+        "description": "Зависимость временно недоступна",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    }
+  }
+}

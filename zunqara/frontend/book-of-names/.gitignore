@@ -1,0 +1,6 @@
+node_modules/
+dist/
+dist-platform/
+.env.local
+*.tsbuildinfo
+.test-results/

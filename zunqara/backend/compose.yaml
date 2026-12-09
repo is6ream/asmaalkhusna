@@ -1,0 +1,85 @@
+name: zungara-b0
+
+x-worker: &worker
+  build: {context: ., target: runtime}
+  platform: linux/amd64
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  networks: [storage]
+
+services:
+  postgres:
+    image: docker.io/library/postgres@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873
+    platform: linux/amd64
+    environment:
+      POSTGRES_DB: zungara
+      POSTGRES_USER: zungara_bootstrap
+      POSTGRES_PASSWORD_FILE: /run/secrets/zungara_bootstrap_password
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 --auth-local=scram-sha-256
+    secrets: [zungara_bootstrap_password, zungara_migrator_password, zungara_app_password]
+    volumes:
+      - data:/var/lib/postgresql
+      - ./docker/init-roles.sh:/docker-entrypoint-initdb.d/010-roles.sh:ro
+    networks: [storage]
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, zungara_bootstrap, -d, zungara]
+      interval: 3s
+      timeout: 8s
+      retries: 25
+
+  migrate:
+    <<: *worker
+    command: [alembic, upgrade, head]
+    secrets: [zungara_migrator_password]
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  api:
+    <<: *worker
+    networks: [storage, edge]
+    secrets: [zungara_app_password, zungara_report_cursor_key]
+    environment:
+      ZUNGARA_MEDIA_DIR: /lesson-media
+    volumes:
+      - ../assets/family:/lesson-media:ro
+    ports:
+      - "127.0.0.1:${ZUNGARA_PORT:-8087}:8080"
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    healthcheck:
+      test: [CMD, python, -c, "from urllib.request import urlopen; urlopen('http://127.0.0.1:8080/health/ready', timeout=5).close()"]
+      interval: 4s
+      timeout: 15s
+      retries: 15
+
+  tests:
+    <<: *worker
+    build: {context: ., target: test}
+    profiles: [test]
+    secrets: [zungara_app_password]
+    environment:
+      COVERAGE_FILE: /tmp/.coverage
+    tmpfs: [/tmp]
+
+volumes:
+  data: {}
+
+networks:
+  storage:
+    internal: true
+    ipam:
+      config: [{subnet: "${ZUNGARA_STORAGE_SUBNET:-10.243.84.0/28}"}]
+  edge:
+    ipam:
+      config: [{subnet: "${ZUNGARA_EDGE_SUBNET:-10.243.84.16/28}"}]
+
+secrets:
+  zungara_bootstrap_password:
+    file: "${ZUNGARA_SECRETS_DIR:-.runtime}/zungara_bootstrap_password"
+  zungara_migrator_password:
+    file: "${ZUNGARA_SECRETS_DIR:-.runtime}/zungara_migrator_password"
+  zungara_app_password:
+    file: "${ZUNGARA_SECRETS_DIR:-.runtime}/zungara_app_password"
+  zungara_report_cursor_key:
+    file: "${ZUNGARA_SECRETS_DIR:-.runtime}/zungara_report_cursor_key"

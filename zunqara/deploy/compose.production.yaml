@@ -1,0 +1,19 @@
+services:
+  postgres:
+    restart: unless-stopped
+  api:
+    restart: unless-stopped
+    command:
+      - python
+      - -m
+      - uvicorn
+      - zungara.bootstrap.app:create_app
+      - --factory
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - --no-access-log
+      - --proxy-headers
+      - --forwarded-allow-ips
+      - 10.243.84.17

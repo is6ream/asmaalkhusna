@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ар-Рахман · Детский маршрут</title>
+<style>
+@font-face { font-family: Inter; src:url(assets/InterVariable.ttf);font-weight:100 900 }
+* { box-sizing:border-box }
+body { background:#f3efe9;color:#23312a;font:15px/1.5 Inter,system-ui,sans-serif;margin:0 }
+main { max-width:1420px;margin:auto;padding:35px clamp(16px,5vw,68px) 68px }
+h1 { margin:0;font-size:clamp(34px,6vw,65px);letter-spacing:-.06em;line-height:1.04 }
+h2 { letter-spacing:-.035em;margin:0;font-size:28px }
+h3 { margin:0;font-size:17px }
+p { max-width:58rem }
+section { margin:27px 0;padding:24px clamp(12px,3vw,30px);border-radius:24px }
+section.paper { background:#ebdfee }
+section.garden { background:#e6ecd8 }
+article { margin:22px 0 }
+.hero { display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px }
+.cta { color:inherit;background:#ffffffa8;padding:8px 14px;border:1px solid #53665242;border-radius:20px;font-weight:700 }
+details { margin-top:12px;border-top:1px solid #53665235;padding-top:10px }
+summary { cursor:pointer;font-weight:750 }
+.screens { margin:12px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(131px,1fr));gap:14px }
+figure { margin:0 }
+img { display:block;width:100%;height:auto;aspect-ratio:390/844;object-fit:cover;border-radius:12px;background:#fff9ed }
+figcaption { margin-top:5px;font-size:12px;font-weight:720 }
+a { color:inherit }
+</style>
+</head>
+<body>
+<main>
+<h1>Ар-Рахман</h1>
+<p>Полный детский маршрут для «Книги имён». Выбери тему, начни с первого входа и пройди обе игры до награды. Из настроек можно вернуться к тому же шагу.</p>
+<nav><a href="Сверка с ТЗ.md">Перечень экранов и сверка с ТЗ</a></nav>
+<div id="gallery"></div>
+</main>
+<script src="layout.js"></script>
+<script src="route.js"></script>
+<script>
+const categories=Object.entries(Route.sections).concat([['Настройки',{ 'settings-map':'Настройки на карте' }]]);
+const page=document.querySelector('#gallery');
+for (const [theme,current] of Object.entries(Route.themes)) {
+  const section=document.createElement('section');
+  section.className=theme;
+  section.innerHTML='<h2>'+current.title+'</h2>';
+  for(const [view,variant] of Object.entries(Route.visibility)) {
+    const start='Экран.html?screen=welcome&theme='+theme+'&view='+view;
+    const article=document.createElement('article');
+    article.innerHTML=`<div class="hero"><h3>${variant}</h3><div><a class="cta" href="${start}">Начать самостоятельно</a> <a class="cta" href="${start}&amp;assignment=1">Открыть с назначением</a></div></div>`;
+    for(const [name,items] of categories) {
+      const details=document.createElement('details');
+      details.open=name==='Игра 1 · Пять благ' && view==='on';
+      details.innerHTML=`<summary>${name}</summary><div class="screens"></div>`;
+      const grid=details.lastElementChild;
+      for(const [id,title] of Object.entries(items)) {
+        const preview='Экран.html?demo=1&theme='+theme+'&view='+view+'&screen='+id;
+        const png='PNG/'+[theme,view,id].join('-')+'.png';
+        grid.insertAdjacentHTML('beforeend',Route.demos.includes(id)
+          ? `<figure><a href="${png}"><img src="${png}" alt="${title}" width="390" height="844" loading="lazy"></a><figcaption><a href="${preview}">${title}</a></figcaption></figure>`
+          : `<a href="${preview}">${title}</a>`);
+      }
+      article.append(details);
+    }
+    section.append(article);
+  }
+  page.append(section);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+.phone.azure-app {
+  --page: #f3f7fc; --ink: #162e49; --muted: #52667c; --edge: #d2dfec;
+  --soft: #e4eef8; --accent: #174a78;
+  width: 100%; max-width: 448px; display: flex; flex-direction: column;
+  min-height: 100dvh; padding-bottom: 0;
+}
+.azure-app h1 { font-size: 37px; letter-spacing: -.066em; font-weight: 835; line-height: 1.02; }
+.azure-app h2 { font-size: 21px; font-weight: 780; line-height: 1.18; letter-spacing: -.048em; }
+.azure-app svg { width: 18px; height: 18px; }
+.azure-app button:disabled { opacity: 1; }
+.azure-app button:disabled:not(.azure-continue) { filter: grayscale(.25); color: var(--muted); }
+.azure-app .primary:disabled { background: #e1eaf3; color: #4d637b; }
+.azure-header {
+  min-height: 57px; display: flex; align-items: center; gap: 8px; padding: 6px 19px;
+  padding-top: max(6px, env(safe-area-inset-top)); background: #f9fcff;
+  border-bottom: 1px solid var(--edge);
+}
+.azure-header strong { font-size: 16px; font-weight: 810; letter-spacing: -.038em; }
+.azure-header > .azure-circle:last-child { margin-left: auto; }
+.azure-mark { width: 30px; height: 30px; border: 0; border-radius: 10px; outline: 1px solid #b89a60;
+  outline-offset: -3px; display: inline-grid; place-items: center; padding: 0; background: #174b79; color: white; }
+.azure-circle { display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
+  background: #fbfdff; color: #254d79; border: 1px solid var(--edge); border-radius: 50%; }
+.azure-circle svg { width: 17px; height: 17px; }
+.azure-content { flex: 1; min-width: 0; padding: 13px 18px 22px; }
+.azure-eyebrow { color: #4b6580; font-size: 10px; line-height: 15px; font-weight: 650; letter-spacing: .135em; text-transform: uppercase; margin: 0 0 6px; }
+.azure-content > h1 { margin-bottom: 14px; }
+.azure-footer {
+  position: sticky; z-index: 3; bottom: 0; padding: 0 14px max(9px, env(safe-area-inset-bottom));
+  background: linear-gradient(0deg, var(--page) 78%, #f3f7fc00);
+}
+.azure-nav {
+  height: 60px; display: flex; align-items: center; gap: 2px; padding: 2px 6px;
+  background: #fffdfefb; border: 1px solid #e3e3e8; border-radius: 30px; box-shadow: 0 3px 11px #1b273410;
+}
+.azure-nav button { flex: 1; min-width: 0; min-height: 48px; display: grid; place-items: center; align-content: center;
+  gap: 4px; background: transparent; padding: 3px 0; border: 0; font-size: 10px; line-height: 1.1; color: #646672; }
+.azure-nav [aria-current] { color: #232329; font-weight: 700; }
+.azure-nav svg { width: 17px; height: 17px; }
+.azure-dock { padding: 7px 4px 8px; }
+.azure-dock > small { display: block; color: var(--muted); text-align: center; margin: 5px 0 1px; font-size: 11px; }
+.azure-app .azure-full { display: flex; width: 100%; min-height: 45px; }
+.azure-content > .azure-full { margin-top: 12px; }
+.azure-plate { width: 100%; position: relative; isolation: isolate; overflow: hidden; min-height: 140px;
+  border: 1px solid #b2cbdc; border-radius: 19px; background: #e0effb; }
+.azure-plate > img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 60%; }
+.azure-plate::after { content: ''; position: absolute; z-index: -1; inset: 0;
+  background: linear-gradient(90deg, #e5f2fffa 10%, #e9f5ffa6 45%, transparent 74%); }
+.azure-plate-copy { min-height: inherit; color: #143e62; display: flex; flex-direction: column;
+  justify-content: center; align-items: flex-start; padding: 9px 17px; max-width: 65%; }
+.azure-plate-copy strong { font-weight: 790; font-size: 29px; line-height: 1.15; letter-spacing: -.8px; overflow-wrap: anywhere; }
+.azure-ar { font-family: Naskh, serif; font-size: 52px; line-height: 1.16; }
+.azure-translation { margin-top: 4px; font-size: 14px; line-height: 1.2; font-weight: 650; color: #23486c; }
+.azure-star, .azure-speak { position: absolute; right: 9px; box-shadow: 0 2px 6px #19355120; border: none; }
+.azure-star { top: 8px; }
+.azure-star[aria-pressed=true] svg { fill: #f4d184; }
+.azure-speak { bottom: 8px; }
+.azure-sound-note { position: absolute; right: 8px; bottom: 47px; background: white; border-radius: 8px; padding: 6px; max-width: 160px; }
+.azure-plate-compact { min-height: 145px; margin-bottom: 14px; }
+.azure-plate-cover { min-height: 190px; margin-bottom: 10px; }
+.azure-plate-cover .azure-plate-copy { padding-top: 19px; }
+.azure-plate-cover strong { order: -1; }
+.azure-plate-cover .azure-eyebrow { order: -2; }
+.azure-plate-cover .azure-ar { margin: 3px 0 8px; font-size: 42px; }
+.primary.azure-cover-cta { min-height: 48px; min-width: min(146px, 100%); border-radius: 16px; font-size: 14px; }
+.azure-cover-cta svg, .azure-inline svg { width: 14px; height: 14px; }
+.azure-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 14px; }
+.azure-quick button { min-height: 107px; position: relative; isolation: isolate; overflow: hidden; text-align: left;
+  border: 1px solid var(--edge); border-radius: 18px; background: #d4e8f7; color: #193c62; padding: 12px; }
+.azure-quick img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 61%; z-index: -2; }
+.azure-quick button::after { content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(135deg, #f0f8fff7 2%, #f0f8ffbd 30%, transparent 60%); }
+.azure-quick strong { position: absolute; inset: 10px 11px auto; font-size: 13px; letter-spacing: -.035em; }
+.azure-quick span { position: absolute; bottom: 9px; left: 10px; border-radius: 50%; background: #f9fcff;
+  display: grid; place-items: center; width: 25px; height: 25px; }
+.azure-meaning { margin: 11px 1px 3px; font-size: 15px; line-height: 1.5; }
+.azure-inline { min-height: 34px; display: inline-flex; gap: 6px; align-items: center; border: 0;
+  background: transparent; color: #184e80; padding: 3px 0; font-size: 12px; font-weight: 680; text-align: left; }
+.azure-name-progress, .azure-map-summary { display: flex; gap: 10px; align-items: center; }
+.azure-name-progress { margin: 5px 0 10px; }
+.azure-name-progress h2 { font-size: 20px; }
+.azure-name-progress p, .azure-map-summary p { color: var(--muted); font-size: 11px; line-height: 1.3; margin-top: 3px; }
+.azure-ring { width: 44px; height: 44px; border-radius: 50%; flex: none; padding: 4px; display: grid;
+  background: conic-gradient(#2b6b95 var(--percent), #dce8f0 0); }
+.azure-ring > span { display: flex; align-items: center; justify-content: center; border-radius: 50%;
+  background: var(--page); font-size: 14px; font-weight: 750; white-space: nowrap; }
+.azure-ring small { font-size: 10px; }
+.azure-map-summary { margin: 0 0 14px; }
+.azure-map-summary .azure-ring { width: 62px; height: 62px; }
+.azure-row, .azure-name-row, .azure-sheet {
+  width: 100%; min-width: 0; border: 1px solid var(--edge); border-radius: 16px; background: #fff; color: var(--ink);
+}
+.azure-sheet { padding: 14px; }
+.azure-sheet > p:last-child { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.azure-rows { display: grid; gap: 6px; }
+.azure-row, .azure-name-row { display: flex; text-align: left; align-items: center; gap: 9px; min-height: 57px; padding: 8px 11px; }
+.azure-content > .azure-row + .azure-row, .azure-content > .azure-rows + .azure-full { margin-top: 7px; }
+.azure-name-row { min-height: 61px; padding: 8px 12px; }
+.azure-name-label, .azure-row-label { flex: 1; display: grid; gap: 3px; min-width: 0; }
+.azure-name-label strong, .azure-row-label strong { font-size: 14px; line-height: 1.2; }
+.azure-name-label small, .azure-line small, .azure-row-label small, .azure-part-state, .azure-name-status {
+  color: var(--muted); font-size: 11px; }
+.azure-name-status svg, .azure-row > svg, .azure-part-state svg { width: 13px; height: 13px; }
+.azure-name-number, .azure-symbol {
+  width: 37px; height: 37px; flex: none; display: grid; place-items: center; border-radius: 10px;
+  background: #e5edf9; color: #415f8a; font-size: 14px; font-weight: 780;
+}
+.azure-name-number { background: #d4e9fa; color: #1b567e; }
+.azure-name-row:nth-child(3n+2) .azure-name-number { background: #f2e8d3; color: #745820; }
+.azure-part { min-height: 45px; border-radius: 12px; padding: 4px 11px 4px 8px; }
+.azure-part .azure-symbol { width: 28px; height: 28px; border-radius: 8px; }
+.azure-part .azure-symbol svg { width: 15px; height: 15px; }
+.azure-part .azure-row-label { display: flex; gap: 6px; justify-content: space-between; align-items: center; }
+.azure-part .azure-row-label small { font-size: 10px; text-align: right; }
+.azure-part-root .azure-symbol { color: #426d5f; background: #e2eee8; }
+.azure-part-practice .azure-symbol { color: #8b6232; background: #f9edd8; }
+.azure-part-audio .azure-symbol { color: #5d5c87; background: #ececf6; }
+.azure-part-state[aria-label] { color: #426f56; }
+.azure-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.azure-line + .azure-rows, .azure-line + .azure-progress-bar { margin-top: 8px; }
+.azure-progress-bar { width: 100%; height: 4px; margin: 3px 0 0; accent-color: #3776a5; }
+.azure-progress-bar + .azure-row { margin-top: 13px; }
+.azure-app .azure-continue { position: relative; padding-bottom: 17px; }
+.azure-continue:disabled { background: #e1eaf3; color: #4d637b; }
+.azure-segments { position: absolute; inset: auto auto 6px; width: 61%; display: flex; gap: 4px; }
+.azure-segments i { flex: 1; height: 4px; border-radius: 6px; background: #edf2f7; border: 1px solid #b8c5d0; }
+.azure-segments .filled { background: #abd8f6; border-color: #abd8f6; }
+.azure-continue:disabled .filled { background: #174b79; border-color: #174b79; }
+.azure-subtitle { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+.azure-reading { margin-top: 23px; }
+.azure-reading > div { margin: 0 0 15px; scroll-margin-top: 15px; }
+.azure-reading p { font-size: 17px; line-height: 1.59; white-space: pre-line; }
+.azure-reading .azure-quote p { white-space: normal; font-size: 11px; line-height: 1.35; }
+.azure-reading h2 { margin: 17px 0 8px; font-size: 22px; font-weight: 700; line-height: 1.16; letter-spacing: -.65px; }
+.azure-root { min-height: 115px; padding: 18px 22px; font: 58px/1.35 Naskh, serif; color: #234d72; }
+.azure-highlight { outline: 2px solid #437cac; outline-offset: 3px; border-radius: 14px; }
+.azure-read-done { margin-bottom: 10px; }
+.azure-quote-group > h2 { margin: 14px 0 12px; }
+.azure-quote { background: #dcecf9; padding: 18px 18px 11px; border-radius: 15px; border-left: 2px solid #aa864b; margin: 9px 0; }
+.azure-quote blockquote, .azure-hadith { margin: 0 0 11px; color: #204866; font: 21px/1.37 Georgia, serif; }
+.azure-quote p { margin: 6px 0; font-size: 11px; color: #46627a; }
+.azure-quote a { color: #235078; }
+.azure-remove-quote { display: block; width: fit-content; color: var(--muted); font-weight: 550; }
+.azure-player { padding: 18px; border-radius: 18px; background: #214766; color: white; margin-bottom: 15px; }
+.azure-player p { margin: 5px 0; font-size: 12px; color: #e5f2fe; }
+.azure-player audio { display: block; width: 100%; height: 42px; margin-top: 12px; }
+.azure-content > .azure-sheet + h2 { margin: 13px 0 9px; }
+.azure-toggle { display: inline-flex; background: var(--soft); padding: 3px; border-radius: 17px; margin: 0 0 15px; }
+.azure-toggle button { padding: 7px 12px; min-height: 35px; border: 0; border-radius: 15px; background: transparent;
+  color: var(--muted); font-size: 13px; font-weight: 650; }
+.azure-toggle [aria-pressed=true] { background: #174b79; color: white; }
+.azure-calendar .azure-line h2 { font-size: 19px; }
+.azure-month-arrows { display: flex; gap: 6px; }
+.azure-month-arrows .azure-circle { background: var(--soft); border: none; width: 30px; height: 30px; }
+.azure-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; gap: 3px; margin-top: 12px; }
+.azure-days small { color: var(--muted); font-size: 11px; line-height: 20px; }
+.azure-days button { min-width: 0; min-height: 32px; border-radius: 11px; border: 0; background: none;
+  color: var(--ink); font-size: 13px; font-weight: 540; padding: 1px 0; position: relative; }
+.azure-days button[aria-current=date] { box-shadow: inset 0 0 0 1px #a99974; }
+.azure-days button[aria-pressed=true] { background: #174b79; color: white; }
+.azure-days .has-event::after { content: ''; background: #3776a5; border-radius: 3px; position: absolute;
+  bottom: 4px; left: calc(50% - 2px); width: 4px; height: 4px; }
+.azure-days [aria-pressed=true].has-event::after { background: #d4e9fa; }
+.azure-calendar-heading { margin: 15px 0 9px; }
+.azure-choice { text-align: left; font-size: 15px; min-height: 48px; }
+.azure-content > h2 + .azure-rows { margin-top: 12px; }
+.azure-choice[aria-pressed=true] { background: #e4eef8; }
+.azure-feedback { margin-top: 12px; border-left-color: #aa864b; background: #dcecf9; }
+.azure-profile-form { display: grid; gap: 14px; }
+.azure-setup-art { display: block; width: 100%; height: 185px; object-fit: cover; object-position: 60% 58%;
+  border-radius: 17px; border: 1px solid var(--edge); margin-bottom: 14px; }
+.azure-welcome .azure-setup-art { height: 224px; }
+.azure-hadith { border-left: 2px solid #aa864b; padding-left: 13px; font-size: 23px; margin-bottom: 19px; }
+.azure-hadith cite { display: block; font: 12px/1.4 Inter, sans-serif; color: var(--muted); margin-top: 7px; }
+.azure-access-options { display: flex; flex-direction: column; gap: 7px; padding-inline: 18px; }
+.azure-access-options .azure-inline { align-self: center; }
+.azure-offline-status { margin-top: 10px; }
+.azure-app.text-large .azure-reading p, .azure-app.text-large .azure-meaning { font-size: 19px; }
+.azure-app.text-extra-large .azure-reading p, .azure-app.text-extra-large .azure-meaning { font-size: 23px; }
+@media (max-width: 360px) {
+  .azure-app h1 { font-size: 33px; }
+  .azure-content { padding-inline: 14px; }
+  .azure-plate-copy { padding-inline: 12px; }
+  .azure-plate-copy strong { font-size: 26px; }
+  .azure-part .azure-row-label small { font-size: 9px; }
+}
+@media (max-height: 740px) {
+  .azure-plate-card { min-height: 123px; }
+  .azure-plate-card .azure-ar { font-size: 44px; }
+  .azure-plate-card .azure-plate-copy strong { font-size: 26px; }
+}

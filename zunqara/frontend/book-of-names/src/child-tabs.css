@@ -1,0 +1,38 @@
+.phone.learner:has(.child-tabs) {
+  --child-tabs-inset: max(env(safe-area-inset-bottom, 0px), var(--tg-content-safe-area-inset-bottom, 0px));
+  --child-tabs-clearance: calc(86px + var(--child-tabs-inset));
+  padding-bottom: var(--child-tabs-clearance);
+}
+.phone.learner:has(.child-tabs) > .screen {
+  min-height: calc(100dvh - 66px - var(--child-tabs-clearance));
+}
+.child-tabs {
+  position: fixed;
+  z-index: 8;
+  inset-inline: max(14px, calc((100% - 420px) / 2));
+  bottom: calc(12px + var(--child-tabs-inset));
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid var(--edge);
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: 0 4px 18px #18394a16;
+}
+.child-tabs > .plain {
+  min-width: 0;
+  min-height: 48px;
+  padding: 3px 4px;
+  gap: clamp(4px, 1.8vw, 8px);
+  border-radius: 18px;
+  color: var(--muted);
+  font-size: clamp(11px, 3.45vw, 13px);
+  font-weight: 580;
+  white-space: nowrap;
+}
+.child-tabs svg { width: 17px; height: 17px; }
+.child-tabs [aria-current] { background: var(--soft); color: var(--ink); font-weight: 740; }
+@media (max-width: 329px) {
+  .child-tabs > .plain { flex-direction: column; gap: 2px; }
+}

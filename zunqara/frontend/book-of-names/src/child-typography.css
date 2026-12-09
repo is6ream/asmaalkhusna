@@ -1,0 +1,62 @@
+@font-face {
+  font-family: Lora;
+  src: url('/art/Lora.ttf') format('truetype');
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Nunito;
+  src: url('/art/Nunito.ttf') format('truetype');
+  font-weight: 200 1000;
+  font-display: swap;
+}
+
+.learner,
+.child-setup {
+  font-family: Nunito, system-ui, sans-serif;
+}
+
+.phone.learner :is(h1, h2),
+.learner .bookmark-map-stop-label strong,
+.learner .family-peek strong,
+.child-setup h1 {
+  font-family: Lora, Georgia, serif;
+}
+
+.learner .child-story > h1 {
+  font: 700 clamp(36px, 11.3vw, 46px)/1.12 Lora, Georgia, serif;
+  letter-spacing: -.025em;
+}
+
+.child-story > p {
+  font-size: 21px;
+  line-height: 1.42;
+  font-weight: 550;
+}
+
+.learner:has(> .child-story) .top strong,
+.child-story :is(.primary, .secondary) {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.child-story > .primary {
+  min-height: 48px;
+}
+
+@media (max-width: 360px) {
+  .child-story {
+    gap: 10px;
+    padding-block: 15px 18px;
+  }
+
+  .child-story > p {
+    font-size: 20px;
+  }
+
+  .child-story > .story {
+    aspect-ratio: 1.52;
+    object-position: center 54%;
+  }
+}

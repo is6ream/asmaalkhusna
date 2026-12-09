@@ -1,0 +1,10 @@
+.rhythm .adult-sections{grid-template-columns:1fr;gap:6px}
+.rhythm .adult-part{min-height:42px;padding:5px 10px;gap:9px;border-radius:12px}
+.rhythm .adult-part>span:nth-child(2){display:flex;align-items:center;justify-content:space-between;flex:1;gap:8px}
+.rhythm .adult-part i{position:static;display:flex;align-self:center}
+.rhythm .adult-part .section-symbol{flex:none}
+.rhythm .adult-part small{font-size:10px}
+.rhythm .rev-plate{height:140px}
+.rhythm .childplate{height:167px}
+.rhythm .welcomePic img{object-position:50% 48%}
+@media (max-height:740px){.rhythm .rev-plate{height:116px}}
