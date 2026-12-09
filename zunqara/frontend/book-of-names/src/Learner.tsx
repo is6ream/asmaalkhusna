@@ -14,6 +14,7 @@ import { surroundings, type PlatformTheme } from './platform-theme';
 import type { ProfileStyle } from './account-types';
 import { useNamesAppearance } from './useNamesAppearance';
 import './collection.css';
+import './compact-viewport.css';
 
 type Screen = 'map' | 'task' | 'lesson' | 'story' | 'gift' | 'found' | 'findings' | 'thanks' |
   'review' | 'pending' | 'reward' | 'collection' | 'locked' | 'home';

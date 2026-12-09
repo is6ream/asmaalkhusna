@@ -19,35 +19,39 @@ export function BookmarkedMap({ title, arabic, sprout, learned, step, busy, hasA
       <button className="icon-button" aria-label="Мой профиль" onClick={onProfile}><Icon name="person" /></button>
     </header>
     <div className="bookmark-map-content">
-      <div className="bookmark-map-heading">
-        <small>Глава 1 · Абрикосовый сад</small>
-        <div>
-          <h1>Карта имён</h1>
-          <span className="bookmark-map-progress">
-            Пройдено {learned ? 1 : 0} из 9
-            <span className="bookmark-map-segments" aria-hidden="true">
-              {Array.from({ length: 9 }, (_, index) => <i key={index} data-done={learned && index === 0} />)}
+      <div className="map-overview">
+        <div className="bookmark-map-heading">
+          <small>Глава 1 · Абрикосовый сад</small>
+          <div>
+            <h1>Карта имён</h1>
+            <span className="bookmark-map-progress">
+              Пройдено {learned ? 1 : 0} из 9
+              <span className="bookmark-map-segments" aria-hidden="true">
+                {Array.from({ length: 9 }, (_, index) => <i key={index} data-done={learned && index === 0} />)}
+              </span>
             </span>
-          </span>
+          </div>
         </div>
-      </div>
-      <div className="bookmark-map-art" role="group" aria-label="Уроки «Абрикосового сада»">
-        <img className="bookmark-map-background" src={bookmarksArtwork} alt="" width="900" height="1000" />
-        <button className="bookmark-map-stop" data-stop="first" data-done={learned} aria-label={title + ' — ' + status}
-          disabled={busy} onClick={open}>
-          <span className="bookmark-map-seal">
-            {learned ? <><img src={sprout} alt="" /><span className="bookmark-map-check"><Icon name="check" /></span></> : <Icon name="play" />}
-          </span>
-          <StopLabel title={title} status={status} />
-        </button>
-        <button className="bookmark-map-stop" data-stop="second" aria-label="Почему Ар-Рахим закрыт" onClick={onLocked}>
-          <span className="bookmark-map-seal"><Icon name="lock" /></span>
-          <StopLabel title="Ар-Рахим" status="Пока закрыто" />
-        </button>
-        <button className="bookmark-map-stop" data-stop="third" disabled aria-label="Уровень 3 пока закрыт">
-          <span className="bookmark-map-seal"><Icon name="lock" /></span>
-          <StopLabel title="Уровень 3" status="Пока закрыто" />
-        </button>
+        <div className="map-picture">
+          <div className="bookmark-map-art" role="group" aria-label="Уроки «Абрикосового сада»">
+            <img className="bookmark-map-background" src={bookmarksArtwork} alt="" width="900" height="1000" />
+            <button className="bookmark-map-stop" data-stop="first" data-done={learned} aria-label={title + ' — ' + status}
+              disabled={busy} onClick={open}>
+              <span className="bookmark-map-seal">
+                {learned ? <><img src={sprout} alt="" /><span className="bookmark-map-check"><Icon name="check" /></span></> : <Icon name="play" />}
+              </span>
+              <StopLabel title={title} status={status} />
+            </button>
+            <button className="bookmark-map-stop" data-stop="second" aria-label="Почему Ар-Рахим закрыт" onClick={onLocked}>
+              <span className="bookmark-map-seal"><Icon name="lock" /></span>
+              <StopLabel title="Ар-Рахим" status="Пока закрыто" />
+            </button>
+            <button className="bookmark-map-stop" data-stop="third" disabled aria-label="Уровень 3 пока закрыт">
+              <span className="bookmark-map-seal"><Icon name="lock" /></span>
+              <StopLabel title="Уровень 3" status="Пока закрыто" />
+            </button>
+          </div>
+        </div>
       </div>
       <section className="bookmark-map-lesson">
         <div className="bookmark-map-lesson-title">

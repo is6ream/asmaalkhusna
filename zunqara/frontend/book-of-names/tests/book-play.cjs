@@ -113,7 +113,15 @@ run(async makePage => {
     await screenshot(page,'Карта с повторением — '+theme+'.png');
     await click(page,'Посмотреть значок');
     await text(page,'Первый росток');
+    await page.setViewportSize({width:320,height:500});
+    await page.evaluate(() => document.fonts.ready);
+    const compactCollectionDock = await tabsPosition(page, 'Коллекция');
+    const audioBottom = await button(page,'Послушать имя').evaluate(element => element.getBoundingClientRect().bottom);
+    assert.ok(audioBottom + 5 <= compactCollectionDock.top, 'the collection and audio action fit on a short screen');
     await click(page,'На карту');
+    const compactMapDock = await tabsPosition(page, 'Карта');
+    const mapBottom = await page.locator('.sunny-scene, .bookmark-map-art').evaluate(element => element.getBoundingClientRect().bottom);
+    assert.ok(mapBottom + 5 <= compactMapDock.top, 'the entire map fits above the dock on a short screen');
     await page.setViewportSize({width:320,height:640});
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth),320);
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));

@@ -30,27 +30,33 @@ export function SunnyTrail({ title, arabic, artwork, sprout, learned, step, busy
       <button className="icon-button" aria-label="Мой профиль" onClick={onProfile}><Icon name="person" /></button>
     </header>
     <div className="trail-content">
-      <div className="trail-heading">
-        <h1>Мой сад</h1>
-        <span className="trail-count"><Icon name={learned ? 'check' : 'map'} />Пройдено {learned ? 1 : 0} из 9</span>
-      </div>
-      <p className="trail-subtitle">Абрикосовый сад · Уровни 1–9</p>
-      <div className="sunny-scene" role="group" aria-label="Тропинка по саду">
-        <img className="trail-background" src={artwork} alt="" />
-        <button className="trail-stop first" data-complete={learned} disabled={busy}
-          aria-label={title + ' — ' + status} onClick={open}>
-          <span className="trail-disc">
-            {learned ? <><img src={sprout} alt="" /><i><Icon name="check" /></i></> : <Icon name="play" />}
-          </span>
-          <span className="trail-label"><strong>1 · {title}</strong><small>{status}</small></span>
-        </button>
-        <button className="trail-stop second" aria-label="Почему Ар-Рахим закрыт" onClick={onLocked}>
-          <span className="trail-disc">2<i><Icon name="lock" /></i></span>
-          <span className="trail-label"><strong>Ар-Рахим</strong><small>Пока закрыто</small></span>
-        </button>
-        <button className="trail-stop third" disabled aria-label="Уровень 3 пока закрыт">
-          <span className="trail-disc">3<i><Icon name="lock" /></i></span>
-        </button>
+      <div className="map-overview">
+        <div>
+          <div className="trail-heading">
+            <h1>Мой сад</h1>
+            <span className="trail-count"><Icon name={learned ? 'check' : 'map'} />Пройдено {learned ? 1 : 0} из 9</span>
+          </div>
+          <p className="trail-subtitle">Абрикосовый сад · Уровни 1–9</p>
+        </div>
+        <div className="map-picture">
+          <div className="sunny-scene" role="group" aria-label="Тропинка по саду">
+            <img className="trail-background" src={artwork} alt="" />
+            <button className="trail-stop first" data-complete={learned} disabled={busy}
+              aria-label={title + ' — ' + status} onClick={open}>
+              <span className="trail-disc">
+                {learned ? <><img src={sprout} alt="" /><i><Icon name="check" /></i></> : <Icon name="play" />}
+              </span>
+              <span className="trail-label"><strong>1 · {title}</strong><small>{status}</small></span>
+            </button>
+            <button className="trail-stop second" aria-label="Почему Ар-Рахим закрыт" onClick={onLocked}>
+              <span className="trail-disc">2<i><Icon name="lock" /></i></span>
+              <span className="trail-label"><strong>Ар-Рахим</strong><small>Пока закрыто</small></span>
+            </button>
+            <button className="trail-stop third" disabled aria-label="Уровень 3 пока закрыт">
+              <span className="trail-disc">3<i><Icon name="lock" /></i></span>
+            </button>
+          </div>
+        </div>
       </div>
       <section className="trail-lesson">
         <div className="trail-lesson-intro">
