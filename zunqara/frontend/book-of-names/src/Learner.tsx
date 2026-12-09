@@ -24,6 +24,11 @@ type Props = { api: Api; profile: string; device: string; onError: (error: unkno
 const title = 'Ар-Рахман';
 const arabic = 'الرَّحْمَٰنُ';
 const sproutImage = '/art/rewards/first-sprout.webp';
+const thanksArtwork: Record<string, string | undefined> = {
+  toy: '/art/play/thanks-spinning-top.webp',
+  food: '/art/play/apple.webp',
+  sun: '/art/play/thanks-sun.webp',
+};
 
 function stepScreen(attempt: Attempt): Screen {
   if (attempt.state === 'ready') return 'review';
@@ -321,16 +326,25 @@ export function Learner({ api, profile, device, onError, logout, openProfile, in
         {gifts.map(gift => <div className="panel found-row" key={gift}><Icon name="check" />{scenes[gift].discovered}</div>)}
         <button className="primary bottom" onClick={() => show('thanks')}>Играть в «Спасибо, Ар-Рахман!»</button>
       </div>}
-      {screen === 'thanks' && step?.id === 'thanks' && <div className="screen stack">
-        <h1>Спасибо, Ар-Рахман!</h1><p>{step.prompt}</p>
-        <div className="choice-grid">{step.choices.map(item =>
-          <button key={item.id} className="panel" aria-pressed={choice === item.id} disabled={action.busy} onClick={() => setChoice(item.id)}>
-            {['mother', 'food'].includes(item.id) && <img alt="" src={picture(item.id === 'mother' ? 'hug' : 'apple')} />}
-            {!['mother', 'food'].includes(item.id) && <span className="mini-icon"><Icon name={item.id === 'sun' ? 'sun' : 'toy'} /></span>}
-            <strong>{item.id === 'mother' && !preference.people ? 'Забота мамы' : item.label}</strong>
-          </button>)}</div>
-        {choice && <p>Можно сказать вслух: «Спасибо, Ар-Рахман!»</p>}{error}
-        <button className="primary bottom" disabled={!choice || action.busy} onClick={submitThanks}>Сохранить ответ</button>
+      {screen === 'thanks' && step?.id === 'thanks' && <div className="screen thanks-screen">
+        <h1>Спасибо, Ар-Рахман!</h1>
+        <p id="thanks-prompt">{step.prompt}</p>
+        <div className="thanks-options" role="group" aria-labelledby="thanks-prompt">
+          {step.choices.map(item => {
+            const artwork = item.id === 'mother' ? picture('hug') : thanksArtwork[item.id];
+            const label = item.id === 'mother' && !preference.people ? 'Забота мамы' : item.label;
+            return <button key={item.id} type="button" className="panel thanks-option"
+              data-choice={item.id} aria-pressed={choice === item.id} disabled={action.busy} onClick={() => setChoice(item.id)}>
+              {artwork && <span className="thanks-art"><img alt="" src={artwork} /></span>}
+              <strong>{label}</strong>
+              {choice === item.id && <span className="thanks-selected" aria-hidden="true"><Icon name="check" /></span>}
+            </button>;
+          })}
+        </div>
+        {choice && <p className="thanks-phrase">Можно сказать вслух: «Спасибо, Ар-Рахман!»</p>}
+        {error}
+        <button className="primary" disabled={!choice || action.busy} onClick={submitThanks}>Сохранить ответ</button>
+        {!action.busy && !action.error && feedback && <p role="status" className="note">{feedback}</p>}
       </div>}
       {screen === 'review' && <div className="screen stack">
         <div className="name-cover"><img src={picture('lesson')} alt="" /><div>
@@ -379,7 +393,6 @@ export function Learner({ api, profile, device, onError, logout, openProfile, in
         <p>Вечером расскажи маме или папе об одном или двух благах дня.</p>
         <button className="primary bottom" onClick={() => show('map')}>На карту имён</button>
       </div>}
-      {!action.busy && !action.error && feedback && screen === 'thanks' && <p role="status" className="note">{feedback}</p>}
     </>}
     {(mapReady || collection) && <ChildTabs current={collection ? 'collection' : 'map'}
       onMap={() => show('map')} onMail={() => openFamily('tasks')} onCollection={() => show('collection')} />}

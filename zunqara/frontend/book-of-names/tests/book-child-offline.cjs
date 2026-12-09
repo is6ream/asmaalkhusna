@@ -108,6 +108,9 @@ const matchSync = req => req.url().endsWith('/sync') && req.method() === 'POST';
       if (last) await click(c,'Посмотреть все находки'); else await click(c,'Следующая находка');
     }
     await click(c,'Играть в «Спасибо, Ар-Рахман!»');
+    const pictures = c.locator('.thanks-options img');
+    assert.equal(await pictures.count(),4);
+    await pictures.evaluateAll(images => Promise.all(images.map(image => image.decode())));
     await click(c,'Солнце');
     await click(c,'Сохранить ответ');
     await click(c,'Завершить урок');

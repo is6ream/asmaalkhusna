@@ -95,8 +95,33 @@ run(async makePage => {
     }
     await heading(page,'Мои находки');
     await click(page,'Играть в «Спасибо, Ар-Рахман!»');
+    await page.setViewportSize({width:320,height:500});
+    const saveThanks = button(page,'Сохранить ответ');
+    assert.ok(await saveThanks.isDisabled(), 'choose an answer before saving');
+    const answers = page.getByRole('group',{name:'Выбери, за что хочется поблагодарить сегодня.'});
+    await answers.getByRole('button',{name:people?'Мама':'Забота мамы',exact:true}).waitFor();
+    const pictures = await answers.locator('img').evaluateAll(async images => {
+      await Promise.all(images.map(image => image.decode()));
+      return images.map(image => image.getAttribute('src'));
+    });
+    assert.deepEqual(pictures,[
+      people?'/art/garden-on-hug.jpg':'/art/paper-off-hug.jpg',
+      '/art/play/thanks-spinning-top.webp',
+      '/art/play/apple.webp',
+      '/art/play/thanks-sun.webp',
+    ]);
+    await click(page,'Еда');
     await click(page,'Солнце');
+    assert.equal(await button(page,'Еда').getAttribute('aria-pressed'),'false');
+    assert.equal(await button(page,'Солнце').getAttribute('aria-pressed'),'true');
+    const saveBounds = await saveThanks.evaluate(element => ({
+      bottom: element.getBoundingClientRect().bottom, viewport: window.innerHeight, scroll: window.scrollY,
+    }));
+    assert.equal(saveBounds.scroll,0);
+    assert.ok(saveBounds.bottom + 12 <= saveBounds.viewport,'the answer button fits with room below it');
+    await screenshot(page,'Спасибо, Ар-Рахман — '+theme+'.png');
     await click(page,'Сохранить ответ');
+    await page.setViewportSize({width:390,height:844});
     await click(page,'Завершить урок');
     await heading(page,'Первая награда');
     await screenshot(page,'Первая награда — '+theme+'.png');

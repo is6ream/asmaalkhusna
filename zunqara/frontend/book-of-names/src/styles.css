@@ -140,8 +140,69 @@ cite { display: block; margin-top: 10px; font-size: 12px; font-style: normal; co
 .choice-grid > button { display: flex; flex-direction: column; align-items: center; justify-content: space-between;
   min-height: 124px; gap: 9px; padding: 6px 6px 12px; color: var(--ink); }
 .choice-grid button[aria-pressed=true], .theme-picker button[aria-pressed=true] { outline: 2px solid var(--ink); outline-offset: -2px; background: var(--soft); }
-.choice-grid img { width: 100%; height: 92px; object-fit: cover; border-radius: 13px; }
-.choice-grid .mini-icon { margin: 14px 0; }
+.thanks-screen {
+  --thanks-art-size: clamp(62px, 15dvh, 118px);
+  display: grid;
+  align-content: start;
+  gap: clamp(8px, 1.8dvh, 14px);
+  min-height: 0;
+  padding-block: clamp(12px, 2.4dvh, 20px) 20px;
+}
+.thanks-screen h1 { font-size: clamp(24px, 7.8vw, 36px); }
+.thanks-screen > p { line-height: 1.35; }
+.thanks-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(7px, 1.8dvh, 12px);
+}
+.thanks-option {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 5px;
+  min-width: 0;
+  padding: clamp(6px, 1.2dvh, 10px) 6px;
+  text-align: center;
+  color: var(--ink);
+}
+.thanks-option[aria-pressed=true] {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+  background: var(--soft);
+}
+.thanks-art {
+  display: grid;
+  place-items: center;
+  width: min(100%, var(--thanks-art-size));
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 28%;
+  background: var(--thanks-tile, var(--soft));
+}
+.thanks-art img { display: block; width: 81%; height: 81%; object-fit: contain; }
+.thanks-option[data-choice=mother] .thanks-art img { width: 100%; height: 100%; }
+.thanks-option[data-choice=toy] { --thanks-tile: #e5e9f9; }
+.thanks-option[data-choice=food] { --thanks-tile: #e9f0da; }
+.thanks-option[data-choice=sun] { --thanks-tile: #f9edd0; }
+.thanks-selected {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--ink);
+  color: white;
+}
+.thanks-selected svg { width: 14px; height: 14px; }
+.thanks-phrase { font-size: 13px; color: var(--muted); text-align: center; }
+@media (max-height: 540px) {
+  .thanks-screen { --thanks-art-size: clamp(54px, 13.5dvh, 75px); }
+}
 .reward-screen { text-align: center; }
 .theme-picker { margin: 0; border: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .theme-picker legend { padding: 0 0 8px; font-weight: 750; }
