@@ -11,7 +11,7 @@ function offlineWorker(platform) {
       const artwork = readdirSync(new URL('public/art/', root))
         .filter(name => /^(?:(?:paper|garden)-(?:on|off)-|adult-).+\.jpg$/.test(name) || name.endsWith('.ttf'))
         .sort();
-      artwork.push('garden-sunny-trail.webp');
+      artwork.push('garden-sunny-trail.webp', 'paper-bookmarks.webp');
       artwork.push(...readdirSync(new URL('public/art/play/', root)).sort().map(file => 'play/' + file));
       artwork.push(...readdirSync(new URL('public/art/rewards/', root)).sort().map(file => 'rewards/' + file));
       if (platform) {

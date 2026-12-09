@@ -28,7 +28,7 @@
 .fh-due { display:block; margin-top:8px; }
 .family-peek { border-left:3px solid #b98caa; border-radius:4px 12px 12px 4px; padding:15px; background:#f3ecf2; color:#513b4b; }
 .family-peek strong { font:700 22px Georgia,serif; } .family-choice { display:flex; align-items:center; gap:12px; min-height:48px; padding:10px; border-radius:12px; background:white; border:1px solid #d6e1ea; } .family-choice:has(:checked) { background:#eaf3f9; border-color:#81a6bd; }
-.learner .collection-tabs:has(> :nth-child(3)),.learner .kid-tabs:has(> :nth-child(3)) { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.learner .collection-tabs:has(> :nth-child(3)) { grid-template-columns:repeat(3,minmax(0,1fr)); }
 
 .parent .family-lesson { border:0; background:transparent; padding:0; box-shadow:none; }
 .family-lesson h1 { margin:0 0 8px; line-height:1.13; font-size:clamp(29px,8vw,38px); }

@@ -34,14 +34,15 @@ run(async makePage => {
 
   await click(parent,'Отправить письмо');
   await pair(parent, child);
-  await heading(child,'Книга приключений');
+  await heading(child,'Карта имён');
   await child.evaluate(() => {
     const profile = JSON.parse(sessionStorage.getItem('zungara.book.session')).learnerId;
     localStorage.setItem('zungara.companion.' + profile, 'bird');
   });
   await child.reload();
-  await heading(child,'Книга приключений');
+  await heading(child,'Карта имён');
   assert.equal(await button(child,'Выбрать спутника').count(),0);
+  await click(child,'Меню книги');
   await click(child,'Настройки');
   await text(child,'С тобой в этой теме — Алия.');
   const savedTheme = child.waitForResponse(r => r.url().endsWith('/me/names-theme') && r.request().method() === 'PUT');

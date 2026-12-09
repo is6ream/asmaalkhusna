@@ -15,7 +15,7 @@ async function submitCredentials(page, form, account) {
 }
 
 async function childLesson(page) {
-  await click(page, 'Начать');
+  await click(page, 'Начать урок');
   await click(page, 'Открыть историю');
   await click(page, 'К игре');
   for (const [index, title] of ['Капля', 'Яблоко', 'Девочка', 'Мягкая щётка', 'Одеяло'].entries()) {
@@ -76,7 +76,7 @@ module.exports = function verifyGuest(platform) {
     await click(child,'Продолжить без аккаунта');
     await heading(child,'Выберите режим');
     await click(child,'Детский режим');
-    await heading(child,'Книга приключений');
+    await heading(child,'Карта имён');
     assert.equal(await label(child,'Пароль').count(),0);
     const before = await get(child,'/me/account');
     await childLesson(child);
@@ -145,8 +145,8 @@ module.exports = function verifyGuest(platform) {
     await click(freshChild,/Для взрослых/);
     await click(freshChild,'Войти в свой аккаунт');
     await submitCredentials(freshChild,'Войти',childAccount);
-    await heading(freshChild,'Книга приключений');
-    await text(freshChild,'Имя изучено');
+    await heading(freshChild,'Карта имён');
+    await text(freshChild,'Пройдено 1 из 9');
     await click(freshChild,'Мой профиль');
     await click(freshChild,/Моя семья/);
     await text(freshChild,'Семья подключена.');

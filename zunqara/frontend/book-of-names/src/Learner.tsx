@@ -5,6 +5,7 @@ import { Audio, Header, Icon, Notice, useAction, useResource } from './ui';
 import { awaitingSync, localAnswersAvailable, wantsCompletion } from './offline/lesson';
 import { GiftBoard } from './GiftBoard';
 import { SunnyTrail } from './SunnyTrail';
+import { BookmarkedMap, bookmarksArtwork } from './BookmarkedMap';
 import { AutoDownloadSetting } from './offline/automatic';
 import { useOfflineLesson, usePrepareAttempt } from './offline/useOfflineLesson';
 import { ChildServices } from './ChildServices';
@@ -162,7 +163,10 @@ export function Learner({ api, profile, device, onError, logout, openProfile, pl
   }
 
   const collection = screen === 'collection' && !settings;
-  const sunny = screen === 'map' && !settings && preference.theme === 'garden' && rightCourse && firstLesson;
+  const mapReady = screen === 'map' && !settings && rightCourse && firstLesson;
+  const sunny = mapReady && preference.theme === 'garden';
+  const bookmarks = mapReady && preference.theme === 'paper';
+  const Map = sunny ? SunnyTrail : BookmarkedMap;
   const trailStep = pendingCompletion ? 'pending' : active || next?.kind === 'resume' ? 'resume' :
     next?.kind === 'assignment' ? 'assigned' : learned ? 'reward' : 'start';
   const openFamily = (page: 'profile' | 'tasks') => {
@@ -217,8 +221,8 @@ export function Learner({ api, profile, device, onError, logout, openProfile, pl
   </main>;
 
   return <main className={`phone learner ${preference.theme}${platformTheme ? ' platform' : ''}`} data-collection={collection || undefined}
-    data-sunny-trail={sunny ? true : undefined}>
-    {sunny && cachedEntry ? <SunnyTrail title={firstLesson.lesson.title} arabic={arabic} artwork={picture('map')} sprout={sproutImage}
+    data-sunny-trail={sunny || undefined} data-bookmarked-map={bookmarks || undefined}>
+    {mapReady && cachedEntry ? <Map title={firstLesson.lesson.title} arabic={arabic} artwork={picture('map')} sprout={sproutImage}
       learned={learned} step={trailStep} busy={action.busy || (!next && !active && !learned && !pendingCompletion)}
       hasAssignment={!!assigned}
       onLesson={() => openNext(cachedEntry)} onCollection={() => show('collection')} onLocked={() => show('locked')}
@@ -232,13 +236,13 @@ export function Learner({ api, profile, device, onError, logout, openProfile, pl
       </>}>
       {(!offline.online || offline.syncError || offline.syncing || pendingCompletion) && offlineStatus}
       {error}
-    </SunnyTrail> : header}
+    </Map> : header}
     {settings ? <div className="screen stack">
       <h1>Оформление</h1>
       <fieldset className="theme-picker"><legend>Тема</legend>
         {Object.entries(themeNames).map(([theme, name]) =>
           <button key={theme} aria-pressed={preference.theme === theme} onClick={() => appearance({ ...preference, theme: theme as Theme })}>
-            <img src={asset({ ...preference, theme: theme as Theme }, 'map')} alt="" />
+            <img src={theme === 'paper' ? bookmarksArtwork : asset({ ...preference, theme: 'garden' }, 'map')} alt="" />
             <strong>{name}</strong>
           </button>)}
       </fieldset>
@@ -255,7 +259,7 @@ export function Learner({ api, profile, device, onError, logout, openProfile, pl
       <button className="primary bottom" onClick={() => setSettings(false)}>Вернуться</button>
       <button className="plain" onClick={logout}>Выйти из детского режима</button>
     </div> : <>
-      {screen === 'map' && !sunny && <div className="screen stack">
+      {screen === 'map' && !mapReady && <div className="screen stack">
         <div className="kid-heading">
           <h1>{preference.theme === 'paper' ? 'Книга приключений' : 'Мой сад'}</h1>
           <p>Карта имён</p>
@@ -267,31 +271,8 @@ export function Learner({ api, profile, device, onError, logout, openProfile, pl
           <h2>Открыт другой курс</h2><p>Попроси родителя выбрать курс «Имена Аллаха» для твоего профиля.</p>
           <button className="secondary" onClick={entry.refresh}>Обновить карту</button>
         </div>}
-        {cachedEntry && rightCourse && <>
-          <div className="map-illustration">
-            <img src={picture('map')} alt="" />
-            <button type="button" className="pin current" aria-label={learned ? 'Открыть награду' : 'Открыть Ар-Рахман'}
-              onClick={() => learned ? show('collection') : openNext(cachedEntry)} disabled={action.busy}>
-              {learned ? <img src={sproutImage} alt="" /> : <Icon name="flower" />}</button>
-            <button className="pin future" aria-label="Почему Ар-Рахим закрыт" onClick={() => show('locked')}><Icon name="lock" /></button>
-          </div>
-          {firstLesson && <section className="panel map-lesson">
-            <div className="mini-icon"><Icon name="flower" /></div>
-            <div><h2>{firstLesson.lesson.title}</h2><small>{assigned ? 'Задание от родителя' : learned ? 'Имя изучено' : 'Первое имя'}</small></div>
-            <button className="primary" disabled={action.busy || (!next && !active && !learned)}
-              onClick={() => openNext(cachedEntry)}>
-              {pendingCompletion ? 'К результату' : active || next?.kind === 'resume' ? 'Продолжить' :
-                next?.kind === 'assignment' ? 'К заданию' : learned ? offline.online ? 'Повторить' : 'К коллекции' : 'Начать'}
-            </button>
-          </section>}
-          {offlineStatus}
-          {error}
-          <nav className="kid-tabs panel" aria-label="Детские разделы">
-            <span className="secondary" aria-current="page"><Icon name="map" />Карта</span>
-            {familyButton}
-            <button className="plain" onClick={() => show('collection')}><Icon name="bookmark" />Коллекция</button>
-          </nav>
-        </>}
+        {cachedEntry && rightCourse && !firstLesson && <p>Урок пока готовится.</p>}
+        {error}
       </div>}
       {screen === 'task' && next?.kind === 'assignment' && <div className="screen stack">
         <img className="illustration task-art" src={picture('lesson')} alt="" />

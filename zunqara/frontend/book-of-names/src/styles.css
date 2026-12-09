@@ -120,24 +120,7 @@ cite { display: block; margin-top: 10px; font-size: 12px; font-style: normal; co
 .report-item ul { padding-inline-start: 20px; margin-bottom: 0; }
 .kid-heading { text-align: center; }
 .kid-heading p { color: var(--muted); margin-top: 6px; }
-.map-illustration, .game-art, .name-cover { overflow: hidden; position: relative; border-radius: var(--radius); }
-.paper .map-illustration { border-bottom: 6px solid #bf96cb; }
-.map-illustration > img { display: block; width: 100%; aspect-ratio: .94; object-fit: cover; }
-.pin {
-  background: var(--surface); color: var(--ink); border-radius: 50%; border: 2px solid var(--surface);
-  transform: translate(-50%, -50%); position: absolute; width: 50px; height: 50px;
-  display: grid; place-items: center; box-shadow: 0 3px 11px #1e2c3850;
-}
-.pin.current { top: 76%; left: 49%; background: var(--accent); color: var(--on-accent); }
-.pin.current img { width: 34px; height: 34px; object-fit: contain; }
-.pin.current:has(img) { background: var(--surface); }
-.pin.future { top: 47%; left: 69%; width: 43px; height: 43px; }
-.map-lesson { display: grid; grid-template-columns: 39px minmax(0, 1fr) auto; align-items: center; gap: 9px; }
-.map-lesson .mini-icon { width: 39px; height: 39px; background: var(--soft); }
-.map-lesson h2 { font-size: 17px; }
-.map-lesson small { color: var(--muted); }
-.map-lesson .primary { padding-inline: 9px; }
-.kid-tabs { padding: 5px; margin-top: auto; }
+.game-art, .name-cover { overflow: hidden; position: relative; border-radius: var(--radius); }
 .name-cover { min-height: 248px; aspect-ratio: 1.21; background: var(--soft); }
 .name-cover img { width: 100%; height: 100%; object-fit: cover; object-position: 70%; position: absolute; inset: 0; }
 .name-cover > div { position: relative; height: 100%; min-height: 248px; display: flex; flex-direction: column; justify-content: center;

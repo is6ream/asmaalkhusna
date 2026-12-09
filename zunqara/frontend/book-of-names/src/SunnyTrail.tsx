@@ -2,7 +2,7 @@ import { useId, type ReactNode } from 'react';
 import { Icon } from './ui';
 import './sunny-trail.css';
 
-const steps = {
+export const mapSteps = {
   start: { label: 'Начать урок', status: 'Можно начать' },
   assigned: { label: 'К заданию', status: 'От родителя' },
   resume: { label: 'Продолжить', status: 'В процессе' },
@@ -10,16 +10,16 @@ const steps = {
   reward: { label: 'Открыть награду', status: 'Пройдено' },
 };
 
-type Props = {
+export type NamesMapProps = {
   title: string; arabic: string; artwork: string; sprout: string; learned: boolean;
-  step: keyof typeof steps; busy: boolean; hasAssignment: boolean; menu: ReactNode; family: ReactNode; children: ReactNode;
+  step: keyof typeof mapSteps; busy: boolean; hasAssignment: boolean; menu: ReactNode; family: ReactNode; children: ReactNode;
   onLesson: () => void; onCollection: () => void; onLocked: () => void; onProfile: () => void;
 };
 
 export function SunnyTrail({ title, arabic, artwork, sprout, learned, step, busy, hasAssignment,
-  menu, family, children, onLesson, onCollection, onLocked, onProfile }: Props) {
+  menu, family, children, onLesson, onCollection, onLocked, onProfile }: NamesMapProps) {
   const menuId = useId();
-  const status = learned ? steps.reward.status : steps[step].status;
+  const status = learned ? mapSteps.reward.status : mapSteps[step].status;
   return <>
     <header className="top trail-header">
       <button className="trail-menu-button" popoverTarget={menuId} aria-label="Меню сада">
@@ -58,7 +58,7 @@ export function SunnyTrail({ title, arabic, artwork, sprout, learned, step, busy
         </div>
         <button className="primary" data-reward={step === 'reward'} disabled={busy}
           onClick={step === 'reward' ? onCollection : onLesson}>
-          <Icon name={step === 'reward' ? 'bookmark' : 'play'} />{steps[step].label}<Icon name="next" />
+          <Icon name={step === 'reward' ? 'bookmark' : 'play'} />{mapSteps[step].label}<Icon name="next" />
         </button>
       </section>
       {children}

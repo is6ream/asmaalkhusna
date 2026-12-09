@@ -6,6 +6,7 @@ run(async makePage => {
     const page = await makePage();
     await page.goto(origin+'?mode=child');
     await click(page,'Открыть детский режим');
+    await click(page,'Меню книги');
     await click(page,'Настройки');
     await click(page,theme);
     await page.getByRole('checkbox',{name:/Показывать людей и животных/}).setChecked(people);
@@ -25,7 +26,17 @@ run(async makePage => {
       assert.equal(await button(page,'Уровень 3 пока закрыт').isDisabled(),true);
       await button(page,'Начать урок').waitFor();
       await click(page,'Ар-Рахман — Можно начать');
-    } else await click(page,'Начать');
+    } else {
+      await heading(page,'Карта имён');
+      await text(page,'Пройдено 0 из 9');
+      assert.equal(await button(page,'Уровень 3 пока закрыт').isDisabled(),true);
+      await page.waitForFunction(() => document.querySelector('.bookmark-map-background')?.naturalWidth > 0);
+      await screenshot(page,'Бумажные закладки — до.png');
+      await click(page,'Почему Ар-Рахим закрыт');
+      await text(page,'Урок пока готовится.');
+      await click(page,'На карту');
+      await click(page,'Ар-Рахман — Можно начать');
+    }
     await button(page,'Открыть историю').waitFor();
     assert.equal(calls,0);
     await click(page,'Настройки');
@@ -56,7 +67,26 @@ run(async makePage => {
       await click(page,i===4?'Мои находки':'Следующая находка');
     }
     await heading(page,'Мои находки');
+    if (!people) {
+      await click(page,'Перелистнуть');
+      await click(page,'Солнце');
+      await click(page,'Далее');
+      await click(page,'Завершить урок');
+      await heading(page,'Первая награда');
+      await click(page,'Открыть в коллекции');
+      await click(page,'На карту');
+      await text(page,'Пройдено 1 из 9');
+      await button(page,'Почему Ар-Рахим закрыт').waitFor();
+      await screenshot(page,'Бумажные закладки — после.png');
+      await click(page,'Открыть награду');
+      await text(page,'Первый росток');
+      await click(page,'На карту');
+      await page.setViewportSize({width:320,height:640});
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth),320);
+      await click(page,'Ар-Рахман — Пройдено');
+      await heading(page,'Моя коллекция');
+    }
     await page.context().close();
   }
-  console.log('Passed: garden characters and paper object-only scenes, five accepted moves per mode, two-tap alternative and automatic retry after a failed download.');
+  console.log('Passed: garden characters and paper object-only scenes, five accepted moves per mode, two-tap alternative automatic retry after a failed download, bookmark map before/after, locked levels and reward navigation.');
 });

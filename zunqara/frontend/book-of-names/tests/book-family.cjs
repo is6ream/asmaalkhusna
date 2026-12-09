@@ -59,14 +59,16 @@ async function screenshot(page, file) {
     await child.goto(origin + '?mode=child&access=pair');
     await fill(child, 'Код от родителя', code);
     await click(child, 'Войти');
-    await heading(child, 'Книга приключений');
+    await heading(child, 'Карта имён');
     await button(child, 'К заданию').waitFor();
     await screenshot(child, 'Карта ребёнка.png');
+    await click(child,'Меню книги');
     await click(child,'Настройки');
     const auto = child.getByRole('checkbox',{name:/Автоскачивание уроков/});
     assert.ok(await auto.isChecked());
     await auto.uncheck();
     await child.reload();
+    await click(child,'Меню книги');
     await click(child,'Настройки');
     assert.equal(await auto.isChecked(),false);
     await click(child,'Вернуться');
