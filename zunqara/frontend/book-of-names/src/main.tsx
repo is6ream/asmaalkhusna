@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
+import { openTelegramMiniApp } from './telegram';
 import { ApiError, apiFor, forgetGuest, readGuest, readSession, saveGuest, saveSession, signIn, startGuest,
   type Mode, type Session } from './api';
 import { Learner } from './Learner';
@@ -235,4 +236,6 @@ function Access({ mode, form, expired, onMode, onSignedIn, onEnter, theme, onThe
   </main>;
 }
 
+document.title = __PLATFORM__ ? 'Zungara' : 'Книга имён';
 createRoot(document.getElementById('root')!).render(<App />);
+requestAnimationFrame(openTelegramMiniApp);
