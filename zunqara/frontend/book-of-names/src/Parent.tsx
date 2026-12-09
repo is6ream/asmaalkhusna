@@ -104,7 +104,7 @@ function FamilyDashboard({ api, onError, family, courses, lessons, writing, setW
       onChild={id => { setSelected(id); setInbox(false); }} />}
     {children.result && !inbox && !writing && <section className="stack">
       <div className="section-heading"><h2>Дети</h2>
-        <button className="plain" aria-expanded={linking} onClick={() => setLinking(open => !open)}>Подключить по ID</button>
+        <button className="plain" aria-expanded={linking} onClick={() => setLinking(open => !open)}>Подключить ребёнка</button>
       </div>
       {linking && <FamilyLinks api={api} familyId={family.id} onError={onError} reloadChildren={children.refresh} />}
       {children.result.length > 0 ? <div className="children-picker" aria-label="Выбор ребёнка">

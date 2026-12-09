@@ -29,11 +29,68 @@ async function childLesson(page) {
   await heading(page, 'Первая награда');
 }
 
-async function assignFamilyLink(page, id) {
-  await label(page, 'ID ребёнка').fill(id);
+async function sendFamilyLink(page) {
   await label(page, 'Как вас знает ребёнок').fill('Мама');
   await click(page, 'Отправить заявку');
   await text(page, 'Ожидает подтверждения');
+}
+
+async function scanWithTelegram(page, id) {
+  await page.evaluate(() => {
+    window.Telegram = { WebApp: {
+      platform: 'android',
+      isVersionAtLeast: () => true,
+      showScanQrPopup: (_params, callback) => { window.scanResult = callback; },
+      closeScanQrPopup: () => { delete window.scanResult; },
+    } };
+  });
+  await click(page, 'Сканировать QR-код');
+  assert.equal(await page.evaluate(() => window.scanResult('unrelated QR')),true);
+  await text(page,'Это не QR-код ребёнка. Откройте QR-код в разделе «Моя семья» у ребёнка.');
+  assert.equal(await label(page,'ID ребёнка').inputValue(),'');
+  await click(page, 'Сканировать QR-код');
+  assert.equal(await page.evaluate(id => window.scanResult('zungara:child:' + id),id),true);
+}
+
+async function scanWithBrowser(page, qr) {
+  await page.evaluate(() => {
+    navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('Denied', 'NotAllowedError'); };
+  });
+  await click(page,'Сканировать QR-код');
+  const popup = page.getByRole('dialog',{name:'Сканирование QR-кода'});
+  await popup.getByText('Камера недоступна. Выберите фото QR-кода или введите ID вручную.').waitFor();
+  await popup.locator('input[type=file]').setInputFiles({name:'child-qr.png',mimeType:'image/png',buffer:qr});
+  await popup.waitFor({state:'hidden'});
+
+  // Use the child's rendered QR as a camera frame, including the browser decoder and camera cleanup.
+  await page.evaluate(async base64 => {
+    const image = new Image();
+    image.src = 'data:image/png;base64,' + base64;
+    await image.decode();
+    navigator.mediaDevices.getUserMedia = async () => {
+      const frame = Object.assign(document.createElement('canvas'), { width: 640, height: 480 });
+      const context = frame.getContext('2d');
+      function draw() {
+        context.fillStyle = 'white';
+        context.fillRect(0,0,640,480);
+        context.imageSmoothingEnabled = false;
+        context.drawImage(image,200,120,240,240);
+      }
+      draw();
+      const stream = frame.captureStream(12);
+      const interval = setInterval(draw,100);
+      const track = stream.getVideoTracks()[0];
+      const stop = track.stop.bind(track);
+      track.stop = () => { clearInterval(interval); stop(); };
+      window.qrCameraTrack = track;
+      return stream;
+    };
+  },qr.toString('base64'));
+  await label(page,'ID ребёнка').fill('');
+  await click(page,'Сканировать QR-код');
+  await page.getByText(/ID считан/).waitFor();
+  await popup.waitFor({state:'hidden'});
+  await page.waitForFunction(() => window.qrCameraTrack?.readyState === 'ended');
 }
 
 module.exports = function verifyGuest(platform) {
@@ -74,7 +131,7 @@ module.exports = function verifyGuest(platform) {
       await click(adult,/^Моя семья/);
     } else await click(adult,'Семья');
     await click(adult,'Создать семью');
-    await click(adult,'Подключить по ID');
+    await click(adult,'Подключить ребёнка');
     await heading(adult,'Подключить ребёнка');
 
     await child.goto(origin);
@@ -110,13 +167,23 @@ module.exports = function verifyGuest(platform) {
     assert.equal(shareId,before.publicId);
     assert.notEqual(shareId,before.learnerId);
     const report = `/children/${before.learnerId}/reports/week`;
-    await assignFamilyLink(adult,shareId);
+    await label(adult,'ID ребёнка').fill(shareId);
+    await sendFamilyLink(adult);
     await get(adult,report,404);
     await click(adult,'Отозвать заявку');
     await text(adult,'Отозвана');
-    await assignFamilyLink(adult,shareId);
     await click(child,'Назад');
     await click(child,/Моя семья/);
+    const renderedCode = await child.getByRole('img',{name:'QR-код ребёнка'}).screenshot();
+    await screenshot(child,'QR-код ребёнка.png');
+    if (platform) await scanWithBrowser(adult,renderedCode);
+    else await scanWithTelegram(adult,shareId);
+    await text(adult,'ID считан. Укажите, как ребёнок вас знает, и отправьте заявку.');
+    assert.equal(await label(adult,'ID ребёнка').inputValue(),shareId);
+    assert.equal(await adult.getByText('Ожидает подтверждения',{exact:true}).count(),0);
+    await screenshot(adult,'Сканирование QR-кода родителем.png');
+    await sendFamilyLink(adult);
+    await get(adult,report,404);
     await click(child,'Обновить заявки');
     await text(child,'Мама хочет подключиться');
     await screenshot(child,'Входящая заявка ребёнку.png');

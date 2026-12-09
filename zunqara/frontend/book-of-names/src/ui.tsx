@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 
 const paths = {
+  scan: 'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M4 12h16',
   mail: 'M3 5h18v14H3z M3 6l9 7 9-7',
   flag: 'M5 21V4m1 1c4-5 8 4 14 0v9c-6 4-10-5-14 0',
   play: 'm7 4 12 8-12 8Z',

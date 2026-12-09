@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { QRCodeSVG } from 'qrcode.react';
 import { ApiError, signIn, type Api, type Mode, type Session } from './api';
 import type { AccountProfile, Credentials, ProfileStyle } from './account-types';
+import { childQrValue } from './family-qr';
 import { dateLabel } from './ParentReports';
 import { Header, Icon, Notice, useAction, useResource } from './ui';
 import './account.css';
@@ -152,9 +154,14 @@ export function Account({ api, mode, appearance, section, onError, signedIn, clo
           </div>}
           {child && <section className="stack" aria-label="Связь с семьёй">
             {profile.publicId && <div className="panel stack account-family-id">
-              <div>
-                <h2>{guardian ? 'Подключение семьи' : 'Твой ID'}</h2>
-                {guardian && <p className="muted">Родитель может отправить заявку по ID ребёнка.</p>}
+              <div className="account-qr-row">
+                <div>
+                  <h2>{guardian ? 'Подключение семьи' : 'Твой ID'}</h2>
+                  <p className="muted">{guardian ? 'Родитель может отсканировать QR-код или ввести ID.'
+                    : 'Покажи QR-код родителю или отправь ему свой ID.'}</p>
+                </div>
+                <QRCodeSVG className="child-connection-qr" value={childQrValue(profile.publicId)} size={152}
+                  marginSize={4} level="M" role="img" aria-label="QR-код ребёнка" />
               </div>
               <div className="account-copy">
                 <input id="child-public-id" aria-label="Твой ID" className="account-id" readOnly value={profile.publicId}
@@ -167,7 +174,7 @@ export function Account({ api, mode, appearance, section, onError, signedIn, clo
                 <button className="plain" disabled={action.busy} onClick={() => { setSaved(undefined); refresh(); }}>Обновить заявки</button>
               </div>
               {profile.linked ? <p className="positive">Семья подключена.</p> :
-                <p>Покажи свой ID родителю. Его заявка появится здесь.</p>}
+                <p>Заявка от родителя появится здесь.</p>}
               {result?.requests.map(item => <article className="account-request stack" key={item.id}>
                 <strong>{item.senderName} хочет подключиться</strong>
                 <p>После принятия семья сможет видеть твои занятия и назначать уроки. Принимай заявку только от знакомого взрослого.</p>

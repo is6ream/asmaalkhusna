@@ -16,6 +16,8 @@
     "preview:platform": "vite preview --mode platform --host 127.0.0.1"
   },
   "dependencies": {
+    "qr-scanner": "1.4.2",
+    "qrcode.react": "4.2.0",
     "react": "19.2.3",
     "react-dom": "19.2.3"
   },
