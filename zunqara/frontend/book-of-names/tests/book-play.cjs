@@ -1,6 +1,15 @@
 const {assert,button,click,heading,origin,run,screenshot,text} = require('./platform-helpers.cjs');
 const {playGift} = require('./gift-gestures.cjs');
 
+async function tabsPosition(page, current) {
+  const nav = page.getByRole('navigation', { name: 'Детские разделы' });
+  await nav.locator('[aria-current="page"]').filter({ hasText: current }).waitFor();
+  return nav.evaluate(element => {
+    const { top, bottom } = element.getBoundingClientRect();
+    return { top, bottom, viewport: window.innerHeight };
+  });
+}
+
 run(async makePage => {
   for (const [theme,people] of [['Сад после дождя',true],['Живая книга',false]]) {
     const page = await makePage();
@@ -13,12 +22,23 @@ run(async makePage => {
     const automatic = page.getByRole('checkbox',{name:/Автоскачивание уроков/});
     await automatic.uncheck();
     await click(page,'Вернуться');
+    await page.setViewportSize({ width: 375, height: 590 });
+    const dock = await tabsPosition(page, 'Карта');
+    assert.ok(dock.top > 0 && dock.bottom <= dock.viewport);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.waitForFunction(() => window.scrollY > 0);
+    assert.deepEqual(await tabsPosition(page, 'Карта'), dock);
     await click(page,'Письма');
     await heading(page,'Письма от семьи');
+    assert.deepEqual(await tabsPosition(page, 'Письма'), dock);
     await text(page,'Новых писем пока нет. Здесь появятся задания от семьи.');
     assert.equal(await button(page,'Заниматься самому').count(),0);
     assert.equal(await button(page,'Хочу сам').count(),0);
-    await click(page,'Карта');
+    await click(page,'Коллекция');
+    await heading(page,'Моя коллекция');
+    assert.deepEqual(await tabsPosition(page, 'Коллекция'), dock);
+    await click(page,'На карту');
+    await page.setViewportSize({ width: 390, height: 844 });
     assert.equal(await button(page,'Повторить урок').count(),0);
     let calls = 0;
     await page.route('**/me/attempts/*/offline', async route => {
@@ -96,6 +116,11 @@ run(async makePage => {
     await click(page,'На карту');
     await page.setViewportSize({width:320,height:640});
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth),320);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const smallDock = await tabsPosition(page, 'Карта');
+    assert.ok(smallDock.bottom <= smallDock.viewport);
+    const repeatBottom = await button(page,'Повторить урок').evaluate(element => element.getBoundingClientRect().bottom);
+    assert.ok(repeatBottom <= smallDock.top, 'the sticky menu leaves room for the lesson button');
     await click(page,'Ар-Рахман — Пройдено');
     await heading(page,'Моя коллекция');
     await click(page,'На карту');

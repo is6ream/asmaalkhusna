@@ -89,7 +89,7 @@ module.exports = function verifyGuest(platform) {
       assert.equal(await people.isChecked(),true);
       await child.getByRole('radio', { name: 'Сад после дождя' }).check();
       await people.uncheck();
-      assert.equal(await child.locator('.child-world-garden img').getAttribute('src'),'/art/garden-off-lesson.jpg');
+      assert.equal(await child.locator('.child-world-garden img').getAttribute('src'),'/art/theme-garden-off-400.webp');
       await people.check();
       await world.check();
       await click(child,'Начать путешествие');

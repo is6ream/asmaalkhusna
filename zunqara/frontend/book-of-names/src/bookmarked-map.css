@@ -152,5 +152,4 @@
 .bookmark-map-lesson .primary[data-reward=false] svg:first-child { fill: currentColor; }
 .bookmark-map-lesson .primary svg:last-child { position: absolute; right: 12px; width: 14px; }
 .bookmark-map-content > .notice, .bookmark-map-content > .offline-status { margin-top: 12px; }
-.phone[data-bookmarked-map] .collection-tabs { margin: auto 14px 16px; }
 .phone[data-bookmarked-map] .bookmark-map-content { padding-bottom: 20px; }

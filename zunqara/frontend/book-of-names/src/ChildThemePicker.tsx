@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react';
-import { asset, themeGuides, themeNames, type Theme, type ThemePreference } from './lesson-scenes';
+import { themeGuides, themeNames, type Theme, type ThemePreference } from './lesson-scenes';
 import { Header, Icon, Notice } from './ui';
 import './child-theme-picker.css';
 
 const themes: Theme[] = ['paper', 'garden'];
+const previewWidths = [200, 400, 600];
 
 export function ChildThemePicker({ value, onChange, onBack, onContinue, busy, error }: {
   value: ThemePreference; onChange: (value: ThemePreference) => void; busy: boolean; error: string;
@@ -22,11 +23,13 @@ export function ChildThemePicker({ value, onChange, onBack, onContinue, busy, er
       <fieldset className="child-setup-worlds" aria-label="Тема детского режима" disabled={busy}>
         {themes.map(theme => {
           const selected = value.theme === theme;
+          const preview = `/art/theme-${theme}-${value.people ? 'on' : 'off'}`;
           return <label className={`child-world child-world-${theme}`} key={theme}>
             <input type="radio" name="child-world" checked={selected} aria-label={themeNames[theme]}
               onChange={() => onChange({ ...value, theme })} />
-            <img className="child-world-art" data-portrait={value.people || undefined}
-              src={value.people ? '/art/theme-' + theme + '.webp' : asset({ theme, people: false }, 'lesson')} alt="" />
+            <img className="child-world-art" src={`${preview}-400.webp`}
+              srcSet={previewWidths.map(width => `${preview}-${width}.webp ${width}w`).join(', ')}
+              sizes="(min-width: 448px) 193px, calc(45vw - 9.5px)" alt="" />
             <span className="child-world-mark" aria-hidden="true">{selected && <Icon name="check" />}</span>
             <span className="child-world-copy">
               <strong>{themeNames[theme]}</strong>

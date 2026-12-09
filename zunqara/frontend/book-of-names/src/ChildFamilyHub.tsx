@@ -5,6 +5,7 @@ import { serviceNames, type ServiceRun } from './family-types';
 import { asset, type ThemePreference } from './lesson-scenes';
 import { Audio, Icon, Notice, useResource } from './ui';
 import { familyActivity, type FamilyKind } from './FamilyActivity';
+import { ChildTabs } from './ChildTabs';
 import './child-family.css';
 
 export type FamilyView = {
@@ -94,8 +95,7 @@ export function ChildFamilyHub({ api, view, entry, runs, open, busy, onError, lo
       </> : loaded && latest.result && <div className="fh-preview"><p>Новых писем пока нет. Здесь появятся задания от семьи.</p></div>}
     </>}
     {error && <Notice message={error} retry={() => { refreshProfile(); refreshEntry(); }} />}
-    <nav className="fh-nav" aria-label="Детские разделы"><button onClick={view.map}><Icon name="map" />Карта</button>
-      <button onClick={mailbox} aria-current={view.page === 'tasks' ? 'page' : undefined}><Icon name="mail" />Письма</button>
-      <button onClick={view.collection}><Icon name="bookmark" />Коллекция</button></nav>
+    <ChildTabs current={view.page === 'tasks' ? 'tasks' : undefined}
+      onMap={view.map} onMail={mailbox} onCollection={view.collection} />
   </div>;
 }

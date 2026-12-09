@@ -9,6 +9,7 @@ import { BookmarkedMap, bookmarksArtwork } from './BookmarkedMap';
 import { AutoDownloadSetting } from './offline/automatic';
 import { useOfflineLesson, usePrepareAttempt } from './offline/useOfflineLesson';
 import { ChildServices } from './ChildServices';
+import { ChildTabs } from './ChildTabs';
 import { surroundings, type PlatformTheme } from './platform-theme';
 import type { ProfileStyle } from './account-types';
 import { useNamesAppearance } from './useNamesAppearance';
@@ -170,7 +171,6 @@ export function Learner({ api, profile, device, onError, logout, openProfile, in
     window.scrollTo(0, 0);
     setFamilyPage(page);
   };
-  const familyButton = <button className="plain" onClick={() => openFamily('tasks')}><Icon name="mail" />Письма</button>;
   const back = screen === 'map' || collection ? undefined : () => {
     if (screen === 'story') show('lesson');
     else if (screen === 'home') show('reward');
@@ -225,7 +225,6 @@ export function Learner({ api, profile, device, onError, logout, openProfile, in
       onLesson={() => openNext(cachedEntry)} onCollection={() => show('collection')} onLocked={() => show('locked')}
       onRepeat={trailStep === 'reward' && offline.online ? () => void begin(firstLesson.lesson, null) : undefined}
       onProfile={() => openFamily('profile')}
-      family={familyButton}
       menu={<>
         <button className="plain" onClick={() => setSettings(true)}>Настройки</button>
       </>}>
@@ -368,11 +367,6 @@ export function Learner({ api, profile, device, onError, logout, openProfile, in
             <p>Первый значок появится после урока «Ар-Рахман».</p>
           </div>}
         </div>
-        <nav className="collection-tabs" aria-label="Детские разделы">
-          <button className="plain" aria-label="На карту" onClick={() => show('map')}><Icon name="map" />Карта</button>
-          {familyButton}
-          <span aria-current="page"><Icon name="bookmark" />Коллекция</span>
-        </nav>
       </div>}
       {screen === 'locked' && <div className="screen stack">
         <img className="illustration" src={picture('map')} alt="" /><h1>Ар-Рахим</h1><p>Урок пока готовится.</p>
@@ -386,6 +380,8 @@ export function Learner({ api, profile, device, onError, logout, openProfile, in
       </div>}
       {!action.busy && !action.error && feedback && screen === 'thanks' && <p role="status" className="note">{feedback}</p>}
     </>}
+    {(mapReady || collection) && <ChildTabs current={collection ? 'collection' : 'map'}
+      onMap={() => show('map')} onMail={() => openFamily('tasks')} onCollection={() => show('collection')} />}
   </main>;
 }
 

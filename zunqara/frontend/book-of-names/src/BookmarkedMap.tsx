@@ -5,7 +5,7 @@ import './bookmarked-map.css';
 
 export const bookmarksArtwork = '/art/paper-bookmarks.webp';
 
-export function BookmarkedMap({ title, arabic, sprout, learned, step, busy, hasAssignment, menu, family,
+export function BookmarkedMap({ title, arabic, sprout, learned, step, busy, hasAssignment, menu,
   children, onLesson, onCollection, onLocked, onProfile, onRepeat }: Omit<NamesMapProps, 'artwork'>) {
   const menuId = useId();
   const { label, status } = mapSteps[step];
@@ -61,11 +61,6 @@ export function BookmarkedMap({ title, arabic, sprout, learned, step, busy, hasA
       </section>
       {children}
     </div>
-    <nav className="collection-tabs" aria-label="Детские разделы">
-      <span aria-current="page"><Icon name="map" />Карта</span>
-      {family}
-      <button className="plain" onClick={onCollection}><Icon name="bookmark" />Коллекция</button>
-    </nav>
   </>;
 }
 

@@ -12,12 +12,12 @@ export const mapSteps = {
 
 export type NamesMapProps = {
   title: string; arabic: string; artwork: string; sprout: string; learned: boolean;
-  step: keyof typeof mapSteps; busy: boolean; hasAssignment: boolean; menu: ReactNode; family: ReactNode; children: ReactNode;
+  step: keyof typeof mapSteps; busy: boolean; hasAssignment: boolean; menu: ReactNode; children: ReactNode;
   onLesson: () => void; onCollection: () => void; onLocked: () => void; onProfile: () => void; onRepeat?: () => void;
 };
 
 export function SunnyTrail({ title, arabic, artwork, sprout, learned, step, busy, hasAssignment,
-  menu, family, children, onLesson, onCollection, onLocked, onProfile, onRepeat }: NamesMapProps) {
+  menu, children, onLesson, onCollection, onLocked, onProfile, onRepeat }: NamesMapProps) {
   const menuId = useId();
   const { label, status } = mapSteps[step];
   const open = step === 'reward' ? onCollection : onLesson;
@@ -64,10 +64,5 @@ export function SunnyTrail({ title, arabic, artwork, sprout, learned, step, busy
       </section>
       {children}
     </div>
-    <nav className="collection-tabs" aria-label="Детские разделы">
-      <span aria-current="page"><Icon name="map" />Карта</span>
-      {family}
-      <button className="plain" onClick={onCollection}><Icon name="bookmark" />Коллекция</button>
-    </nav>
   </>;
 }

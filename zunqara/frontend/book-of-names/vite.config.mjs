@@ -9,9 +9,10 @@ function offlineWorker(platform, identity) {
     apply: 'build',
     generateBundle(_options, bundle) {
       const artwork = readdirSync(new URL('public/art/', root))
-        .filter(name => /^(?:(?:paper|garden)-(?:on|off)-|adult-).+\.jpg$/.test(name) || name.endsWith('.ttf'))
+        .filter(name => /^(?:(?:paper|garden)-(?:on|off)-|adult-).+\.jpg$/.test(name) ||
+          /^theme-(?:paper|garden)-(?:on|off)-\d+\.webp$/.test(name) || name.endsWith('.ttf'))
         .sort();
-      artwork.push('garden-sunny-trail.webp', 'paper-bookmarks.webp', 'theme-paper.webp', 'theme-garden.webp');
+      artwork.push('garden-sunny-trail.webp', 'paper-bookmarks.webp');
       artwork.push(...readdirSync(new URL('public/art/play/', root)).sort().map(file => 'play/' + file));
       artwork.push(...readdirSync(new URL('public/art/rewards/', root)).sort().map(file => 'rewards/' + file));
       if (platform) {
