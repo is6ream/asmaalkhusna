@@ -18,6 +18,7 @@ import { ChildThemePicker } from './ChildThemePicker';
 import type { ThemePreference } from './lesson-scenes';
 import { readNamesAppearance, rememberNamesAppearance } from './useNamesAppearance';
 import './styles.css';
+import './child-typography.css';
 import './raised-actions.css';
 
 const search = new URLSearchParams(location.search);
