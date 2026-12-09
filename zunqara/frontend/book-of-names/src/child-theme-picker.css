@@ -1,11 +1,11 @@
-.child-setup-paper {
+.phone.child-setup-paper {
   --page: #faf4ed;
   --edge: #e6d8d1;
   --ink: #382944;
   --muted: #614f66;
   --accent: #6e3981;
 }
-.child-setup-garden {
+.phone.child-setup-garden {
   --page: #f3f5e9;
   --edge: #dce5ca;
   --ink: #233821;
