@@ -263,11 +263,11 @@ module.exports = function verifyGuest(platform) {
       await text(freshAdult,'Активный курс · Арабские буквы');
       await click(freshAdult,'Дать задание');
 
-      await click(freshAdult,'Назначить Алиф и ба');
+      await click(freshAdult,'Отправить письмо');
       await text(freshAdult,'Назначено');
       await child.goto(origin + '?mode=child');
       await heading(child,'Путь по буквам');
-      await button(child,'К заданию · Алиф и ба').waitFor();
+      await button(child,'Начать задание · Алиф и ба').waitFor();
     } else {
       const catalog = await get(freshAdult,'/me/adult/names');
       assert.equal(catalog.items[0].status,'started');
