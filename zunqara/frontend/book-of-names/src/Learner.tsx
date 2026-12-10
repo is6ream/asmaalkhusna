@@ -10,7 +10,7 @@ import { AutoDownloadSetting } from './offline/automatic';
 import { useOfflineLesson, usePrepareAttempt } from './offline/useOfflineLesson';
 import { ChildServices } from './ChildServices';
 import { ChildTabs } from './ChildTabs';
-import { surroundings, type PlatformTheme } from './platform-theme';
+import type { PlatformTheme } from './platform-theme';
 import type { ProfileStyle } from './account-types';
 import { useNamesAppearance } from './useNamesAppearance';
 import './collection.css';
@@ -20,7 +20,7 @@ type Screen = 'map' | 'task' | 'lesson' | 'story' | 'gift' | 'found' | 'findings
   'review' | 'pending' | 'reward' | 'collection' | 'locked' | 'home';
 type Props = { api: Api; profile: string; device: string; onError: (error: unknown) => void; logout: () => void;
   openProfile: (style: ProfileStyle, section?: import('./account-types').ProfileSection) => void;
-  initialAppearance?: ThemePreference; platformTheme?: PlatformTheme; onPlatformTheme?: (theme: PlatformTheme) => void };
+  initialAppearance?: ThemePreference; platformTheme?: PlatformTheme };
 const title = 'Ар-Рахман';
 const arabic = 'الرَّحْمَٰنُ';
 const sproutImage = '/art/rewards/first-sprout.webp';
@@ -35,7 +35,7 @@ function stepScreen(attempt: Attempt): Screen {
   return attempt.currentStep?.id === 'thanks' ? 'findings' : 'gift';
 }
 
-export function Learner({ api, profile, device, onError, logout, openProfile, initialAppearance, platformTheme, onPlatformTheme }: Props) {
+export function Learner({ api, profile, device, onError, logout, openProfile, initialAppearance, platformTheme }: Props) {
   const entry = useResource(api.entry, onError);
   const offline = useOfflineLesson(api, profile, device, onError);
   const action = useAction(onError);
@@ -206,7 +206,7 @@ export function Learner({ api, profile, device, onError, logout, openProfile, in
     <Header title={familyPage === 'profile' ? 'Мой профиль' : 'Мои письма'} back={() => setFamilyPage(undefined)} />
     <div className="screen stack">{error}
       <ChildServices api={api} entry={cachedEntry ?? { plan: { activeCourse: null, version: 0, selection: 'none' }, assignments: [], progress: null, nextAction: null }}
-        onError={onError} onBack={() => show('map')} familyView={{ page: familyPage, appearance: preference, onPage: openFamily,
+        onError={onError} familyView={{ page: familyPage, appearance: preference, onPage: openFamily,
           account: section => openProfile(preference.theme, section), map: () => show('map'), collection: () => show('collection'),
           lesson: (lesson, assignment) => {
             if (active?.assignmentId === assignment.id) { show(active.version === 1 ? 'lesson' : stepScreen(active)); return; }
@@ -238,8 +238,8 @@ export function Learner({ api, profile, device, onError, logout, openProfile, in
       {error}
     </Map> : header}
     {settings ? <div className="screen stack">
-      <h1>Оформление</h1>
-      <fieldset className="theme-picker"><legend>Тема</legend>
+      <h1>{platformTheme ? 'Настройки курса' : 'Оформление'}</h1>
+      <fieldset className="theme-picker"><legend>{platformTheme ? 'Тема курса «Имена Аллаха»' : 'Тема'}</legend>
         {Object.entries(themeNames).map(([theme, name]) =>
           <button key={theme} aria-pressed={preference.theme === theme} onClick={() => appearance({ ...preference, theme: theme as Theme })}>
             <img src={theme === 'paper' ? bookmarksArtwork : asset({ ...preference, theme: 'garden' }, 'map')} alt="" />
@@ -252,10 +252,6 @@ export function Learner({ api, profile, device, onError, logout, openProfile, in
       </label>
       {guide && <p className="muted">С тобой в этой теме — {guide}.</p>}
       <AutoDownloadSetting />
-      {platformTheme && onPlatformTheme && <fieldset className="theme-picker"><legend>Тема платформы</legend>
-        {(Object.keys(surroundings) as PlatformTheme[]).map(theme => <button key={theme} aria-pressed={theme === platformTheme}
-          onClick={() => onPlatformTheme(theme)}>{surroundings[theme]}</button>)}
-      </fieldset>}
       <button className="primary bottom" onClick={() => setSettings(false)}>Вернуться</button>
       <button className="plain" onClick={logout}>Выйти из детского режима</button>
     </div> : <>

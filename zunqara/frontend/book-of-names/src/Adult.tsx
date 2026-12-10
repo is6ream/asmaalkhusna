@@ -366,7 +366,7 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
         <AdultRow icon="star" label="Избранные имена" onClick={() => navigate('favorites')} />
         <AdultRow icon="headphones" label="Аудиотека" onClick={() => navigate('audio-library')} />
         <AdultRow icon="person" label="Моя семья" detail="Задания и отчёты детей" onClick={() => void action.run(toParentAsync)} />
-        <AdultRow icon="home" label="Сменить режим" onClick={() => void action.run(async () => { switchMode(); })} />
+        <AdultRow icon="home" label={__PLATFORM__ ? 'На главную платформы' : 'Сменить режим'} onClick={() => void action.run(async () => { switchMode(); })} />
         <button className="azure-inline" onClick={logout}>Выйти</button>
       </> : <>
         {completed.map(item => <AdultRow key={item.nameCode} icon="check" label={item.title} detail="Изучено · можно повторить"

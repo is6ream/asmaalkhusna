@@ -39,7 +39,7 @@ export function ExerciseStep({ attempt, letter, picked, choose, send, reveal, bu
     </div>
     {(feedback || attempt.shownHint) && <div className="panel" role="status">{feedback || attempt.shownHint}</div>}
     {error && <Notice message={error} />}
-    <button className="primary bottom" disabled={busy || !picked} onClick={send}>Проверить</button>
+    <button className={letter ? 'primary' : 'primary bottom'} disabled={busy || !picked} onClick={send}>Проверить</button>
     {step.hintAvailable && <button className="secondary" disabled={busy} onClick={reveal}>Подсказка</button>}
   </>;
 }

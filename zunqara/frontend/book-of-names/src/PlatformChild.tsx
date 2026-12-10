@@ -38,7 +38,7 @@ export function PlatformChild(props: Props) {
   const selected = entry.result ?? last ?? cached;
   const course = selected?.plan.activeCourse?.code;
   if (course === 'letters' && selected) return <Letters {...props} entry={selected} refresh={entry.refresh} />;
-  if (course === 'names') return <Learner {...props} platformTheme={props.theme} onPlatformTheme={props.onTheme} />;
+  if (course === 'names') return <Learner {...props} platformTheme={props.theme} />;
   return <main className="phone platform">
     <Header title="Zungara" />
     <div className="screen stack">
@@ -46,8 +46,9 @@ export function PlatformChild(props: Props) {
       {selected ? <p>Попроси родителя выбрать курс для твоего профиля.</p> :
         entry.error ? <Notice message={navigator.onLine ? entry.error : 'Для первого открытия курса подключись к интернету.'} retry={entry.refresh} />
           : <p role="status">Открываем твой курс…</p>}
-      {selected && <button className="secondary" onClick={() => props.openProfile('platform')}>Мой профиль</button>}
-      <button className="secondary bottom" onClick={props.logout}>Выйти</button>
+      {selected && <button className="primary" onClick={() => props.openProfile('platform', 'family')}>Моя семья и QR-код</button>}
+      {selected && <button className="secondary" onClick={() => props.openProfile('platform', 'account')}>Для взрослых</button>}
+      <button className="plain" onClick={props.logout}>Выйти из детского режима</button>
     </div>
   </main>;
 }

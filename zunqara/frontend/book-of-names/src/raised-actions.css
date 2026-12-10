@@ -16,7 +16,13 @@
   --action-label: #fff;
 }
 
-:is(.learner .primary, .learner .collection-content .sound button, .azure-cover-cta):not(:disabled) {
+:is(.letters, .platform-hub) {
+  --action-face: var(--accent);
+  --action-edge: color-mix(in srgb, var(--accent) 74%, var(--page));
+  --action-label: var(--on-accent);
+}
+
+:is(:is(.learner, .letters, .platform-hub) .primary, .learner .collection-content .sound button, .azure-cover-cta):not(:disabled) {
   --action-depth: 4px;
   --action-press: 0px;
   position: relative;
@@ -30,8 +36,8 @@
   transition: padding-block 100ms ease-out;
 }
 
-:is(.learner .primary, .learner .collection-content .sound button, .azure-cover-cta):not(:disabled)::before,
-:is(.learner .primary, .learner .collection-content .sound button, .azure-cover-cta):not(:disabled)::after {
+:is(:is(.learner, .letters, .platform-hub) .primary, .learner .collection-content .sound button, .azure-cover-cta):not(:disabled)::before,
+:is(:is(.learner, .letters, .platform-hub) .primary, .learner .collection-content .sound button, .azure-cover-cta):not(:disabled)::after {
   content: '';
   position: absolute;
   inset-inline: -1px;
@@ -40,25 +46,25 @@
   pointer-events: none;
 }
 
-:is(.learner .primary, .learner .collection-content .sound button, .azure-cover-cta):not(:disabled)::before {
+:is(:is(.learner, .letters, .platform-hub) .primary, .learner .collection-content .sound button, .azure-cover-cta):not(:disabled)::before {
   inset-block: var(--action-depth) -1px;
   background: var(--action-edge);
 }
 
-:is(.learner .primary, .learner .collection-content .sound button, .azure-cover-cta):not(:disabled)::after {
+:is(:is(.learner, .letters, .platform-hub) .primary, .learner .collection-content .sound button, .azure-cover-cta):not(:disabled)::after {
   inset-block: calc(var(--action-press) - 1px) calc(var(--action-depth) - var(--action-press) - 1px);
   background: var(--action-face);
   transition: inset-block 100ms ease-out;
 }
 
-:is(.learner .primary, .learner .collection-content .sound button, .azure-cover-cta):not(:disabled):active {
+:is(:is(.learner, .letters, .platform-hub) .primary, .learner .collection-content .sound button, .azure-cover-cta):not(:disabled):active {
   --action-press: var(--action-depth);
   filter: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(.learner .primary, .learner .collection-content .sound button, .azure-cover-cta):not(:disabled),
-  :is(.learner .primary, .learner .collection-content .sound button, .azure-cover-cta):not(:disabled)::after {
+  :is(:is(.learner, .letters, .platform-hub) .primary, .learner .collection-content .sound button, .azure-cover-cta):not(:disabled),
+  :is(:is(.learner, .letters, .platform-hub) .primary, .learner .collection-content .sound button, .azure-cover-cta):not(:disabled)::after {
     transition: none;
   }
 }

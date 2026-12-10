@@ -114,7 +114,7 @@ export function Account({ api, mode, appearance, section, onError, signedIn, clo
   }
 
   const linkDisabled = action.busy || !result;
-  const guardian = !__PLATFORM__ && child && section === 'account' && view === 'profile';
+  const guardian = child && section === 'account' && view === 'profile';
   return <main className={`phone account-screen ${appearance ?? (__PLATFORM__ ? 'platform' : '')}${guardian ? ' account-guardian' : ''}`}>
     <Header title={__PLATFORM__ ? 'Zungara' : 'Книга имён'} back={view === 'profile' ? close : () => show('profile')} />
     <div className="screen stack">

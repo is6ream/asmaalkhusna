@@ -10,6 +10,7 @@ import { AdultHeader, AdultTitle } from './AdultLayout';
 import { Header, Icon, Notice, useAction } from './ui';
 import { PlatformHub } from './PlatformHub';
 import { PlatformChild } from './PlatformChild';
+import { PlatformThemePicker } from './PlatformThemePicker';
 import { platformArt, surroundings, usePlatformTheme } from './platform-theme';
 import type { AdultEntry } from './adult-types';
 import type { ProfileStyle } from './account-types';
@@ -134,7 +135,7 @@ function App() {
   const profileButton = () => showAccount();
   const ChildApp = __PLATFORM__ ? PlatformChild : Learner;
   const screen = mode === 'platform' ? <PlatformHub api={api} theme={theme} onTheme={chooseTheme}
-    onError={checkSession} logout={exit} openProfile={profileButton} openAdult={section => chooseMode('adult', section)}
+    onError={checkSession} openProfile={profileButton} openAdult={section => chooseMode('adult', section)}
     openFamily={() => chooseMode('parent')} /> :
     mode === 'adult' ? <Adult key={session.learnerId} api={api} learnerId={session.learnerId} onError={checkSession}
       initialSection={adultEntry} guest={Boolean(guest)} logout={exit} openAccount={profileButton} toParent={() => chooseMode('parent')}
@@ -202,19 +203,15 @@ function Access({ mode, form, expired, onMode, onSignedIn, onEnter, theme, onThe
           <small id="guest-adult-details">{__PLATFORM__ ? 'Курсы и личные занятия' : 'Изучение имён в своём темпе'}</small></span>
         <Icon name="next" />
       </button>
-      {__PLATFORM__ && <button className="plain" disabled={action.busy} onClick={() => enter('parent')}>Я родитель</button>}
       {action.error && <Notice message={action.error} />}
     </div>
   </main>;
-  if (!mode && __PLATFORM__) return <main className="phone platform">
+  if (!mode && __PLATFORM__) return <main className="phone platform platform-entry">
     <Header title="Zungara" />
     <div className="screen stack">
       <div className="platform-hero"><img src={platformArt(theme + '.webp')} alt="" />
         <div className="platform-hero-copy"><h1>{surroundings[theme]}</h1></div></div>
-      <fieldset className="panel pair"><legend>Тема платформы</legend>
-        <button className="secondary" aria-pressed={theme === 'campus'} onClick={() => onTheme('campus')}>Кампус</button>
-        <button className="secondary" aria-pressed={theme === 'library'} onClick={() => onTheme('library')}>Библиотека</button>
-      </fieldset>
+      <PlatformThemePicker theme={theme} choose={onTheme} />
       <button className="primary bottom" onClick={() => setChoosingMode(true)}>Продолжить без аккаунта</button>
     </div>
   </main>;

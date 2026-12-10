@@ -13,11 +13,12 @@
 }
 
 .learner,
+.letters,
 .child-setup {
   font-family: Nunito, system-ui, sans-serif;
 }
 
-.phone.learner :is(h1, h2),
+.phone:is(.learner, .letters) :is(h1, h2),
 .learner .bookmark-map-stop-label strong,
 .learner .family-peek strong,
 .child-setup h1 {

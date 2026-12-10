@@ -11,6 +11,9 @@ async function phase(page, failFirst = false) {
     if (failFirst && index === 0) {
       const wrong = step.choices.findIndex(choice => choice.id !== step.correct);
       await page.locator('.letter-option').nth(wrong).click();
+      await click(page,'Настройки');
+      await click(page,'Готово');
+      assert.equal(await page.locator('.letter-option').nth(wrong).getAttribute('aria-pressed'),'true');
       const answered = page.waitForResponse(async response => {
         if (!response.ok() || !/\/(actions|sync)$/.test(response.url())) return false;
         const body = await response.json();
@@ -37,7 +40,7 @@ run(async makePage => {
   await screenshot(parent, 'Кампус — главная.png');
   await click(parent, 'Настройки платформы');
   await click(parent, 'Библиотека');
-  await click(parent, 'Настройки платформы');
+  await click(parent, 'Готово');
   await heading(parent, 'Библиотека');
   await screenshot(parent, 'Библиотека — главная.png');
   await click(parent, 'Курсы');
@@ -54,7 +57,7 @@ run(async makePage => {
   await heading(parent, 'Арабские буквы');
   await parent.locator('.course-program-row').nth(13).waitFor();
   assert.equal(await parent.locator('.course-program-row').count(), 14);
-  await click(parent, 'К заданиям семьи');
+  await click(parent, 'Добавить ребёнка в семейном кабинете');
   await click(parent, 'Создать семью');
   for (const name of ['Юсуф','Алия']) await addChild(parent, name);
 
@@ -63,13 +66,21 @@ run(async makePage => {
   await text(parent, 'Активный курс · Арабские буквы');
   await click(parent,'Дать задание');
 
-  await click(parent, 'Назначить Алиф и ба');
+  await click(parent, 'Отправить письмо');
   await text(parent, 'Назначено');
   await pair(parent, campus);
   await heading(campus, 'Путь по буквам');
   assert.equal(await button(campus, 'Каталог курсов').count(),0);
+  await campus.getByText('Все пары букв',{exact:true}).click();
   assert.ok(await button(campus, /02 · Та и са/).isDisabled());
-  await click(campus, /К заданию · Алиф и ба/);
+  const nav = campus.getByRole('navigation',{name:'Детские разделы'});
+  const dock = await nav.boundingBox();
+  await campus.evaluate(() => window.scrollTo(0,document.documentElement.scrollHeight));
+  assert.deepEqual(await nav.boundingBox(),dock);
+  await click(campus, 'Письма');
+  await heading(campus, 'Письма от семьи');
+  await heading(campus, 'Алиф и ба');
+  await screenshot(campus, 'Кампус — письмо с заданием.png');
   await click(campus, 'Начать урок');
   await phase(campus, true);
   await screenshot(campus, 'Кампус — награда.png');
@@ -101,16 +112,15 @@ run(async makePage => {
   await text(parent,'Активный курс · Арабские буквы');
   await click(parent,'Дать задание');
 
-  await click(parent,'Назначить Алиф и ба');
+  await click(parent,'Отправить письмо');
   await pair(parent,library);
   await heading(library,'Путь по буквам');
   await click(library,'Настройки');
   await click(library,'Библиотека');
-  await click(library,'Вернуться');
+  await click(library,'Готово');
   await heading(library,'Полка арабских букв');
   assert.equal(await library.getByAltText('Новая закладка на полке').count(),0);
-  await click(library,/К заданию · Алиф и ба/);
-  await click(library,'Начать урок');
+  await click(library,/Начать задание · Алиф и ба/);
   assert.equal(await button(library,'Скачать урок для офлайна').count(),0);
   await text(library,'Урок скачан.');
   const entry = await get(library,'/me/learning-entry');

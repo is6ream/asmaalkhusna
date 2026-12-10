@@ -1,9 +1,9 @@
-.phone.learner:has(.child-tabs) {
+.phone:is(.learner, .letters):has(.child-tabs) {
   --child-tabs-inset: max(env(safe-area-inset-bottom, 0px), var(--tg-content-safe-area-inset-bottom, 0px));
   --child-tabs-clearance: calc(86px + var(--child-tabs-inset));
   padding-bottom: var(--child-tabs-clearance);
 }
-.phone.learner:has(.child-tabs) > .screen {
+.phone:is(.learner, .letters):has(.child-tabs) > .screen {
   min-height: calc(100dvh - 66px - var(--child-tabs-clearance));
 }
 .child-tabs {

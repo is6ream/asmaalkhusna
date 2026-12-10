@@ -17,6 +17,7 @@ run(async makePage => {
   await login(parent, 'parent');
   await click(parent,'Создать семью');
   await addChild(parent,'Алия');
+  await parent.getByText('Профиль и устройства ребёнка',{exact:true}).click();
   await click(parent,'Редактировать профиль');
   await label(parent,'Возраст').selectOption('3-5');
   await label(parent,'Аватар').selectOption('flower');
@@ -51,12 +52,12 @@ run(async makePage => {
   await text(child,'С тобой в этой теме — Адам.');
   await click(child,'Вернуться');
   await click(parent,'Дать задание');
-  await heading(parent,'Задание для ребёнка');
-  await parent.getByRole('radio',{name:'Аудиоистория'}).check();
+  await heading(parent,'Новое письмо');
+  await label(parent,'Тип задания').selectOption('audio');
   assert.equal(await parent.getByText('Письмо отправлено · Алия.',{exact:true}).count(), 0);
   await screenshot(parent,'Назначение дела.png');
-  await click(parent,'Назначить задание');
-  await text(parent,'Задание назначено · Алия.');
+  await click(parent,'Отправить письмо');
+  await text(parent,'Письмо отправлено · Алия.');
   await text(child,'Урок 1 · Задание от родителя');
   await button(child,'Ар-Рахман — От родителя').waitFor();
   await click(child,'Меню сада');
@@ -129,7 +130,7 @@ run(async makePage => {
   await label(parent,'Тип задания').selectOption('home');
   await click(parent,'Мы поговорили');
   await text(parent,'Семейная практика подтверждена.');
-  await click(parent,'Вернуться в дневник');
+  await click(parent,'Назад');
 
   await childActivity(child,'Повторение');
   for (let index = 0; index < 6; index += 1) {
@@ -183,7 +184,7 @@ run(async makePage => {
   await get(stranger,'/children/' + profile.id + '/reports/week',404);
   await get(stranger,'/children/' + profile.id + '/devices',404);
   await stranger.goto(origin+'?mode=platform');
-  for (const [service, title] of [['Цитатник','Цитатник'],['Аудиотека','Аудиотека'],['Повторение','Мой календарь']]) {
+  for (const [service, title] of [['Цитатник','Цитатник'],['Аудиотека','Аудиотека'],['Календарь повторений','Мой календарь']]) {
     await click(stranger,service);
     if (service === 'Цитатник') {
       await heading(stranger,'Как к вам обращаться?');
@@ -194,9 +195,11 @@ run(async makePage => {
     await stranger.reload();
     await heading(stranger,title);
     await click(stranger,'Личный профиль');
-    await click(stranger,'Сменить режим');
+    await click(stranger,'На главную платформы');
     await heading(stranger,'Кампус знаний');
   }
+  const childSettings = parent.locator('.parent-child-settings');
+  if (await childSettings.getAttribute('open') === null) await childSettings.locator('summary').first().click();
   await parent.getByText('Подключённые устройства',{exact:true}).click();
   await click(parent,'Обновить список устройств');
   await click(parent,'Отозвать доступ');

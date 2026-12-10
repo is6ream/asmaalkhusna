@@ -3,20 +3,23 @@ import { ApiError, type Api, type Course } from './api';
 import { Header, Icon, Notice, useAction, useResource } from './ui';
 import { platformArt, surroundings, type PlatformTheme } from './platform-theme';
 import { NatureDemo } from './NatureDemo';
+import { PlatformThemePicker } from './PlatformThemePicker';
 import type { AdultEntry } from './adult-types';
 import './platform.css';
 
 type Destination = 'home' | 'courses' | 'services' | 'course' | 'nature';
 type Props = {
   api: Api; theme: PlatformTheme; onTheme: (theme: PlatformTheme) => void; onError: (error: unknown) => void;
-  openAdult: (section?: AdultEntry) => void; openFamily: () => void; logout: () => void; openProfile: () => void;
+  openAdult: (section?: AdultEntry) => void; openFamily: () => void; openProfile: () => void;
 };
 const descriptions: Record<string, { image: string; intro: string }> = {
   names: { image: 'names', intro: 'Изучайте имена Аллаха через объяснения, истории и задания.' },
   letters: { image: 'letters', intro: 'Узнавайте арабские буквы по звучанию, написанию и месту в слове.' },
 };
+const plurals = new Intl.PluralRules('ru');
+const lessonUnits: Partial<Record<Intl.LDMLPluralRule, string>> = { one: 'урок', few: 'урока' };
 
-export function PlatformHub({ api, theme, onTheme, onError, openAdult, openFamily, logout, openProfile }: Props) {
+export function PlatformHub({ api, theme, onTheme, onError, openAdult, openFamily, openProfile }: Props) {
   const data = useResource(api.courses, onError);
   const [screen, setScreen] = useState<Destination>('home');
   const [course, setCourse] = useState<Course>();
@@ -26,33 +29,29 @@ export function PlatformHub({ api, theme, onTheme, onError, openAdult, openFamil
     const details = descriptions[item.code];
     return <button key={item.courseId} type="button" className="platform-tile" onClick={() => { setCourse(item); select('course'); }}>
       <img src={platformArt((theme === 'library' ? 'spines-' : '') + (details?.image ?? 'letters') + '.jpg')} alt="" />
-      <span><strong>{item.title}</strong><small>{item.unitCount} {item.unitCount === 1 ? 'урок' : 'уроков'}</small></span><Icon name="next" />
+      <span><strong>{item.title}</strong><small>{item.unitCount} {lessonUnits[plurals.select(item.unitCount)] ?? 'уроков'}</small></span><Icon name="next" />
     </button>;
   }
   return <main className="phone platform platform-hub">
-    <Header title="Zungara" back={settings ? () => setSettings(false) : ['course', 'nature'].includes(screen) ? () => select('courses') : undefined}
-      end={<div className="account-header-actions">
+    <Header title={settings ? 'Настройки' : 'Zungara'} back={settings ? () => select(screen) : ['course', 'nature'].includes(screen) ? () => select('courses') : undefined}
+      end={!settings && <div className="account-header-actions">
         <button className="icon-button" aria-label="Мой профиль" onClick={openProfile}><Icon name="person" /></button>
         <button className="icon-button" aria-label="Настройки платформы" onClick={() => setSettings(value => !value)}><Icon name="settings" /></button>
       </div>} />
     <div className="platform-content stack">
       {settings ? <>
-        <h1>Настройки</h1>
-        <fieldset className="panel stack"><legend>Тема платформы</legend>
-          {(Object.keys(surroundings) as PlatformTheme[]).map(item => <button key={item}
-            className={theme === item ? 'primary' : 'secondary'} aria-pressed={theme === item} onClick={() => onTheme(item)}>
-            {surroundings[item]}</button>)}
-        </fieldset>
-        <button className="secondary" onClick={logout}>Выйти</button>
+        <h1>Оформление платформы</h1>
+        <PlatformThemePicker theme={theme} choose={onTheme} />
+        <button className="primary" onClick={() => select(screen)}>Готово</button>
       </> : screen === 'home' ? <>
         <div className="platform-hero">
           <img src={platformArt(theme + '.webp')} alt="" />
           <div className="platform-hero-copy"><h1>{surroundings[theme]}</h1>
             <button className="primary" onClick={() => select('courses')}>Выбрать курс <Icon name="next" /></button></div>
         </div>
-        <div className="section-heading"><h2>Курсы платформы</h2><button className="plain" onClick={() => select('courses')}>Все курсы</button></div>
+        <h2>Курсы</h2>
         <div className="platform-grid">{data.result?.map(courseTile)}</div>
-        <h2>Сервисы</h2><ServiceLinks openAdult={openAdult} openFamily={openFamily} openServices={() => select('services')} />
+        <h2>Быстрый доступ</h2><ServiceLinks openAdult={openAdult} />
       </> : screen === 'courses' ? <>
         <header className="page-title"><h1>Каталог курсов</h1><p>Выберите курс для себя или ребёнка.</p></header>
         <div className="platform-grid">{data.result?.map(courseTile)}</div>
@@ -64,30 +63,26 @@ export function PlatformHub({ api, theme, onTheme, onError, openAdult, openFamil
       </> : screen === 'nature' ? <NatureDemo onBack={() => select('courses')} /> :
         screen === 'course' && course ? <CourseDetail key={course.courseId} api={api} course={course} onError={onError}
         openAdult={openAdult} openFamily={openFamily} /> : <>
-        <header className="page-title"><h1>Сервисы</h1><p>Аудиозаписи, личные сохранения и семейные занятия.</p></header>
-        <ServiceLinks openAdult={openAdult} openFamily={openFamily} />
-        <div className="platform-card"><h2>Повторение и мир наград</h2><p>Ребёнок открывает их внутри курса после урока. Назначить занятие можно в семейном кабинете.</p>
-          <button className="secondary" onClick={openFamily}>Открыть семейный кабинет</button></div>
+        <header className="page-title"><h1>Сервисы</h1><p>Аудиозаписи, сохранённые цитаты и план повторений.</p></header>
+        <ServiceLinks openAdult={openAdult} />
       </>}
       {data.error && <Notice message={data.error} retry={data.refresh} />}
     </div>
-    <nav className="platform-nav" aria-label="Разделы платформы">
+    {!settings && <nav className="platform-nav" aria-label="Разделы платформы">
       <button aria-current={screen === 'home' && !settings ? 'page' : undefined} onClick={() => select('home')}><Icon name="home" />Главная</button>
       <button aria-current={['courses', 'course', 'nature'].includes(screen) && !settings ? 'page' : undefined} onClick={() => select('courses')}><Icon name="book" />Курсы</button>
       <button aria-current={screen === 'services' && !settings ? 'page' : undefined} onClick={() => select('services')}><Icon name="map" />Сервисы</button>
       <button onClick={openFamily}><Icon name="person" />Семья</button>
-    </nav>
+    </nav>}
   </main>;
 }
 
-function ServiceLinks({ openAdult, openFamily, openServices }: Pick<Props, 'openAdult' | 'openFamily'> & { openServices?: () => void }) {
+function ServiceLinks({ openAdult }: Pick<Props, 'openAdult'>) {
   return <div className="platform-grid platform-links">
     <button className="panel" onClick={() => openAdult('audio')}><Icon name="headphones" />Аудиотека</button>
     <button className="panel" onClick={() => openAdult()}><Icon name="book" />Мои занятия</button>
-    <button className="panel" onClick={() => openAdult('calendar')}><Icon name="calendar" />Повторение</button>
+    <button className="panel" onClick={() => openAdult('calendar')}><Icon name="calendar" />Календарь повторений</button>
     <button className="panel" onClick={() => openAdult('quotes')}><Icon name="bookmark" />Цитатник</button>
-    <button className="panel" onClick={openFamily}><Icon name="person" />Задания семьи</button>
-    {openServices && <button className="panel" onClick={openServices}><Icon name="map" />Все сервисы</button>}
   </div>;
 }
 
@@ -99,26 +94,29 @@ function CourseDetail({ api, course, onError, openAdult, openFamily }: Pick<Prop
   }, [api, course.releaseId]);
   const data = useResource(load, onError);
   const action = useAction(onError);
-  const [child, setChild] = useState('');
+  const [selectedChild, setChild] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const meta = descriptions[course.code];
+  const children = data.result?.children ?? [];
+  const child = children.find(item => item.id === selectedChild) ?? (children.length === 1 ? children[0] : undefined);
   return <>
     <h1>{course.title}</h1>
     <img className="platform-cover" src={platformArt((meta?.image ?? 'letters') + '.jpg')} alt="" />
     <p>{meta?.intro}</p>
-    {course.code === 'names' && <button className="primary" onClick={() => openAdult()}>Учиться самому</button>}
+    {course.code === 'names' && <button className="primary" onClick={() => openAdult()}>Открыть взрослый курс</button>}
     {data.result && <div className="panel stack">
       <h2>Выбрать для ребёнка</h2>
-      {data.result.children.length ? <>
-        <label className="field">Ребёнок<select aria-label="Ребёнок" value={child} onChange={event => {
+      {children.length ? <>
+        <label className="field">Ребёнок<select aria-label="Ребёнок" value={child?.id ?? ''} onChange={event => {
           setChild(event.currentTarget.value); setConfirmation('');
         }}><option value="" disabled>Выберите профиль</option>
-          {data.result.children.map(item => <option key={item.id} value={item.id}>{item.displayName}</option>)}
+          {children.map(item => <option key={item.id} value={item.id}>{item.displayName}</option>)}
         </select></label>
         <button className="primary" disabled={!child || action.busy} onClick={() => void action.run(async () => {
-          const fresh = await api.learningPlan(child);
+          if (!child) return;
+          const fresh = await api.learningPlan(child.id);
           if (fresh.activeCourse?.courseId !== course.courseId) {
-            try { await api.selectCourse(child, course.courseId, fresh.version); }
+            try { await api.selectCourse(child.id, course.courseId, fresh.version); }
             catch (error) {
               if (error instanceof ApiError && error.status === 409) {
                 throw new Error('Курс уже изменился в другой сессии. Проверьте выбор в семейном кабинете.');
@@ -126,10 +124,10 @@ function CourseDetail({ api, course, onError, openAdult, openFamily }: Pick<Prop
               throw error;
             }
           }
-          setConfirmation('При входе ребёнок откроет курс «' + course.title + '».');
-        })}>Выбрать курс</button>
+          setConfirmation('При входе ' + child.displayName + ' откроет курс «' + course.title + '».');
+        })}>Открывать этот курс при входе</button>
       </> : <p>Сначала добавьте ребёнка в семейном кабинете.</p>}
-      <button className="secondary" onClick={openFamily}>К заданиям семьи</button>
+      <button className="secondary" onClick={openFamily}>{children.length ? 'Перейти в семейный кабинет' : 'Добавить ребёнка в семейном кабинете'}</button>
       {confirmation && <p className="positive" role="status">{confirmation}</p>}
       {action.error && <Notice message={action.error} />}
     </div>}

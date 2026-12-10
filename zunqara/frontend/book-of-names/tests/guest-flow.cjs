@@ -101,13 +101,21 @@ module.exports = function verifyGuest(platform) {
     const adultAccount = credentials();
 
     await adult.goto(origin);
-    if (platform) await click(adult,'Библиотека');
+    if (platform) {
+      await adult.setViewportSize({width:320,height:500});
+      await click(adult,'Библиотека');
+      const start = await button(adult,'Продолжить без аккаунта').boundingBox();
+      assert.ok(start && start.y + start.height <= 500,'the guest entry fits on a short phone screen');
+      assert.equal(await adult.evaluate(() => document.documentElement.scrollWidth),320);
+      await screenshot(adult,'Платформа — вход 320×500.png');
+      await adult.setViewportSize({width:390,height:844});
+    }
     let guestRequests = 0;
     adult.on('request', request => { if (request.url().endsWith('/api/v1/sessions/guest')) guestRequests++; });
     await click(adult,'Продолжить без аккаунта');
     await heading(adult,'Выберите режим');
     await button(adult,'Детский режим').waitFor();
-    assert.equal(await button(adult,'Я родитель').count(), platform ? 1 : 0);
+    assert.equal(await button(adult,'Я родитель').count(), 0);
     assert.equal(guestRequests,0);
     await click(adult,'Назад');
     await click(adult,'Продолжить без аккаунта');
