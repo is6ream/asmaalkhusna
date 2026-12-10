@@ -53,13 +53,13 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
   useEffect(() => {
     void action.run(async () => {
       const [catalog, profile, quotes] = await Promise.all([api.adultCatalog(), api.adultProfile(), api.adultQuotes()]);
-      setCatalog(catalog);
-      setProfile(profile);
-      setQuotes(quotes);
       const current = catalog.items.find(item => item.status === 'started') ??
         catalog.items.find(item => item.status === 'available') ?? catalog.items.find(item => item.status === 'completed');
       const cached = await offline.read();
       if (current) setLesson(await api.adultLesson(current.nameCode, current.resumeRevisionId ?? undefined));
+      setCatalog(catalog);
+      setProfile(profile);
+      setQuotes(quotes);
       if (profile.displayName === 'Взрослый' && !guest) setPage('setup');
       else if (pendingFinish(cached)) setPage('pending');
       else if (landing) setPage(landing);

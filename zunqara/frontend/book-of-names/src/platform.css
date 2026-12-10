@@ -115,8 +115,10 @@
 .fh-platform .fh-envelope svg { fill: var(--soft); }
 @media (max-height: 650px) {
   .platform-hub .platform-hero { min-height: clamp(153px, 33dvh, 214px); }
-  .platform-entry .platform-hero { min-height: clamp(125px, 28dvh, 176px); }
+  .platform-entry .platform-hero { min-height: clamp(108px, 24dvh, 156px); }
   .platform-entry .screen { gap: 10px; padding-block-start: 12px; }
+  .platform-entry .platform-theme-picker img { height: clamp(49px, 12dvh, 72px); margin-block: 0; }
+  .platform-entry .platform-theme-picker button > span:last-child { padding: 8px; line-height: 1.22; }
   .letters .letters-content { padding-block-start: 13px; }
   .letters-exercise h1 { font-size: clamp(25px, 7.8vw, 33px); }
 }
