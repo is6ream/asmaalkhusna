@@ -8,6 +8,7 @@ export type AccountProfile = {
   displayName: string;
   ageBand: ChildInput['ageBand'] | null;
   namesTheme: import('./lesson-scenes').Theme | null;
+  namesPeopleAllowed: boolean;
   avatarKey: string;
   publicId: string | null;
   linked: boolean;
@@ -22,4 +23,6 @@ export type OutgoingLink = {
   expiresAt: string;
 };
 export type ProfileSection = 'family' | 'account';
+export type ChildAccountTabs = { map: () => void; mail: () => void; collection: () => void };
+export type OpenChildAccount = (style: ProfileStyle, section?: ProfileSection, tabs?: ChildAccountTabs) => void;
 export type ProfileStyle = 'paper' | 'garden' | 'platform';

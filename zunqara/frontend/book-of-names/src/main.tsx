@@ -4,7 +4,7 @@ import { openTelegramMiniApp } from './telegram';
 import { ApiError, apiFor, forgetGuest, readGuest, readSession, saveGuest, saveSession, signIn, startGuest,
   type Mode, type Session } from './api';
 import { Learner } from './Learner';
-import { Parent } from './Parent';
+import { Parent, type FamilyJump } from './Parent';
 import { Adult } from './Adult';
 import { AdultHeader, AdultTitle } from './AdultLayout';
 import { Header, Icon, Notice, useAction } from './ui';
@@ -12,9 +12,10 @@ import type { PlatformTab } from './PlatformTabs';
 import { PlatformHub } from './PlatformHub';
 import { PlatformChild } from './PlatformChild';
 import { PlatformThemePicker } from './PlatformThemePicker';
+import { LibraryHeader, libraryArt } from './LibraryShell';
 import { platformArt, surroundings, usePlatformTheme } from './platform-theme';
 import type { AdultEntry } from './adult-types';
-import type { ProfileStyle } from './account-types';
+import type { ChildAccountTabs, ProfileSection, ProfileStyle } from './account-types';
 import { Account, CredentialsFields, readCredentials } from './Account';
 import { ChildThemePicker } from './ChildThemePicker';
 import type { ThemePreference } from './lesson-scenes';
@@ -43,13 +44,15 @@ function App() {
   const [access, setAccess] = useState<AccessForm>(requestedAccess === 'login' || requestedAccess === 'pair' ? requestedAccess : null);
   const [adultEntry, setAdultEntry] = useState<AdultEntry | undefined>(
     requestedSection === 'audio' || requestedSection === 'quotes' || requestedSection === 'calendar' ||
-    (__PLATFORM__ && (requestedSection === 'home' || requestedSection === 'map')) ? requestedSection : undefined);
+    (__PLATFORM__ && (requestedSection === 'home' || requestedSection === 'map' || requestedSection === 'first' || requestedSection === 'profile')) ? requestedSection : undefined);
   const [platformTab, setPlatformTab] = useState<Exclude<PlatformTab, 'family'>>('home');
   const [theme, chooseTheme] = usePlatformTheme();
+  const [familyJump, setFamilyJump] = useState<FamilyJump>();
   const [expired, setExpired] = useState(false);
   const [showModePicker, setShowModePicker] = useState(false);
   const [startingAppearance, setStartingAppearance] = useState<{ profile: string; value: ThemePreference }>();
-  const [accountOpen, setAccountOpen] = useState<{ style?: ProfileStyle; section?: import('./account-types').ProfileSection }>();
+  const [accountOpen, setAccountOpen] = useState<{ style?: ProfileStyle; section?: ProfileSection;
+    view?: 'register' | 'login'; tabs?: ChildAccountTabs }>();
   const focusBeforeAccount = useRef<{ node: HTMLElement | null; scroll: number }>(null);
   const api = useMemo(() => session ? apiFor(session) : null, [session]);
   const guest = session && readGuest(session.mode)?.accessToken === session.accessToken;
@@ -103,18 +106,18 @@ function App() {
     setShowModePicker(false);
     chooseMode(next);
   }
-  function showAccount(style?: ProfileStyle, section?: import('./account-types').ProfileSection) {
+  function showAccount(style?: ProfileStyle, section?: ProfileSection, view?: 'register' | 'login', tabs?: ChildAccountTabs) {
     focusBeforeAccount.current = { node: document.activeElement as HTMLElement | null, scroll: window.scrollY };
     document.querySelectorAll('audio').forEach(audio => { if (!audio.paused) audio.pause(); });
     window.speechSynthesis?.cancel();
-    setAccountOpen({ style, section });
+    setAccountOpen({ style, section, view, tabs });
   }
-  function closeAccount() {
+  function closeAccount(restoreFocus = true) {
     setAccountOpen(undefined);
     window.dispatchEvent(new Event('family-account-closed'));
     requestAnimationFrame(() => {
       const previous = focusBeforeAccount.current;
-      if (!previous) return;
+      if (!previous || !restoreFocus) return;
       window.scrollTo(0, previous.scroll);
       previous.node?.focus({ preventScroll: true });
     });
@@ -138,27 +141,34 @@ function App() {
   }
   const exit = guest ? leave : logout;
   const profileButton = () => showAccount();
+  const openFamily = (jump?: FamilyJump) => { setFamilyJump(jump); chooseMode('parent'); };
   const ChildApp = __PLATFORM__ ? PlatformChild : Learner;
   const screen = mode === 'platform' ? <PlatformHub api={api} theme={theme} onTheme={chooseTheme} initialTab={platformTab}
-    onError={checkSession} openProfile={profileButton} openAdult={section => chooseMode('adult', section)}
-    openFamily={() => chooseMode('parent')} /> :
+    onError={checkSession} openProfile={theme === 'library' ? () => chooseMode('adult', 'profile') : profileButton}
+    openAdult={section => chooseMode('adult', section)} openFamily={openFamily} /> :
     mode === 'adult' ? <Adult key={session.learnerId} api={api} learnerId={session.learnerId} onError={checkSession}
-      initialSection={adultEntry} guest={Boolean(guest)} logout={exit} openAccount={profileButton} toParent={() => chooseMode('parent')}
-      library={__PLATFORM__ && theme === 'library'} openPlatformTab={tab => {
+      initialSection={adultEntry} guest={Boolean(guest)} logout={exit} openAccount={view => showAccount(undefined, undefined, view)} toParent={openFamily}
+      chooseRole={() => { setShowModePicker(true); leave(); }}
+      library={__PLATFORM__ && theme === 'library'} openNotifications={() => openFamily({ section: 'inbox' })}
+      openPlatformTab={tab => {
         setPlatformTab(tab); chooseMode('platform'); window.scrollTo(0, 0);
       }}
       switchMode={() => chooseMode(__PLATFORM__ ? 'platform' : null)} /> :
-    mode === 'parent' ? <Parent key={session.learnerId} api={api} onError={checkSession} logout={exit} openProfile={profileButton}
+    mode === 'parent' ? <Parent key={session.learnerId} initialJump={familyJump} api={api} onError={checkSession} logout={exit}
+      openProfile={__PLATFORM__ && theme === 'library' ? () => chooseMode('adult', 'profile') : profileButton}
       library={__PLATFORM__ && theme === 'library'} openPlatformTab={tab => { setPlatformTab(tab); chooseMode('platform'); window.scrollTo(0, 0); }}
       back={__PLATFORM__ ? () => chooseMode('platform') : () => chooseMode('adult')} /> :
     <ChildApp key={session.learnerId + '/' + session.deviceId} api={api} profile={session.learnerId} device={session.deviceId}
       initialAppearance={startingAppearance?.profile === session.learnerId ? startingAppearance.value : undefined}
-      onError={checkSession} logout={exit} theme={theme} onTheme={chooseTheme} openProfile={showAccount}
+      onError={checkSession} logout={exit} theme={theme} onTheme={chooseTheme}
+      openProfile={(style, section, tabs) => showAccount(style, section, undefined, tabs)}
       backToMode={() => { setShowModePicker(true); leave(); }} />;
   return <>
     <div hidden={Boolean(accountOpen)}>{screen}</div>
-    {accountOpen && <Account api={api} mode={session.mode} appearance={accountOpen.style} section={accountOpen.section} onError={checkSession}
-      signedIn={signedIn => { useSession(signedIn); closeAccount(); }} close={closeAccount} logout={logout} switchMode={leave} />}
+    {accountOpen && <Account api={api} mode={session.mode} appearance={accountOpen.style} section={accountOpen.section} initialView={accountOpen.view} onError={checkSession}
+      library={__PLATFORM__ && theme === 'library'} tabs={accountOpen.tabs}
+      signedIn={signedIn => { useSession(signedIn); closeAccount(); }} close={() => closeAccount()} logout={logout} switchMode={leave}
+      selectTab={tab => { closeAccount(false); accountOpen.tabs?.[tab](); }} />}
   </>;
 }
 
@@ -189,6 +199,36 @@ function Access({ mode, form, expired, onMode, onSignedIn, onEnter, theme, onThe
   if (!mode && childAppearance && !__PLATFORM__) return <ChildThemePicker value={childAppearance} onChange={setChildAppearance}
     busy={action.busy} error={action.error} onBack={() => { action.clear(); setChildAppearance(undefined); }}
     onContinue={() => void action.run(() => onEnter('child', childAppearance))} />;
+  if (!mode && __PLATFORM__ && theme === 'library') return <main className="phone platform library-entry-shell">
+    <LibraryHeader />
+    {choosingMode ? <div className="library-entry-content">
+      <button className="plain catalog-back" type="button" disabled={action.busy} onClick={() => {
+        action.clear(); setChoosingMode(false);
+      }}><Icon name="back" />К началу</button>
+      <h1 ref={modeTitle} tabIndex={-1}>Выберите режим</h1>
+      <div className="library-mode-options">
+        <button className="library-mode-choice" type="button" aria-label="Детский режим" disabled={action.busy} onClick={() => enter('child')}>
+          <img alt="" src={libraryArt('child-mode.jpg')} />
+          <span><strong>Детский режим</strong><small>Мои курсы, игры и награды</small></span><Icon name="next" />
+        </button>
+        <button className="library-mode-choice" type="button" aria-label="Взрослый режим" disabled={action.busy} onClick={() => enter('platform')}>
+          <img alt="" src={libraryArt('adult-mode.jpg')} />
+          <span><strong>Взрослый режим</strong><small>Учиться самому и назначать задания детям</small></span><Icon name="next" />
+        </button>
+      </div>
+      {action.error && <Notice message={action.error} />}
+    </div> : <>
+      <div className="library-entry-content">
+        <h1>Учимся всей семьёй</h1>
+        <p>Курсы для детей и взрослых, задания от семьи и прогресс каждого ребёнка.</p>
+        <img className="library-welcome-art" alt="" src={libraryArt('welcome.jpg')} />
+      </div>
+      <footer className="library-entry-footer">
+        <button className="primary" onClick={() => setChoosingMode(true)}>Продолжить без аккаунта <Icon name="next" /></button>
+        <small>Аккаунт можно создать позже в профиле.</small>
+      </footer>
+    </>}
+  </main>;
   if (!mode && choosingMode) return <main className={`phone ${__PLATFORM__ ? 'platform' : ''}`}>
     <Header title={__PLATFORM__ ? 'Zungara' : 'Книга имён'} back={action.busy ? undefined : () => {
       action.clear(); setChoosingMode(false);

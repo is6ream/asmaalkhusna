@@ -43,7 +43,7 @@ run(async makePage => {
   await context.setOffline(true);
   await part(page, 'Корень');
   await click(page, 'Отметить раздел прочитанным');
-  await page.locator('.azure-ring').filter({ hasText: '2/3' }).waitFor();
+  await page.locator('[role=progressbar][aria-label="Разделы имени"][aria-valuenow="2"]').waitFor();
 
   const deviceReader = await makePage();
   await openDownloadedLesson(deviceReader, 'Амина', true);

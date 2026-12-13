@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 
 const paths = {
   search: 'M15.5 10a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0Zm-1.6 3.9L20 20',
+  plus: 'M12 5v14M5 12h14',
   close: 'm6 6 12 12M18 6 6 18',
   scan: 'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M4 12h16',
   mail: 'M3 5h18v14H3z M3 6l9 7 9-7',
@@ -18,8 +19,10 @@ const paths = {
   settings: 'M4 7h5m5 0h6M4 17h9m5 0h2M9 4v6m4 4v6',
   flower: 'M12 21v-8m0 5C8 18 5 15 5 12c4 0 7 2 7 6Zm0-3c0-4 3-7 7-7 0 4-3 7-7 7Zm0-3c-3-1-6-4-4-7 1-1 3 0 4 2 1-2 3-3 4-2 2 3-1 6-4 7Z',
   sun: 'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2',
+  download: 'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
   drop: 'M12 2.3c-3.1 5-7 8.3-7 12.2a7 7 0 0 0 14 0c0-3.9-3.9-7.2-7-12.2ZM8 14.5c0 1.5 1 2.8 2.5 3.3',
   toy: 'm12 4 2.2 4.5-2.2 3.8-2.2-3.8zM9.8 8.5c-3.7.7-6.3 2.4-6.3 4.6 0 2.5 3.8 4.9 8.5 4.9s8.5-2.4 8.5-4.9c0-2.2-2.6-3.9-6.3-4.6M12 18v2.5M4.6 14.8c4.2-1.6 10.6-1.6 14.8 0',
+  image: 'M3 4h18v16H3z M9 9a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0ZM3 17l5-4 4 3 4-5 5 5',
   home: 'm3 11 9-8 9 8m-2-2v12h-5v-6h-4v6H5V9',
   calendar: 'M4 5h16v16H4zm0 5h16M8 3v4m8-4v4M8 14h2m4 0h2m-8 3h2m4 0h2',
   bookmark: 'M6 3h12v18l-6-4-6 4z',

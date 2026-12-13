@@ -16,7 +16,7 @@ async function submitCredentials(page, form, account) {
 
 async function childLesson(page, started) {
   if (!started) await click(page, 'Начать урок');
-  await click(page, 'Открыть историю');
+  await click(page, /^Открыть историю/);
   await click(page, 'Играть в «Найди пять благ»');
   for (const [index, title] of ['Капля', 'Яблоко', 'Девочка', 'Мягкая щётка', 'Одеяло'].entries()) {
     await playGift(page,title,{keyboard:index % 2 === 0});
@@ -25,7 +25,7 @@ async function childLesson(page, started) {
   await click(page, 'Играть в «Спасибо, Ар-Рахман!»');
   await click(page, 'Солнце');
   await click(page, 'Сохранить ответ');
-  await click(page, 'Завершить урок');
+  await button(page, 'Завершить урок').or(button(page, 'Далее')).click();
   await heading(page, 'Первая награда');
 }
 
@@ -103,25 +103,27 @@ module.exports = function verifyGuest(platform) {
     await adult.goto(origin);
     if (platform) {
       await adult.setViewportSize({width:320,height:500});
-      await click(adult,'Библиотека');
+      await heading(adult,'Учимся всей семьёй');
       const start = await button(adult,'Продолжить без аккаунта').boundingBox();
       assert.ok(start && start.y + start.height <= 500,'the guest entry fits on a short phone screen');
       assert.equal(await adult.evaluate(() => document.documentElement.scrollWidth),320);
       await screenshot(adult,'Платформа — вход 320×500.png');
-      await adult.setViewportSize({width:390,height:844});
+      await adult.setViewportSize({width:414,height:856});
+      await screenshot(adult,'25 Первый вход.png');
     }
     let guestRequests = 0;
     adult.on('request', request => { if (request.url().endsWith('/api/v1/sessions/guest')) guestRequests++; });
     await click(adult,'Продолжить без аккаунта');
     await heading(adult,'Выберите режим');
     await button(adult,'Детский режим').waitFor();
+    if (platform) await screenshot(adult,'26 Выбор режима.png');
     assert.equal(await button(adult,'Я родитель').count(), 0);
     assert.equal(guestRequests,0);
-    await click(adult,'Назад');
+    await click(adult,platform ? 'К началу' : 'Назад');
     await click(adult,'Продолжить без аккаунта');
     await click(adult,'Взрослый режим');
     await heading(adult,platform ? 'Библиотека' : 'Карта имён');
-    if (platform) await button(adult,'Выбрать курс').waitFor();
+    if (platform) await button(adult,'Выбрать урок').waitFor();
     const parentBefore = await get(adult,'/me/account');
     assert.equal(guestRequests,1);
     assert.equal(parentBefore.registered,false);
@@ -137,13 +139,19 @@ module.exports = function verifyGuest(platform) {
       await adult.locator('.azure-ring').filter({hasText:'1/3'}).waitFor();
       await click(adult,'Личный профиль');
       await click(adult,/^Моя семья/);
-    } else await click(adult,'Семья');
-    await click(adult,'Создать семью');
-    await click(adult,'Подключить ребёнка');
+    } else {
+      await click(adult,'Семья');
+      await button(adult,'Подключить по QR-коду или ID').waitFor();
+      await screenshot(adult,'32 Моя семья.png');
+    }
+    if (platform) await click(adult,'Подключить по QR-коду или ID');
+    else {
+      await click(adult,'Создать семью');
+      await click(adult,'Подключить ребёнка');
+    }
     await heading(adult,'Подключить ребёнка');
 
     await child.goto(origin);
-    if (platform) await click(child,'Библиотека');
     await click(child,'Продолжить без аккаунта');
     await heading(child,'Выберите режим');
     await click(child,'Детский режим');
@@ -180,9 +188,15 @@ module.exports = function verifyGuest(platform) {
     const before = await get(child,'/me/account');
     await childLesson(child, platform);
     await click(child,'Мой профиль');
-    await click(child,/Для взрослых/);
-    await heading(child,'Для взрослых');
-    await click(child,'Изменить имя и возраст');
+    if (platform) {
+      await button(child,/Имя и возраст/).waitFor();
+      await screenshot(child,'28 Профиль ребёнка.png');
+      await click(child,/Имя и возраст/);
+    } else {
+      await click(child,/Для взрослых/);
+      await heading(child,'Для взрослых');
+      await click(child,'Изменить имя и возраст');
+    }
     await label(child,'Имя ребёнка').fill('Алия');
     await label(child,'Возраст').selectOption('3-5');
     await click(child,'Сохранить профиль');
@@ -209,12 +223,15 @@ module.exports = function verifyGuest(platform) {
     await sendFamilyLink(adult);
     await get(adult,report,404);
     await click(child,'Обновить заявки');
-    await text(child,'Мама хочет подключиться');
+    if (platform) {
+      await heading(child,'Заявка от семьи');
+      await heading(child,'Мама');
+    } else await text(child,'Мама хочет подключиться');
     await screenshot(child,'Входящая заявка ребёнку.png');
 
     if (platform) {
       await click(child,'Назад');
-      await click(child,/Для взрослых/);
+      await click(child,/Аккаунт с помощью взрослого/);
       await click(child,'Создать аккаунт');
       await submitCredentials(child,'Создать аккаунт',childAccount);
       await text(child,'Аккаунт создан. Твой прогресс сохранён.');
@@ -222,7 +239,7 @@ module.exports = function verifyGuest(platform) {
       await click(child,/Моя семья/);
     }
     await click(child,'Принять заявку');
-    await text(child,'Семья подключена.');
+    await text(child,platform ? 'Семья подключена. Твои уроки и награды остались на месте.' : 'Семья подключена.');
     await click(adult,'Обновить заявки');
     await text(adult,'Принята');
     await button(adult,platform ? 'Алия' : /Алия.*3–5 лет/).waitFor();
@@ -254,10 +271,10 @@ module.exports = function verifyGuest(platform) {
     if (bookUrl) await click(freshChild,'Начать путешествие');
     else await heading(freshChild,'Выбери курс');
     await click(freshChild,'Мой профиль');
-    await click(freshChild,/Для взрослых/);
+    await click(freshChild,bookUrl ? /Для взрослых/ : /Аккаунт с помощью взрослого/);
     await click(freshChild,'Войти в свой аккаунт');
     await submitCredentials(freshChild,'Войти',childAccount);
-    await heading(freshChild,'Карта имён');
+    await heading(freshChild,bookUrl ? 'Карта имён' : 'Моя полка');
     await text(freshChild,'Пройдено 1 из 9');
     await click(freshChild,'Мой профиль');
     await click(freshChild,/Моя семья/);
@@ -271,17 +288,17 @@ module.exports = function verifyGuest(platform) {
     await label(freshAdult,'Электронная почта').fill(adultAccount.login);
     await label(freshAdult,'Пароль').fill(adultAccount.password);
     await click(freshAdult,'Войти');
-    await button(freshAdult,/Алия.*3–5 лет/).waitFor();
+    await button(freshAdult,platform ? 'Алия' : /Алия.*3–5 лет/).waitFor();
     assert.equal((await get(freshAdult,report)).newLessonCount,1);
     if (platform) {
-      const courses = await get(freshAdult,'/catalog/courses');
-      const letters = courses.find(course => course.code === 'letters');
-      await label(freshAdult,'Курс при входе ребёнка').selectOption(letters.courseId);
-      await text(freshAdult,'Активный курс · Арабские буквы');
-      await click(freshAdult,'Дать задание');
+      await click(freshAdult,/Курс при входе/);
+      await freshAdult.getByRole('group', {name:'Курс при входе ребёнка'}).getByRole('button', {name:/Арабские буквы/}).click();
+      await click(freshAdult,'Выбрать курс');
+      await text(freshAdult,'Открывается при входе');
+      await click(freshAdult,'Назначить урок');
 
-      await click(freshAdult,'Отправить письмо');
-      await text(freshAdult,'Назначено');
+      await click(freshAdult,'Отправить задание');
+      await text(freshAdult,'Письмо отправлено · Алия.');
       await child.goto(origin + '?mode=child');
       await heading(child,'Полка арабских букв');
       await button(child,'Начать задание · Алиф и ба').waitFor();

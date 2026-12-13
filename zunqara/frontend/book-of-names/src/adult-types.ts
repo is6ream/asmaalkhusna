@@ -1,5 +1,5 @@
 export type SectionId = 'lesson' | 'root' | 'practice';
-export type AdultEntry = 'home' | 'map' | 'audio' | 'quotes' | 'calendar';
+export type AdultEntry = 'home' | 'map' | 'audio' | 'quotes' | 'calendar' | 'first' | 'profile';
 export type NameItem = {
   nameCode: string; title: string; ordinal: number; status: 'locked' | 'available' | 'started' | 'completed';
   revisionId: string | null; resumeRevisionId: string | null; withdrawn?: boolean;

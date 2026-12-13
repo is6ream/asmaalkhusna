@@ -21,7 +21,6 @@ run(async makePage => {
   await parent.addInitScript(() => localStorage.setItem('zungara.platform.theme', 'library'));
   await child.addInitScript(() => localStorage.setItem('zungara.platform.theme', 'library'));
   await login(parent, 'parent');
-  await click(parent, 'Создать семью');
   await addChild(parent, 'Алия');
   await addChild(parent, 'Юсуф');
   await chooseLibraryCourse(parent, 'Арабские буквы');
@@ -57,7 +56,16 @@ run(async makePage => {
   const started = (await get(child, '/me/learning-entry')).nextAction;
   assert.equal(started.kind, 'resume');
 
-  await click(child, 'Открыть историю');
+  await screenshot(child, '02 Карточка Ар-Рахмана.png');
+  await click(child, 'Послушать имя и объяснение');
+  await heading(child, 'Как звучит имя');
+  await screenshot(child, 'Произношение Ар-Рахмана.png');
+  await click(child, 'Звук включён');
+  assert.equal(await button(child, 'Послушать медленно').count(), 0);
+  await click(child, 'Звук выключен');
+  await button(child, 'Послушать медленно').waitFor();
+  await click(child, 'К уроку');
+  await click(child, 'Открыть историю «После дождя»');
   await click(child, 'Играть в «Найди пять благ»');
   for (const gift of ['Капля', 'Яблоко', 'Девочка', 'Мягкая щётка']) {
     await playGift(child, gift);
@@ -103,7 +111,7 @@ run(async makePage => {
   await click(child, 'Играть в «Спасибо, Ар-Рахман!»');
   await click(child, 'Солнце');
   await click(child, 'Сохранить ответ');
-  await click(child, 'Завершить урок');
+  await click(child, 'Далее');
   await heading(child, 'Урок пройден');
   await text(child, 'Ответы сохранены на устройстве.');
   await child.context().setOffline(false);
@@ -178,5 +186,50 @@ run(async makePage => {
   await heading(parent, 'Каталог курсов');
   await click(parent, 'Семья');
   await heading(parent, 'Дневник семьи');
-  console.log('Passed: Library child shelf, family letter, exact continuation after offline reload, reward and parent report.');
+  await parent.setViewportSize({ width: 390, height: 844 });
+  await click(parent, 'Мой профиль');
+  await label(parent, 'Имя или псевдоним').fill('Мария');
+  await click(parent, 'Далее');
+  await heading(parent, 'Мой профиль');
+  await click(parent, 'Настройки занятий');
+  const selectChild = label(parent, 'Ребёнок');
+  await selectChild.selectOption({ label: 'Алия' });
+  const illustrationSwitch = (checked) => parent.getByRole('switch', { name: 'Показывать людей и животных', checked });
+  await illustrationSwitch(true).click();
+  await illustrationSwitch(false).waitFor();
+  await screenshot(parent, '46 Настройки занятий и иллюстраций.png');
+  await selectChild.selectOption({ label: 'Юсуф' });
+  await illustrationSwitch(true).waitFor();
+  await selectChild.selectOption({ label: 'Алия' });
+  await illustrationSwitch(false).waitFor();
+
+  await child.reload({ waitUntil: 'domcontentloaded' });
+  await heading(child, 'Моя полка');
+  await click(child, 'Настройки');
+  await text(child, 'Семья отключила эти изображения для твоего профиля.');
+  const childSwitch = child.getByRole('checkbox', { name: 'Показывать людей и животных' });
+  assert.equal(await childSwitch.isDisabled(), true);
+  assert.equal(await childSwitch.isChecked(), false);
+  await click(child, 'Вернуться');
+  await click(child, 'Повторить урок');
+  await text(child, 'Урок скачан.');
+  await click(child, /^Открыть историю/);
+  await click(child, 'Играть в «Найди пять благ»');
+  for (const gift of ['Капля', 'Яблоко']) {
+    await playGift(child, gift);
+    await click(child, 'Следующая находка');
+  }
+  await child.locator('.play-board').getByRole('button', { name: 'Плед', exact: true }).waitFor();
+  await child.context().setOffline(true);
+  await child.reload({ waitUntil: 'domcontentloaded' });
+  await heading(child, 'Мой урок');
+  await text(child, 'Найдено 2 из 5');
+  await click(child, 'Продолжить игру');
+  await child.locator('.play-board').getByRole('button', { name: 'Плед', exact: true }).waitFor();
+  await screenshot(child, 'Игра без изображений людей.png');
+  await illustrationSwitch(false).click();
+  await illustrationSwitch(true).waitFor();
+  await child.context().setOffline(false);
+  await child.locator('.play-board').getByRole('button', { name: 'Девочка', exact: true }).waitFor();
+  console.log('Passed: Library child shelf, family letter, offline lesson, parent report and per-child illustrations after reconnect.');
 });

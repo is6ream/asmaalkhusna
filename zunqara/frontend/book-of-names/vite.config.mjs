@@ -2,6 +2,12 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { defineConfig, loadEnv } from 'vite';
 
+function artworkFiles(directory, prefix = '') {
+  return readdirSync(directory, { withFileTypes: true }).flatMap(entry =>
+    entry.isDirectory() ? artworkFiles(new URL(entry.name + '/', directory), prefix + entry.name + '/') :
+      entry.isFile() ? [prefix + entry.name] : []);
+}
+
 function offlineWorker(platform, identity) {
   const root = new URL('./', import.meta.url);
   return {
@@ -16,7 +22,7 @@ function offlineWorker(platform, identity) {
       artwork.push(...readdirSync(new URL('public/art/play/', root)).sort().map(file => 'play/' + file));
       artwork.push(...readdirSync(new URL('public/art/rewards/', root)).sort().map(file => 'rewards/' + file));
       if (platform) {
-        artwork.push(...readdirSync(new URL('public/art/platform/', root)).sort().map(file => 'platform/' + file));
+        artwork.push(...artworkFiles(new URL('public/art/platform/', root), 'platform/').sort());
       }
       const worker = readFileSync(new URL('offline-worker.js', root), 'utf8');
       const hash = createHash('sha256').update(worker).update(readFileSync(new URL('index.html', root))).update(JSON.stringify(identity));

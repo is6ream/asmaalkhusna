@@ -14,11 +14,13 @@
 .library-parent .library-parent-avatar { background: var(--family-choice); color: var(--family-choice-ink); font-weight: 780; }
 .library-parent > .parent-content { padding: clamp(14px, 2.8dvh, 23px) clamp(14px, 4.8vw, 23px) 25px; gap: 13px; }
 .library-parent > .parent-content > * { margin-top: 0; }
+.library-parent > .parent-content:has(.library-parent-back) { padding-top: clamp(7px, 1.5dvh, 12px); }
 .platform.library-parent h1 { font: 810 clamp(29px, 8.6vw, 38px)/1.08 Inter, system-ui, sans-serif; letter-spacing: -.042em; }
 .platform.library-parent h2 { font: 750 16px/1.26 Inter, system-ui, sans-serif; }
 .library-parent .library-parent-back, .library-parent .library-parent-link {
   min-height: 44px; align-self: flex-start; color: var(--accent); padding-inline: 0; text-align: start;
 }
+.library-parent .library-parent-back { margin-bottom: -7px; font-size: 13px; }
 .library-parent .library-parent-back > svg, .library-parent .library-parent-link > svg { width: 16px; height: 16px; }
 .library-parent .library-parent-view, .library-parent .family-detail { gap: 13px; }
 .library-parent-children, .library-parent-filters, .library-form-fields {

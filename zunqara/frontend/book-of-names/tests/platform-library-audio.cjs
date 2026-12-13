@@ -63,7 +63,6 @@ run(async makePage => {
   await heading(parent, 'Сервисы');
 
   await menu(parent, 'Семья').click();
-  await click(parent, 'Создать семью');
   await addChild(parent, 'Юсуф');
   await addChild(parent, 'Алия');
   await chooseLibraryCourse(parent, 'Имена Аллаха');
@@ -112,6 +111,13 @@ run(async makePage => {
     .getByRole('button').click();
   await parent.locator('.report-item[data-category=service]').getByText('После дождя').waitFor();
   await snap(parent, 'Отчёт по аудиоистории.png');
+  await click(parent, 'Уведомления');
+  await heading(parent, 'Уведомления');
+  await parent.locator('.library-inbox .report-link[data-unread]').waitFor();
+  await snap(parent, '40 Уведомления семьи.png');
+  await click(parent, 'Непрочитанные');
+  await parent.locator('.library-inbox .report-link').filter({ hasText: 'Алия' }).first().click();
+  await parent.locator('.report-item[data-category=service][open]').getByText('После дождя').waitFor();
 
   await child.setViewportSize({ width: 320, height: 640 });
   assert.equal(await child.evaluate(() => document.documentElement.scrollWidth), 320);

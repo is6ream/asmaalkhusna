@@ -1,18 +1,10 @@
+import { useCallback, useState } from 'react';
+import type { Api } from './api';
 import { AdultPlate, AdultRow } from './AdultLayout';
 import type { AdultLesson, AdultProfile, Catalog, QuizHistory, SavedPassage } from './adult-types';
-import { Icon } from './ui';
+import { Icon, Notice, useAction, useResource } from './ui';
+import { AutoDownloadSetting } from './offline/automatic';
 import './library-adult.css';
-
-export function LibraryAdultHeader({ profile, open }: { profile?: AdultProfile; open?: () => void }) {
-  const name = profile?.displayName;
-  const initial = name && name !== 'Взрослый' ? Array.from(name)[0].toLocaleUpperCase('ru') : undefined;
-  return <header className="top library-adult-header">
-    <strong><span className="brand-icon"><Icon name="book" /></span>Zungara</strong>
-    {open && <button className="icon-button library-adult-avatar" aria-label="Личный профиль" onClick={open}>
-      {initial ?? <Icon name="person" />}
-    </button>}
-  </header>;
-}
 
 export function LibraryAdultContext({ label, detail, onBack }: { label?: string; detail?: string; onBack: () => void }) {
   if (!label && !detail) return null;
@@ -96,4 +88,84 @@ export function LibraryStudyProgress({ catalog, lesson, history, profile, review
     {catalog.completedCount > 0 && <AdultRow icon="calendar" label="Запланировать повторение"
       detail="Выбрать день в календаре" onClick={review} />}
   </>;
+}
+
+const textScales = [
+  { value: 'standard', label: 'Обычный' },
+  { value: 'large', label: 'Крупный' },
+  { value: 'extra-large', label: 'Очень крупный' },
+] as const;
+
+export function LibraryAdultSettings({ api, onError, profile, busy, change }: {
+  api: Api; onError: (error: unknown) => void; profile: AdultProfile; busy: boolean;
+  change: (changes: Partial<AdultProfile>) => void;
+}) {
+  return <div className="library-study-settings">
+    <h1>Настройки</h1>
+    <section>
+      <h2>Занятия</h2>
+      <div className="library-preference-panel">
+        <label className="library-preference-row">
+          <i><Icon name="sound" /></i>
+          <span><strong>Кнопки озвучки</strong><small>На карточках имён</small></span>
+          <input type="checkbox" role="switch" aria-label="Кнопки озвучки" checked={profile.soundEnabled}
+            disabled={busy} onChange={event => change({ soundEnabled: event.currentTarget.checked })} />
+        </label>
+        <AutoDownloadSetting library />
+      </div>
+    </section>
+    <section>
+      <h2>Размер текста</h2>
+      <div className="library-preference-panel library-preference-reading">
+        <div role="group" aria-label="Размер текста">
+          {textScales.map(option => <button key={option.value} type="button" aria-pressed={profile.textScale === option.value}
+            disabled={busy} onClick={() => change({ textScale: option.value })}>{option.label}</button>)}
+        </div>
+        <p data-scale={profile.textScale}>Ар-Рахман — Милостивый.</p>
+      </div>
+    </section>
+    <FamilyIllustrations api={api} onError={onError} />
+  </div>;
+}
+
+function FamilyIllustrations({ api, onError }: { api: Api; onError: (error: unknown) => void }) {
+  const load = useCallback(async (signal: AbortSignal) => {
+    const families = await api.families(signal);
+    return (await Promise.all(families.map(family => api.children(family.id, signal)))).flat();
+  }, [api]);
+  const { result: children, error, refresh } = useResource(load, onError);
+  const action = useAction(onError);
+  const [selected, setSelected] = useState('');
+  const [saved, setSaved] = useState<Record<string, boolean>>({});
+  const child = children?.find(item => item.id === selected) ?? children?.[0];
+  if (error) return <Notice message={error} retry={refresh} />;
+  if (!children || !child) return null;
+  const allowed = saved[child.id] ?? child.namesPeopleAllowed ?? true;
+  return <section className="library-family-illustrations">
+    <h2>{children.length === 1 ? 'Детский курс · ' + child.displayName : 'Детский курс'}</h2>
+    {children.length > 1 && <label className="field">Ребёнок
+      <select aria-label="Ребёнок" value={child.id} disabled={action.busy} onChange={event => {
+        action.clear();
+        setSelected(event.currentTarget.value);
+      }}>
+        {children.map(item => <option key={item.id} value={item.id}>{item.displayName}</option>)}
+      </select>
+    </label>}
+    <div className="library-preference-panel">
+      <label className="library-preference-row">
+        <i><Icon name="image" /></i>
+        <span><strong>Показывать людей и животных</strong><small>В иллюстрациях и играх курса «Имена Аллаха»</small></span>
+        <input type="checkbox" role="switch" aria-label="Показывать людей и животных" checked={allowed}
+          disabled={action.busy} onChange={event => {
+            const next = event.currentTarget.checked;
+            void action.run(async () => {
+              const setting = await api.setChildNamesIllustrations(child.id, next);
+              setSaved(items => ({ ...items, [child.id]: setting.namesPeopleAllowed }));
+            });
+          }} />
+      </label>
+    </div>
+    <p className="azure-subtitle">Если показ разрешён, ребёнок может скрыть изображения в своих настройках.</p>
+    {action.error && <Notice message={action.error} />}
+  </section>;
 }

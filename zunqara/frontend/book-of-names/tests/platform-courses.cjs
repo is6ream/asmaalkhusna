@@ -35,6 +35,9 @@ run(async makePage => {
   const parent = await makePage();
   const campus = await makePage();
   const library = await makePage(false);
+  for (const page of [parent, campus, library]) await page.addInitScript(() => {
+    if (!localStorage.getItem('zungara.platform.theme')) localStorage.setItem('zungara.platform.theme', 'campus');
+  });
   await login(parent, 'platform');
   await heading(parent, 'Кампус знаний');
   await screenshot(parent, 'Кампус — главная.png');
@@ -45,6 +48,11 @@ run(async makePage => {
   await screenshot(parent, 'Библиотека — главная.png');
   await click(parent, 'Курсы');
   await heading(parent, 'Каталог курсов');
+  await screenshot(parent, 'Библиотека — каталог.png');
+  await click(parent, 'Взрослым');
+  await button(parent, 'Имена Аллаха').waitFor();
+  assert.equal(await button(parent, 'Арабские буквы').count(), 0);
+  await click(parent, 'Все');
   const search = label(parent, 'Поиск по курсам');
   await search.fill('История');
   await heading(parent, 'Курсы не найдены');
@@ -57,11 +65,13 @@ run(async makePage => {
   assert.equal(await button(parent, /Арабские буквы/).count(), 0);
   await button(parent, /Имена Аллаха/).click();
   await heading(parent, 'Имена Аллаха');
-  await click(parent, 'Назад');
+  await button(parent, /Ар-Рахман.*Милостивый/).waitFor();
+  await screenshot(parent, 'Библиотека — курс имён.png');
+  await click(parent, 'К каталогу');
   assert.equal(await search.inputValue(), '  АР — РАХМАН ');
   await click(parent, 'Очистить поиск');
   await search.fill('мир вокруг');
-  await click(parent, 'Открыть пробное занятие');
+  await click(parent, 'Мир вокруг нас');
   await heading(parent, 'Что нужно растению?');
   await click(parent, 'Пока не знаю');
   await heading(parent, 'Сравни два ростка');
@@ -72,10 +82,11 @@ run(async makePage => {
   await click(parent, 'Очистить поиск');
   await button(parent, /Арабские буквы/).click();
   await heading(parent, 'Арабские буквы');
-  await parent.locator('.course-program-row').nth(13).waitFor();
-  assert.equal(await parent.locator('.course-program-row').count(), 14);
-  await click(parent, 'Добавить ребёнка в семейном кабинете');
-  await click(parent, 'Создать семью');
+  await screenshot(parent, 'Библиотека — курс букв.png');
+  await click(parent, 'Все 14 уроков');
+  await parent.locator('.library-program-row').nth(13).waitFor();
+  assert.equal(await parent.locator('.library-program-row').count(), 14);
+  await click(parent, 'Назначить урок');
   for (const name of ['Юсуф','Алия']) await addChild(parent, name);
 
   await parent.getByRole('button', {name:/Юсуф/}).click();

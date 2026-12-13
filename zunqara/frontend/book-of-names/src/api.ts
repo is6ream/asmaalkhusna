@@ -13,7 +13,8 @@ export type Session = {
   expiresAt: string;
 };
 export type Family = { id: string; timeZone: string };
-export type Child = ChildInput & { id: string; familyId: string; canPair: boolean; namesTheme: import('./lesson-scenes').Theme | null };
+export type Child = ChildInput & { id: string; familyId: string; canPair: boolean;
+  namesTheme: import('./lesson-scenes').Theme | null; namesPeopleAllowed: boolean };
 export type Course = {
   courseId: string; code: string; releaseId: string; title: string; unitCount: number; firstLessonTitle?: string | null;
 };
@@ -340,6 +341,8 @@ export function apiFor(session: Session) {
       request<void>(`/families/${familyId}/link-requests`, { method: 'POST', token, body: { publicId, senderName } }),
     cancelLink: (familyId: string, id: string) => remove(`/families/${familyId}/link-requests/${id}`),
     children: (familyId: string, signal?: AbortSignal) => get<Child[]>(`/families/${familyId}/children`, signal),
+    setChildNamesIllustrations: (childId: string, namesPeopleAllowed: boolean) =>
+      put<Pick<Child, 'namesPeopleAllowed'>>(`/children/${childId}/names-illustrations`, { namesPeopleAllowed }),
     addChild: (familyId: string, displayName: string, ageBand: Child['ageBand'], avatarKey = 'bird') =>
       write<Child>(`/families/${familyId}/children`, { displayName, ageBand, avatarKey }),
     editChild: (childId: string, body: ChildInput) => write<Child>(`/children/${childId}/profile`, body, 'PUT'),

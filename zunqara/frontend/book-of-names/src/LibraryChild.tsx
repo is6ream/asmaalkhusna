@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Icon } from './ui';
+import { Audio, Icon } from './ui';
+import { LibraryHeader } from './LibraryShell';
 import { mapSteps, type NamesMapProps } from './SunnyTrail';
 import { asset, gifts, type Gift, type ThemePreference } from './lesson-scenes';
 import type { Attempt } from './api';
@@ -8,17 +9,8 @@ import './library-child.css';
 export function LibraryChildHeader({ name, profile, settings }: {
   name?: string; profile: () => void; settings?: () => void;
 }) {
-  const displayName = name && name !== 'Путешественник' ? name : undefined;
-  return <header className="top library-child-header">
-    <strong><span className="brand-icon"><Icon name="book" /></span>Zungara</strong>
-    <div className="account-header-actions">
-      {settings && <button type="button" className="icon-button" aria-label="Настройки" onClick={settings}><Icon name="settings" /></button>}
-      <button type="button" className="plain library-child-name" aria-label="Мой профиль" onClick={profile}>
-        {displayName && <span>{displayName}</span>}
-        <i aria-hidden="true">{displayName ? displayName[0].toLocaleUpperCase('ru') : <Icon name="person" />}</i>
-      </button>
-    </div>
-  </header>;
+  return <LibraryHeader name={name} child profile={profile} extra={settings &&
+    <button type="button" className="plain library-header-bell" aria-label="Настройки" onClick={settings}><Icon name="settings" /></button>} />;
 }
 
 export function LibraryShelf({ title, arabic, artwork, sprout, learned, step, busy, hasAssignment,
@@ -97,5 +89,64 @@ export function LibraryResume({ attempt, title, arabic, preference, onResume, on
     <button type="button" className="plain library-child-link" onClick={onShelf}>
       <Icon name="book" />На карту имён
     </button>
+  </div>;
+}
+
+
+export function LibraryLessonCard({ title, arabic, text, artwork, giftCount, ready, busy, onShelf,
+  openName, openStory, beginGifts, openThanks, complete, children }: {
+  title: string; arabic: string; text: string; artwork: string; giftCount: number; ready: boolean; busy: boolean;
+  onShelf: () => void; openName: () => void; openStory: () => void; beginGifts: () => void; openThanks: () => void;
+  complete: () => void; children?: ReactNode;
+}) {
+  const games = ready ? 2 : Number(giftCount >= 5);
+  return <div className="screen library-lesson-content">
+    <div className="library-course-context">
+      <button className="plain library-child-link" type="button" onClick={onShelf}><Icon name="back" />Моя полка</button>
+      <small>Имена Аллаха · Урок 1</small>
+    </div>
+    <div className="library-lesson-cover">
+      <img alt="" src={artwork} />
+      <div><span className="arabic" lang="ar" dir="rtl">{arabic}</span><h1>{title}</h1><strong>Милостивый</strong></div>
+    </div>
+    <p>{text}</p>
+    <button className="plain library-child-link" type="button" onClick={openName}>
+      <Icon name="sound" />Послушать имя и объяснение
+    </button>
+    <div className="library-course-context"><h2>Две игры</h2><small>Пройдено {games} из 2</small></div>
+    <button className="library-program-row" data-state={games >= 1 ? 'done' : undefined}
+      type="button" onClick={beginGifts} disabled={busy || games >= 1}>
+      <span><Icon name={games >= 1 ? 'check' : 'drop'} /></span><span><strong>Помоги — прояви милость</strong><small>Найди пять благ</small></span><Icon name="next" />
+    </button>
+    <button className="library-program-row" data-state={ready ? 'done' : undefined}
+      type="button" onClick={openThanks} disabled={busy || games !== 1}>
+      <span><Icon name={ready ? 'check' : 'sun'} /></span><span><strong>Спасибо, Ар-Рахман!</strong><small>Выбери, за что поблагодарить</small></span><Icon name="next" />
+    </button>
+    {children}
+    <button className="secondary" type="button" onClick={openStory}>Открыть историю «После дождя»</button>
+    <button className="primary" type="button" onClick={complete} disabled={!ready || busy}>Далее</button>
+    {!ready && <small className="library-lesson-note">Кнопка откроется после двух игр</small>}
+  </div>;
+}
+
+export function LibraryPronunciation({ title, arabic, text, source, sound, toggle, back }: {
+  title: string; arabic: string; text: string; source?: string; sound: boolean; toggle: () => void; back: () => void;
+}) {
+  return <div className="screen library-lesson-content">
+    <button className="plain library-child-link" type="button" onClick={back}><Icon name="back" />К уроку</button>
+    <p className="library-child-kicker">Имена Аллаха · Урок 1</p>
+    <h1>Как звучит имя</h1>
+    <div className="library-pronunciation-name">
+      <span className="arabic" lang="ar" dir="rtl">{arabic}</span><h2>{title}</h2><strong>Милостивый</strong>
+    </div>
+    {sound && <>
+      <Audio text={arabic} lang="ar" label="Послушать имя" rate={.9} />
+      <Audio text={arabic} lang="ar" label="Послушать медленно" rate={.65} />
+    </>}
+    <div className="panel stack">
+      <h2>Что значит Милостивый</h2><p>{text}</p>
+      {sound && <Audio text={text} src={source} label="Послушать объяснение" />}
+    </div>
+    <button className="secondary" aria-pressed={sound} onClick={toggle}>{sound ? 'Звук включён' : 'Звук выключен'}</button>
   </div>;
 }

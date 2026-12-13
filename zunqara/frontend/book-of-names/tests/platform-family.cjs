@@ -14,6 +14,8 @@ run(async makePage => {
   const parent = await makePage();
   const child = await makePage();
   const stranger = await makePage(false);
+  for (const page of [parent, child, stranger])
+    await page.addInitScript(() => localStorage.setItem('zungara.platform.theme', 'campus'));
   await login(parent, 'parent');
   await click(parent,'Создать семью');
   await addChild(parent,'Алия');

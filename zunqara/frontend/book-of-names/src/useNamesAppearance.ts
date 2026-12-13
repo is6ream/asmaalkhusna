@@ -31,7 +31,10 @@ export function rememberNamesAppearance(profile: string, preference: ThemePrefer
 export function useNamesAppearance(api: Api, profile: string, onError: (error: unknown) => void,
   initial?: ThemePreference) {
   const key = 'zungara.book.appearance.' + profile;
+  const guardianKey = key + '.people-allowed';
   const [value, setValue] = useState(() => initial ?? readNamesAppearance(profile));
+  const [peopleAllowed, setPeopleAllowed] = useState(() => stored(guardianKey) !== 'off');
+  const [ready, setReady] = useState(() => !navigator.onLine);
   const pending = useRef(initial?.theme ?? (stored(key + '.pending') as Theme | null));
   const local = useRef(value);
   const sync = useRef<() => void>(() => {});
@@ -44,6 +47,10 @@ export function useNamesAppearance(api: Api, profile: string, onError: (error: u
       try {
         const remote = await api.account();
         if (!alive) return;
+        if (typeof remote.namesPeopleAllowed === 'boolean') {
+          persist(guardianKey, remote.namesPeopleAllowed ? 'on' : 'off');
+          setPeopleAllowed(remote.namesPeopleAllowed);
+        }
         if (!pending.current && remote.namesTheme && remote.namesTheme !== local.current.theme) {
           local.current = { ...local.current, theme: remote.namesTheme };
           persist(key, JSON.stringify(local.current));
@@ -59,15 +66,23 @@ export function useNamesAppearance(api: Api, profile: string, onError: (error: u
           }
         }
       } catch (error) { if (alive) onError(error); }
-      finally { busy = false; }
+      finally { busy = false; if (alive) setReady(true); }
     }
     sync.current = reconcile;
     void reconcile();
     window.addEventListener('online', reconcile);
     window.addEventListener('focus', reconcile);
-    return () => { alive = false; window.removeEventListener('online', reconcile); window.removeEventListener('focus', reconcile); };
-  }, [api, key, onError]);
-  function change(next: ThemePreference) {
+    const reconnect = () => { if (!document.hidden) void reconcile(); };
+    document.addEventListener('visibilitychange', reconnect);
+    return () => {
+      alive = false;
+      window.removeEventListener('online', reconcile);
+      window.removeEventListener('focus', reconcile);
+      document.removeEventListener('visibilitychange', reconnect);
+    };
+  }, [api, guardianKey, key, onError]);
+  function change(changes: Partial<ThemePreference>) {
+    const next = { ...local.current, ...changes };
     if (next.theme !== local.current.theme) {
       pending.current = next.theme;
       persist(key + '.pending', next.theme);
@@ -77,5 +92,5 @@ export function useNamesAppearance(api: Api, profile: string, onError: (error: u
     setValue(next);
     if (pending.current) sync.current();
   }
-  return [value, change] as const;
+  return [{ ...value, people: value.people && peopleAllowed }, change, peopleAllowed, ready] as const;
 }

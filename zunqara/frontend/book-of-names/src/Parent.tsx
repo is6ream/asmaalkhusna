@@ -10,6 +10,8 @@ import { LibraryAssignments, LibraryBack, LibraryChildren, LibraryCoursePicker, 
   type LibraryNavigation, type LibrarySection, type LibraryTask } from './LibraryParent';
 import { PlatformTabs, type PlatformTab } from './PlatformTabs';
 import { Header, Icon, Notice, useAction, useResource } from './ui';
+import { LibraryHeader, libraryArt } from './LibraryShell';
+import type { InboxItem } from './family-types';
 
 const assignmentStatus = {
   pending: 'Назначено', in_progress: 'В работе', fulfilled: 'Выполнено', cancelled: 'Снято',
@@ -20,11 +22,14 @@ const assignService: Record<ServiceKind, string> = {
   world: 'Назначить прогулку', home: 'Назначить практику дома',
 };
 
+export type FamilyJump = { section?: 'inbox'; childId?: string; courseId?: string; lessonId?: string };
+type EmptyAction = 'add' | 'link';
 type Props = { api: Api; onError: (error: unknown) => void; logout: () => void; openProfile: () => void; back?: () => void;
+  initialJump?: FamilyJump;
   library?: boolean; openPlatformTab?: (tab: Exclude<PlatformTab, 'family'>) => void };
 type CourseLessons = Record<string, Lesson[]>;
 
-export function Parent({ api, onError, logout, openProfile, back, library, openPlatformTab }: Props) {
+export function Parent({ api, onError, logout, openProfile, back, library, openPlatformTab, initialJump }: Props) {
   const boot = useCallback(async (signal: AbortSignal) => {
     const [families, available] = await Promise.all([api.families(signal), api.courses(signal)]);
     const courses = __PLATFORM__ ? available : available.filter(item => item.code === 'names');
@@ -35,26 +40,28 @@ export function Parent({ api, onError, logout, openProfile, back, library, openP
   const action = useAction(onError);
   const [picked, setPicked] = useState('');
   const family = dashboard.result?.families.find(item => item.id === picked) ?? dashboard.result?.families[0];
-  const [writing, setWriting] = useState(false);
-  const [section, setSection] = useState<LibrarySection>('diary');
+  const [writing, setWriting] = useState(Boolean(initialJump?.lessonId));
+  const [section, setSection] = useState<LibrarySection>(initialJump?.section ?? 'diary');
+  const [emptyAction, setEmptyAction] = useState<EmptyAction>();
+  function createFamily(next?: EmptyAction) {
+    void action.run(async () => {
+      const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+      const nextFamily = await api.family(timeZone);
+      setPicked(nextFamily.id);
+      setEmptyAction(next);
+      setSection('diary');
+      dashboard.refresh();
+    });
+  }
   const nav: LibraryNavigation | undefined = library ? { section, open: next => {
     setSection(next); setWriting(false); window.scrollTo(0, 0);
   } } : undefined;
   const loadAccount = useCallback((signal: AbortSignal) => library
     ? api.account(signal) : Promise.resolve(undefined), [api, library]);
   const account = useResource(loadAccount, onError);
-  const initial = Array.from(account.result?.displayName ?? '')[0]?.toLocaleUpperCase('ru');
   return <main className={library ? 'phone platform parent library-parent' : __PLATFORM__ ? 'phone platform parent' : 'phone parent'}>
-    {nav ? <header className="top library-parent-header">
-      <strong><span className="brand-icon"><Icon name="book" /></span>Zungara</strong>
-      <div className="account-header-actions">
-        {family && <button className="icon-button" aria-label="Уведомления" aria-pressed={section === 'inbox'}
-          onClick={() => nav.open(section === 'inbox' ? 'diary' : 'inbox')}><Icon name="mail" /></button>}
-        <button className="icon-button library-parent-avatar" aria-label="Мой профиль" onClick={openProfile}>
-          {initial || <Icon name="person" />}
-        </button>
-      </div>
-    </header> : <Header title={writing ? 'Семья' : __PLATFORM__ ? 'Zungara' : 'Книга имён'} back={writing ? () => setWriting(false) : back}
+    {nav ? <LibraryHeader name={account.result?.displayName} profile={openProfile}
+      notifications={() => nav.open(section === 'inbox' ? 'diary' : 'inbox')} /> : <Header title={writing ? 'Семья' : __PLATFORM__ ? 'Zungara' : 'Книга имён'} back={writing ? () => setWriting(false) : back}
       end={!writing && <div className="account-header-actions">
         <button className="icon-button" aria-label="Мой профиль" onClick={openProfile}><Icon name="person" /></button>
         {!__PLATFORM__ && <button className="plain" onClick={logout}>Выйти</button>}
@@ -64,16 +71,15 @@ export function Parent({ api, onError, logout, openProfile, back, library, openP
       {dashboard.error && <Notice message={dashboard.error} retry={dashboard.refresh} />}
       {action.error && <Notice message={action.error} />}
       {!dashboard.result && !dashboard.error && <p role="status">Загружаем семейный кабинет…</p>}
-      {dashboard.result && !family && <section className="panel stack">
-        {nav ? <h1>Дневник семьи</h1> : <h2>Семейный дневник</h2>}
-        <p>Создайте семью, чтобы добавить ребёнка и назначить ему урок.</p>
-        <button className="primary" disabled={action.busy} onClick={() => void action.run(async () => {
-          const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-          const family = await api.family(timeZone);
-          setPicked(family.id);
-          dashboard.refresh();
-        })}>Создать семью</button>
-      </section>}
+      {dashboard.result && !family && (nav ? section === 'inbox' ? <>
+        <LibraryBack onClick={() => nav.open('diary')} /><h1>Уведомления</h1>
+        <p>Уведомления о занятиях появятся после подключения детского профиля.</p>
+      </> : <LibraryFamilyEmpty onConnect={() => createFamily('link')} onCreate={() => createFamily('add')} busy={action.busy} /> :
+        <section className="panel stack">
+          <h2>Семейный дневник</h2>
+          <p>Создайте семью, чтобы добавить ребёнка и назначить ему урок.</p>
+          <button className="primary" disabled={action.busy} onClick={() => createFamily()}>Создать семью</button>
+        </section>)}
       {dashboard.result && family && <>
         {!writing && dashboard.result.families.length > 1 && <label className="field">Семья
           <select aria-label="Семья" value={family.id} onChange={event => { setPicked(event.currentTarget.value); nav?.open('diary'); }}>
@@ -82,7 +88,7 @@ export function Parent({ api, onError, logout, openProfile, back, library, openP
           </select>
         </label>}
         <FamilyDashboard key={family.id} writing={writing} setWriting={setWriting} family={family} courses={dashboard.result.courses} lessons={dashboard.result.lessons}
-          api={api} onError={onError} nav={nav} />
+          api={api} onError={onError} nav={nav} initialJump={initialJump} emptyAction={emptyAction} />
       </>}
     </div>
     {nav && openPlatformTab && <PlatformTabs current="family" theme="library"
@@ -90,17 +96,32 @@ export function Parent({ api, onError, logout, openProfile, back, library, openP
   </main>;
 }
 
-function FamilyDashboard({ api, onError, family, courses, lessons, writing, setWriting, nav }: Pick<Props, 'api' | 'onError'> & {
+function LibraryFamilyEmpty({ onConnect, onCreate, busy }: { onConnect: () => void; onCreate: () => void; busy?: boolean }) {
+  return <>
+    <h1>Моя семья</h1>
+    <article className="library-family-empty">
+      <img alt="" src={libraryArt('family-cover.jpg')} />
+      <div><h2>Пока нет детских профилей</h2>
+        <p>Подключите профиль ребёнка, чтобы отправлять задания и видеть результаты его занятий.</p></div>
+    </article>
+    <button className="primary" disabled={busy} onClick={onConnect}><Icon name="scan" />Подключить по QR-коду или ID</button>
+    <button className="secondary library-empty-create" disabled={busy} onClick={onCreate}><Icon name="plus" />Создать детский профиль</button>
+  </>;
+}
+
+function FamilyDashboard({ api, onError, family, courses, lessons, writing, setWriting, nav, initialJump, emptyAction }: Pick<Props, 'api' | 'onError'> & {
+  initialJump?: FamilyJump; emptyAction?: EmptyAction;
   family: Family; courses: Course[]; lessons: CourseLessons; writing: boolean; setWriting: (open: boolean) => void; nav?: LibraryNavigation;
 }) {
   const load = useCallback((signal: AbortSignal) => api.children(family.id, signal), [api, family.id]);
   const children = useResource(load, onError);
   const action = useAction(onError);
-  const [selected, setSelected] = useState('');
-  const [adding, setAdding] = useState(false);
+  const [selected, setSelected] = useState(initialJump?.childId ?? '');
+  const [adding, setAdding] = useState(emptyAction === 'add');
+  const [noticeResult, setNoticeResult] = useState<InboxItem>();
   const [classicInbox, setInbox] = useState(false);
   const inbox = nav ? nav.section === 'inbox' : classicInbox;
-  const [linking, setLinking] = useState(false);
+  const [linking, setLinking] = useState(emptyAction === 'link');
   const child = children.result?.find(child => child.id === selected) ?? children.result?.[0];
 
   function add(event: FormEvent<HTMLFormElement>) {
@@ -117,10 +138,11 @@ function FamilyDashboard({ api, onError, family, courses, lessons, writing, setW
     });
   }
 
-  const chooseChild = (id: string) => { setSelected(id); setAdding(false); };
+  const chooseChild = (id: string) => { setSelected(id); setAdding(false); setNoticeResult(undefined); };
+  const showEmpty = nav?.section === 'diary' && Boolean(children.result) && !child && !adding && !linking;
   const childPicker = nav && child ? <LibraryChildren items={children.result ?? []} child={child} choose={chooseChild} /> : undefined;
   const settingsVisible = !nav || nav.section === 'profile' || (nav.section === 'diary' && (!child || linking));
-  const childControls = children.result && !inbox && !writing && settingsVisible && <section className="stack">
+  const childControls = children.result && !inbox && !writing && settingsVisible && !showEmpty && <section className="stack">
     <div className="section-heading"><h2>Дети</h2>
       <button className="plain" aria-expanded={linking} onClick={() => setLinking(open => !open)}>Подключить ребёнка</button>
     </div>
@@ -149,7 +171,8 @@ function FamilyDashboard({ api, onError, family, courses, lessons, writing, setW
   const startWriting = () => { setWriting(true); window.scrollTo(0, 0); };
   return <>
     {nav && !writing && nav.section !== 'diary' && <LibraryBack onClick={() => nav.open('diary')} />}
-    {nav && !writing && nav.section === 'diary' && <h1>Дневник семьи</h1>}
+    {nav && !writing && nav.section === 'diary' && child && <h1>Дневник семьи</h1>}
+    {showEmpty && <LibraryFamilyEmpty onConnect={() => setLinking(true)} onCreate={() => setAdding(true)} />}
     {nav && !writing && nav.section === 'profile' && <><h1>Профили детей</h1>{childPicker}</>}
     {children.error && <Notice message={children.error} retry={children.refresh} />}
     {!children.result && !children.error && <p role="status">Загружаем профили…</p>}
@@ -157,8 +180,12 @@ function FamilyDashboard({ api, onError, family, courses, lessons, writing, setW
       <button className="secondary" aria-pressed={!inbox} onClick={() => setInbox(false)}>{__PLATFORM__ ? 'Дети и прогресс' : 'Дневник'}</button>
       <button className="secondary" aria-pressed={inbox} onClick={() => setInbox(true)}>Уведомления</button>
     </div>}
-    {children.result && inbox && <Inbox api={api} family={family} children={children.result} onError={onError}
-      onChild={id => { chooseChild(id); if (nav) nav.open('diary'); else setInbox(false); }} />}
+    {children.result && inbox && <Inbox api={api} family={family} children={children.result} onError={onError} library={!!nav}
+      onChild={(id, item) => {
+        chooseChild(id);
+        if (nav) { setNoticeResult(item); nav.open('report'); }
+        else setInbox(false);
+      }} />}
     {childControls}
     {(!nav || !child || nav.section === 'profile') && addForm}
     {!nav && child && !inbox && !writing && <button className="primary" onClick={startWriting}>Дать задание</button>}
@@ -166,7 +193,7 @@ function FamilyDashboard({ api, onError, family, courses, lessons, writing, setW
     {child && !inbox && <ChildDashboard key={child.id} api={api} onError={onError} child={child}
       courses={courses} lessons={lessons} family={family} refreshProfile={children.refresh}
       writing={writing} startWriting={startWriting} stopWriting={() => setWriting(false)} recipients={children.result ?? []}
-      selectChild={chooseChild} nav={nav} childPicker={childPicker} />}
+      selectChild={chooseChild} nav={nav} childPicker={childPicker} noticeResult={noticeResult} initialJump={initialJump} />}
     {nav?.section === 'diary' && !writing && child && <>
       <button type="button" className="plain library-parent-link" aria-expanded={adding}
         onClick={() => setAdding(open => !open)}>{adding ? 'Закрыть форму' : 'Добавить ребёнка'}</button>
@@ -176,10 +203,11 @@ function FamilyDashboard({ api, onError, family, courses, lessons, writing, setW
   </>;
 }
 
-function ChildDashboard({ child, courses, lessons, family, api, onError, refreshProfile, writing, startWriting, stopWriting, recipients, selectChild, nav, childPicker }: Pick<Props, 'api' | 'onError'> & {
+function ChildDashboard({ child, courses, lessons, family, api, onError, refreshProfile, writing, startWriting, stopWriting, recipients, selectChild, nav, childPicker, noticeResult, initialJump }: Pick<Props, 'api' | 'onError'> & {
   child: Child; courses: Course[]; lessons: CourseLessons; family: Family; refreshProfile: () => void;
   writing: boolean; startWriting: () => void; stopWriting: () => void; recipients: Child[];
   selectChild: (id: string) => void; nav?: LibraryNavigation; childPicker?: ReactNode;
+  noticeResult?: InboxItem; initialJump?: FamilyJump;
 }) {
   const load = useCallback(async (signal: AbortSignal) => {
     const [plan, assignments, report, services, byCourse, children] = await Promise.all([
@@ -196,13 +224,15 @@ function ChildDashboard({ child, courses, lessons, family, api, onError, refresh
   const [pairing, setPairing] = useState<{ code: string; expiresAt: string }>();
   const [copied, setCopied] = useState(false);
   const [actionKind, setActionKind] = useState<'lesson' | ServiceKind>('lesson');
-  const [targetCourse, setTargetCourse] = useState('');
-  const [targetLesson, setTargetLesson] = useState('');
+  const [targetCourse, setTargetCourse] = useState(initialJump?.courseId ?? '');
+  const [targetLesson, setTargetLesson] = useState(initialJump?.lessonId ?? '');
   const [due, setDue] = useState('');
   const [dueEnabled, setDueEnabled] = useState(false);
   const [preset, setPreset] = useState<{ lesson: Lesson; courseId: string }>();
   const [proposedCourse, setProposedCourse] = useState('');
-  const [reportTarget, setReportTarget] = useState<{ id?: string; day?: string }>();
+  const [reportTarget, setReportTarget] = useState<{ id?: string; day?: string } | undefined>(() => noticeResult && ({
+    id: noticeResult.id, day: dayIn(family.timeZone, new Date(noticeResult.recordedAt)),
+  }));
   const [notice, setNotice] = useState('');
   const [extraServices, setExtraServices] = useState<ServiceRun[]>([]);
   const [serviceOffset, setServiceOffset] = useState<number | null>();

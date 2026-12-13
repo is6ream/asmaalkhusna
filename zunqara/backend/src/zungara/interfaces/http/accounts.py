@@ -23,7 +23,12 @@ class NamesTheme(StrictBody):
     theme: Literal["paper", "garden"]
 
 
+class NamesIllustrations(StrictBody):
+    namesPeopleAllowed: bool = Field(strict=True)
+
+
 class Profile(BaseModel):
+    namesPeopleAllowed: bool
     namesTheme: Literal["paper", "garden"] | None = None
     learnerId: UUID
     mode: Literal["adult", "child"]
@@ -91,6 +96,13 @@ def attach_account_routes(router: APIRouter, auth, identity, linking, session_re
     @router.put("/me/names-theme", response_model=Profile, operation_id="setNamesTheme")
     def set_names_theme(body: NamesTheme, viewer: Principal = auth):
         return identity.set_names_theme(viewer, body.theme)
+
+    @router.put("/children/{childId}/names-illustrations", response_model=NamesIllustrations,
+                operation_id="setChildNamesIllustrations")
+    def set_child_names_illustrations(childId: UUID, body: NamesIllustrations, viewer: Principal = auth):
+        return NamesIllustrations(namesPeopleAllowed=identity.set_child_names_illustrations(
+            viewer, childId, body.namesPeopleAllowed,
+        ))
 
     @router.put("/me/child-profile", response_model=Profile, operation_id="editOwnChildProfile")
     def edit_child(body: NewChild, viewer: Principal = auth):

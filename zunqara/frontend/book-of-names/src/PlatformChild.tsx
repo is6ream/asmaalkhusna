@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ApiError, type Api, type Attempt, type Course, type Entry } from './api';
-import type { ProfileStyle } from './account-types';
+import type { OpenChildAccount } from './account-types';
 import { Learner } from './Learner';
+import { LibraryHeader, libraryArt } from './LibraryShell';
 import { Letters } from './Letters';
 import { canDownload } from './offline/files';
 import { savedLesson } from './offline/store';
@@ -10,7 +11,7 @@ import { Header, Icon, Notice, useAction, useResource } from './ui';
 
 type Props = {
   api: Api; profile: string; device: string; onError: (error: unknown) => void; logout: () => void;
-  theme: PlatformTheme; onTheme: (theme: PlatformTheme) => void; backToMode: () => void; openProfile: (style: ProfileStyle, section?: import('./account-types').ProfileSection) => void;
+  theme: PlatformTheme; onTheme: (theme: PlatformTheme) => void; backToMode: () => void; openProfile: OpenChildAccount;
 };
 
 export function PlatformChild(props: Props) {
@@ -69,7 +70,7 @@ export function PlatformChild(props: Props) {
   </main>;
 }
 
-function CoursePicker({ api, onError, openProfile, backToMode, version, refresh, onStarted }: Props & {
+function CoursePicker({ api, onError, openProfile, backToMode, version, refresh, onStarted, theme }: Props & {
   version: number; refresh: () => void; onStarted: (entry: Entry, attempt?: Attempt) => void;
 }) {
   const courses = useResource(api.courses, onError);
@@ -94,11 +95,12 @@ function CoursePicker({ api, onError, openProfile, backToMode, version, refresh,
     });
   }
 
-  return <main className="phone platform child-course-picker">
-    <Header title="Zungara" end={<button type="button" className="plain child-course-profile" aria-label="Мой профиль"
+  const library = theme === 'library';
+  return <main className={'phone platform child-course-picker' + (library ? ' library-catalog-shell' : '')}>
+    {library ? <LibraryHeader name={displayName} child profile={() => openProfile('platform')} /> : <Header title="Zungara" end={<button type="button" className="plain child-course-profile" aria-label="Мой профиль"
       disabled={action.busy} onClick={() => openProfile('platform')}>
       <span>{profileLabel}</span><Icon name="person" />
-    </button>} />
+    </button>} />}
     <div className="platform-content stack">
       <button type="button" className="plain child-course-back" disabled={action.busy} onClick={backToMode}>
         <Icon name="back" />К выбору режима</button>
@@ -108,7 +110,8 @@ function CoursePicker({ api, onError, openProfile, backToMode, version, refresh,
       {courses.result?.length === 0 && <p>Курсы пока недоступны.</p>}
       {!!courses.result?.length && <section className="child-course-list" aria-label="Доступные курсы">
         {courses.result.map(course => <article key={course.courseId} className="child-course-card" data-course={course.code}>
-          <img src={platformArt(course.code === 'letters' ? 'library-course-letters.jpg' : 'library-course-names.jpg')} alt="" />
+          <img src={library ? libraryArt(course.code === 'letters' ? 'letters-cover.jpg' : 'names-cover.jpg') :
+            platformArt(course.code === 'letters' ? 'library-course-letters.jpg' : 'library-course-names.jpg')} alt="" />
           <div className="child-course-copy">
             <h2>{course.title}</h2>
             {course.firstLessonTitle && <p>Первый урок · {course.firstLessonTitle}</p>}

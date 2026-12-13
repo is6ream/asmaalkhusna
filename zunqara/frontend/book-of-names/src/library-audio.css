@@ -93,25 +93,6 @@
   .library-audio-filters button { padding-inline: 7px; }
 }
 
-.library-services .top {
-  min-height: 60px;
-  grid-template-columns: 32px minmax(0, 1fr) max-content;
-  gap: 8px;
-}
-.library-services .top > strong { text-align: start; font-size: 24px; }
-.library-services .top > .brand-icon { width: 32px; height: 32px; border-radius: 9px; }
-.library-services .top .account-header-actions { gap: 4px; }
-.library-services .top .icon-button { width: 44px; height: 44px; }
-.library-services .platform-nav {
-  bottom: 0;
-  inset-inline: max(0px, calc((100% - 448px) / 2));
-  padding-bottom: calc(5px + var(--platform-dock-inset));
-  border: 0;
-  border-top: 1px solid var(--edge);
-  border-radius: 0;
-  box-shadow: none;
-  background: #1b1b22;
-}
 .learner.library-child .library-story-title { margin: 0; font: 800 clamp(28px, 8.6vw, 37px)/1.07 Inter, sans-serif; }
 .library-story-copy progress { appearance: none; border: 0; border-radius: 8px; background: #dfd1e8; }
 .library-story-copy progress::-webkit-progress-bar { border-radius: 8px; background: #dfd1e8; }

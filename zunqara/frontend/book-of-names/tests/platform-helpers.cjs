@@ -70,7 +70,7 @@ async function login(page, mode, alternate = false, address = origin) {
   await click(page, 'Войти');
 }
 async function addChild(page, displayName) {
-  await click(page, 'Добавить ребёнка');
+  await button(page, 'Создать детский профиль').or(button(page, 'Добавить ребёнка')).click();
   await label(page, 'Имя ребёнка').fill(displayName);
   await click(page, 'Сохранить профиль');
   await page.getByRole('button', { name: new RegExp(displayName), pressed: true }).waitFor();

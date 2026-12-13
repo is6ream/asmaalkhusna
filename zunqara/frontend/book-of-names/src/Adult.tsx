@@ -6,9 +6,10 @@ import { AdultHeader, AdultNav, AdultPlate, AdultRow, AdultTitle, Ring, SectionR
   type AdultTab } from './AdultLayout';
 import { AdultReader, PassageBox } from './AdultReader';
 import { LibraryAudioShelf } from './LibraryAudio';
-import { LibraryAdultContext, LibraryAdultHeader, LibraryAdultResult, LibraryQuoteBanner, LibraryQuoteSource,
-  LibraryStudyProgress } from './LibraryAdult';
+import { LibraryAdultContext, LibraryAdultResult, LibraryQuoteBanner, LibraryQuoteSource,
+  LibraryStudyProgress, LibraryAdultSettings } from './LibraryAdult';
 import { PlatformTabs, type PlatformTab } from './PlatformTabs';
+import { LibraryHeader } from './LibraryShell';
 import type { AdultEntry, AdultLesson, AdultProfile, Catalog, Favorite, NameItem, Quiz, QuizFeedback, QuizHistory,
   ReadingPosition, SavedPassage, SectionId } from './adult-types';
 import { Icon, Notice, useAction } from './ui';
@@ -17,8 +18,8 @@ import { pendingFinish } from './offline/adult-download';
 import { useAdultDownload } from './offline/useAdultDownload';
 import './adult.css';
 
-type Page = AdultTab | 'setup' | 'profile' | 'edit-profile' | 'favorites' | 'progress' |
-  'card' | 'read' | 'audio' | 'audio-library' | 'pending' | 'result' | 'locked' | 'quiz' | 'quote-source';
+type Page = AdultTab | 'setup' | 'profile' | 'edit-profile' | 'settings' | 'favorites' | 'progress' |
+  'card' | 'read' | 'audio' | 'audio-library' | 'pronunciation' | 'pending' | 'result' | 'locked' | 'quiz' | 'quote-source';
 type Reader = { id: SectionId; index: number; anchor?: string; backTo?: 'quotes' };
 const noteKey = (quote: SavedPassage) => quote.revisionId + '/' + quote.anchor;
 const part = (count: number, total: number) => total ? Math.round(count / total * 100) : 0;
@@ -30,13 +31,14 @@ function studyName(catalog: Catalog) {
     catalog.items.find(item => item.status === 'completed' && isAccessible(item));
 }
 
-export function Adult({ api: server, learnerId, initialSection, guest, logout, onError, openAccount, toParent, switchMode, library, openPlatformTab }: {
+export function Adult({ api: server, learnerId, initialSection, guest, logout, onError, openAccount, toParent, switchMode, chooseRole, library, openPlatformTab, openNotifications }: {
   api: Api; learnerId: string; logout: () => void; onError: (error: unknown) => void; toParent: () => void; switchMode: () => void;
-  guest: boolean; openAccount: () => void;
+  guest: boolean; openAccount: (view?: 'register' | 'login') => void; chooseRole?: () => void;
   initialSection?: AdultEntry; library?: boolean; openPlatformTab?: (tab: Exclude<PlatformTab, 'family'>) => void;
+  openNotifications?: () => void;
 }) {
   const offline = useAdultDownload(server, learnerId, onError);
-  const landing = initialSection === 'audio' ? 'audio-library' : initialSection;
+  const landing = initialSection === 'audio' ? 'audio-library' : initialSection === 'first' ? 'card' : initialSection;
   const api = offline.api;
   const [page, setPage] = useState<Page>('map');
   const [catalog, setCatalog] = useState<Catalog>();
@@ -44,7 +46,8 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
   const [lesson, setLesson] = useState<AdultLesson>();
   const [locked, setLocked] = useState<NameItem>();
   const [reader, setReader] = useState<Reader>();
-  const [audioFromLibrary, setAudioFromLibrary] = useState(false);
+  const [audioReturn, setAudioReturn] = useState<'card' | 'audio-library' | 'pronunciation'>('card');
+  const audioFromLibrary = audioReturn === 'audio-library';
   const [quotes, setQuotes] = useState<SavedPassage[]>([]);
   const [savedCopy, setSavedCopy] = useState<SavedPassage>();
   const [favorites, setFavorites] = useState<Favorite[]>([]);
@@ -53,6 +56,7 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
   const [history, setHistory] = useState<QuizHistory[]>([]);
   const [reviewDay, setReviewDay] = useState<string>();
   const [reviewName, setReviewName] = useState<string>();
+  const [calendarReturn, setCalendarReturn] = useState<'home' | 'card'>('home');
   const [selectedAnswer, setSelectedAnswer] = useState('');
   const [entryPoint, setEntryPoint] = useState<AdultTab>('map');
   const position = useRef<ReadingPosition | undefined>(undefined);
@@ -68,7 +72,8 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
   useEffect(() => {
     void action.run(async () => {
       const [catalog, profile, quotes] = await Promise.all([api.adultCatalog(), api.adultProfile(), api.adultQuotes()]);
-      const current = studyName(catalog);
+      const current = initialSection === 'first' ? catalog.items.find(isAccessible) : studyName(catalog);
+      if (initialSection === 'first') setEntryPoint('map');
       const cached = await offline.read();
       let available = catalog;
       if (current) {
@@ -84,7 +89,7 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
       setQuotes(quotes);
       if (profile.displayName === 'Взрослый' && !guest) setPage('setup');
       else if (pendingFinish(cached)) setPage('pending');
-      else if (landing) setPage(landing);
+      else if (landing) setPage(landing === 'card' && !current ? 'map' : landing);
       else if (current && current.status !== 'available') {
         setPage('home');
       }
@@ -97,7 +102,7 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
     setCatalog(confirmed.catalog);
     if (confirmed.withdrawn && lesson?.revisionId === confirmed.lesson.revisionId) {
       setLesson(undefined);
-      setPage(current => ['card', 'read', 'audio', 'quiz', 'pending', 'result'].includes(current) ? 'map' : current);
+      setPage(current => ['card', 'read', 'audio', 'pronunciation', 'quiz', 'pending', 'result'].includes(current) ? 'map' : current);
     } else {
       setLesson(current => current?.revisionId === confirmed.lesson.revisionId ? confirmed.lesson : current);
     }
@@ -130,7 +135,7 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
     if (next === page) return;
     void action.run(async () => {
       if (!await leavePage()) return;
-      if (!offline.online && ['calendar', 'favorites', 'edit-profile'].includes(next)) {
+      if (!offline.online && ['calendar', 'favorites', 'edit-profile', 'settings'].includes(next)) {
         throw new Error('Для этого раздела подключитесь к интернету.');
       }
       if (next === 'map' && offline.online) setCatalog(await api.adultCatalog());
@@ -141,7 +146,10 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
         setHistory(attempts);
         setCatalog(progress);
       }
-      if (next === 'calendar') setReviewName(planReview);
+      if (next === 'calendar') {
+        setReviewName(planReview);
+        if (page !== 'quiz') setCalendarReturn(page === 'card' ? 'card' : 'home');
+      }
       show(next);
     });
   }
@@ -226,15 +234,16 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
     });
   }
   function back() {
+    if (library && page === 'profile' && landing === 'profile') { openPlatform('home'); return; }
     if (library && page === 'audio-library' && landing === 'audio-library') {
       openPlatform('services');
       return;
     }
     const destinations: Partial<Record<Page, Page>> = {
       card: entryPoint, locked: entryPoint, read: reader?.backTo ?? 'card',
-      audio: audioFromLibrary ? 'audio-library' : 'card', pending: 'map',
-      result: library ? 'card' : 'map', calendar: library && reviewName ? 'result' : 'home',
-      favorites: 'profile', progress: 'profile', 'edit-profile': 'profile', 'audio-library': 'profile', 'quote-source': 'quotes',
+      audio: audioReturn, pronunciation: 'card', pending: 'map',
+      result: library ? 'card' : 'map', calendar: library && reviewName ? 'result' : calendarReturn,
+      favorites: 'profile', progress: 'profile', 'edit-profile': 'profile', settings: 'profile', 'audio-library': 'profile', 'quote-source': 'quotes',
       quiz: reviewDay ? 'calendar' : 'progress',
     };
     navigate(destinations[page] ?? 'home');
@@ -283,18 +292,22 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
     const textScale = (data.get('textScale') ?? profile.textScale) as AdultProfile['textScale'];
     void action.run(async () => {
       setProfile(await api.saveAdultProfile({ ...profile, displayName, timeZone, textScale,
-        soundEnabled: page === 'setup' ? profile.soundEnabled : data.get('sound') === 'on' }));
-      show(page === 'setup' ? landing ?? 'map' : 'profile');
+        soundEnabled: page === 'setup' || library ? profile.soundEnabled : data.get('sound') === 'on' }));
+      show(page === 'setup' ? landing === 'card' && !lesson ? 'map' : landing ?? 'map' : 'profile');
     });
   }
 
+  const readingStarted = Boolean(lesson?.readingPosition || lesson?.readCount);
+  const audioStarted = (lesson?.audioProgress?.coveredMs ?? 0) > 0;
+  const lessonInProgress = library && lesson && !pending && !lesson.readyToComplete && !lesson.completion &&
+    (readingStarted || audioStarted);
   const total = catalog?.totalCount ?? 99;
   const count = catalog?.completedCount ?? 0;
   const current = catalog && studyName(catalog);
   const completed = catalog?.items.filter(item => item.status === 'completed') ?? [];
   const active: AdultTab = page === 'home' ? 'home' : page === 'calendar' || (page === 'quiz' && reviewDay) ? 'calendar' :
     page === 'quotes' || page === 'quote-source' || (page === 'read' && reader?.backTo === 'quotes') ? 'quotes' : 'map';
-  const showBack = ['setup', 'card', 'read', 'audio', 'audio-library', 'locked', 'pending', 'result', 'progress',
+  const showBack = ['setup', 'card', 'read', 'audio', 'audio-library', 'pronunciation', 'locked', 'pending', 'result', 'progress',
     'edit-profile', 'favorites', 'quiz', 'quote-source'].includes(page);
   const syncStatus = offline.record?.withdrawn ? (offline.record.discardedChanges && <p className="offline-status azure-offline-status" role="status">
     Редакция снята. Ответы, которые оставались на устройстве, не засчитаны.</p>) :
@@ -311,6 +324,10 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
     body = action.error
       ? <Notice message={action.error} retry={() => location.reload()} />
       : <p role="status">Загружаем ваши занятия…</p>;
+  } else if (page === 'settings' && library) {
+    body = <LibraryAdultSettings api={server} onError={onError} profile={profile} busy={action.busy} change={changes => void action.run(async () => {
+      setProfile(await api.saveAdultProfile({ ...profile, ...changes }));
+    })} />;
   } else if (page === 'setup' || page === 'edit-profile') {
     body = <>
       <AdultTitle eyebrow="Взрослый режим">{page === 'setup' ? 'Как к вам обращаться?' : 'Настройки профиля'}</AdultTitle>
@@ -318,13 +335,13 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
       <form className="azure-profile-form" id="adult-profile" onSubmit={saveProfile}>
         <label className="field">Имя или псевдоним<input name="name" required maxLength={60}
           defaultValue={page === 'setup' ? '' : profile.displayName} autoComplete="nickname" /></label>
-        {page === 'edit-profile' && <><label className="field">Размер текста<select name="textScale" defaultValue={profile.textScale}>
+        {page === 'edit-profile' && <>{!library && <label className="field">Размер текста<select name="textScale" defaultValue={profile.textScale}>
           <option value="standard">Стандартный</option><option value="large">Крупный</option><option value="extra-large">Очень крупный</option>
-        </select></label>
-          <AutoDownloadSetting />
+        </select></label>}
+          {!library && <AutoDownloadSetting />}
           <label className="field">Часовой пояс<input name="timeZone" required maxLength={64} defaultValue={profile.timeZone} /></label>
-          <label className="switch"><span>Кнопки озвучки на карточке имени</span>
-            <input name="sound" type="checkbox" defaultChecked={profile.soundEnabled} /></label></>}
+          {!library && <label className="switch"><span>Кнопки озвучки на карточке имени</span>
+            <input name="sound" type="checkbox" defaultChecked={profile.soundEnabled} /></label>}</>}
       </form>
     </>;
     dock = <button className="primary azure-full" form="adult-profile" disabled={action.busy}>{page === 'setup' ? 'Далее' : 'Сохранить'}</button>;
@@ -378,39 +395,63 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
   } else if (page === 'card' && lesson) {
     const audio = !!lesson.audioProgress?.complete;
     const displayRead = audio && !library ? lesson.sectionCount : lesson.readCount;
-    const canResume = library && !pending && !lesson.readyToComplete && !lesson.completion && !!lesson.readingPosition;
-    body = <>
-      {!library && <p className="azure-eyebrow">Карта имён · {lesson.ordinal} из {total}</p>}
-      <AdultPlate lesson={lesson} library={library} sound={profile.soundEnabled} favorite={!offline.online ? undefined : () => void action.run(async () => {
-        await api.favorite(lesson, !lesson.isFavorite);
-        setLesson({ ...lesson, isFavorite: !lesson.isFavorite });
-      })} />
-      <p className="azure-meaning">{lesson.definition}</p>
-      {profile.soundEnabled && <Speak text={lesson.definition} src={lesson.definitionAudio?.url} label="Слушать значение" />}
-      <div className="azure-name-progress">
-        <Ring count={displayRead} total={lesson.sectionCount} />
-        <div><h2>Разделы имени</h2><p>{audio ? 'Аудиоурок прослушан' : library ?
-          `Прочитано ${lesson.readCount} из ${lesson.sectionCount}` : 'Чтение или полная аудиозапись'}</p></div>
-      </div>
-      <SectionRows lesson={lesson} library={library} open={id => {
-        if (id === 'audio') {
-          setAudioFromLibrary(false);
-          navigate('audio');
-        } else openReader(id, lesson.readingPosition?.sectionId === id ? lesson.readingPosition.paragraphIndex : 0);
-      }} />
-      {downloaded && offline.online && <small className="muted">Доступно без интернета</small>}
-    </>;
-    dock = <>
-      <button className="primary azure-full azure-continue" disabled={action.busy || (!canResume && !lesson.readyToComplete && !lesson.completion)}
-        onClick={lesson.completion ? () => navigate('result') : pending ? () => navigate('pending') : canResume ? resumeReading : finish}>
-        {library && lesson.completion ? 'Открыть итог' : canResume ? 'Продолжить чтение' : 'Далее'}
-        <Icon name="next" /><span className="azure-segments" aria-hidden="true">
-          {lesson.sections.map((entry, index) => <i key={entry.id} className={(library ? entry.read : index < displayRead) ? 'filled' : ''} />)}
-        </span>
-      </button>
-      <small>{lesson.completion ? 'Имя изучено' : audio ? 'Аудиоурок прослушан' : lesson.readyToComplete ?
-        'Все три раздела прочитаны' : 'Прочитайте три раздела или прослушайте весь урок'}</small>
-    </>;
+    const openSection = (id: SectionId | 'audio') => {
+      if (id === 'audio') {
+        setAudioReturn('card');
+        navigate('audio');
+      } else openReader(id, lesson.readingPosition?.sectionId === id ? lesson.readingPosition.paragraphIndex : 0);
+    };
+    const favorite = !offline.online ? undefined : () => void action.run(async () => {
+      await api.favorite(lesson, !lesson.isFavorite);
+      setLesson({ ...lesson, isFavorite: !lesson.isFavorite });
+    });
+    if (lessonInProgress) {
+      body = <div className="library-adult-in-progress">
+        <h1>{lesson.title}</h1>
+        <AdultPlate variant="progress" lesson={lesson} library favorite={favorite} sound={profile.soundEnabled}
+          openPronunciation={() => navigate('pronunciation')} />
+        <div className="azure-line"><h2>Разделы имени</h2><small>{lesson.readCount} из {lesson.sectionCount} прочитано</small></div>
+        <div className="library-reading-meter" role="progressbar" aria-label="Разделы имени"
+          aria-valuemin={0} aria-valuemax={lesson.sectionCount} aria-valuenow={lesson.readCount}>
+          {lesson.sections.map(section => <span key={section.id} data-read={section.read} />)}
+        </div>
+        <SectionRows lesson={lesson} library inProgress open={openSection} />
+        <button className="primary azure-full" disabled={action.busy}
+          onClick={readingStarted ? resumeReading : () => openSection('audio')}>
+          {readingStarted ? 'Продолжить чтение' : 'Продолжить аудиоурок'}<Icon name="next" />
+        </button>
+        <button className="azure-inline library-progress-calendar" disabled={!offline.online || action.busy}
+          onClick={() => navigate('calendar')}><Icon name="calendar" />Календарь повторений</button>
+      </div>;
+    } else {
+      body = <>
+        {!library && <p className="azure-eyebrow">Карта имён · {lesson.ordinal} из {total}</p>}
+        <AdultPlate lesson={lesson} library={library} sound={profile.soundEnabled} favorite={favorite}
+          openPronunciation={library ? () => navigate('pronunciation') : undefined} />
+        <p className="azure-meaning">{lesson.definition}</p>
+        {profile.soundEnabled && (library ? <button className="azure-inline" type="button" onClick={() => navigate('pronunciation')}>
+          <Icon name="sound" />Слушать значение</button> :
+          <Speak text={lesson.definition} src={lesson.definitionAudio?.url} label="Слушать значение" />)}
+        <div className="azure-name-progress">
+          <Ring count={displayRead} total={lesson.sectionCount} />
+          <div><h2>Разделы имени</h2><p>{audio ? 'Аудиоурок прослушан' : library ?
+            (lesson.readCount ? `Прочитано ${lesson.readCount} из ${lesson.sectionCount}` : 'Выберите раздел или полный аудиоурок') : 'Чтение или полная аудиозапись'}</p></div>
+        </div>
+        <SectionRows lesson={lesson} library={library} open={openSection} />
+        {downloaded && offline.online && <small className="muted">Доступно без интернета</small>}
+      </>;
+      dock = <>
+        <button className="primary azure-full azure-continue" disabled={action.busy || (!pending && !lesson.readyToComplete && !lesson.completion)}
+          onClick={lesson.completion ? () => navigate('result') : pending ? () => navigate('pending') : finish}>
+          {library && lesson.completion ? 'Открыть итог' : 'Далее'}
+          <Icon name="next" /><span className="azure-segments" aria-hidden="true">
+            {lesson.sections.map((entry, index) => <i key={entry.id} className={(library ? entry.read : index < displayRead) ? 'filled' : ''} />)}
+          </span>
+        </button>
+        <small>{lesson.completion ? 'Имя изучено' : audio ? 'Аудиоурок прослушан' : lesson.readyToComplete ?
+          'Все три раздела прочитаны' : 'Прочитайте три раздела или прослушайте весь урок'}</small>
+      </>;
+    }
   } else if (page === 'read' && lesson && reader) {
     body = <AdultReader lesson={lesson} library={library} sectionId={reader.id} initialIndex={reader.index} highlight={reader.anchor}
       quotes={quotes} busy={action.busy} onPosition={value => { position.current = value; }}
@@ -434,9 +475,24 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
         </button>
       </>;
     }
+  } else if (page === 'pronunciation' && lesson) {
+    body = <div className="library-adult-pronunciation">
+      <AdultTitle eyebrow={lesson.title + ' · Короткая озвучка'}>Имя и значение</AdultTitle>
+      <AdultPlate variant="compact" lesson={lesson} library />
+      <p className="azure-meaning">{lesson.definition}</p>
+      <div className="library-pronunciation-controls">
+        <Speak text={lesson.arabic} src={lesson.pronunciation?.url} arabic label="Послушать имя" className="primary azure-full" />
+        <Speak text={lesson.definition} src={lesson.definitionAudio?.url} label="Послушать значение" className="secondary azure-full" />
+      </div>
+      <p className="azure-subtitle">Короткие записи доступны отдельно от полного урока.</p>
+    </div>;
+    dock = <button className="secondary azure-full" onClick={() => {
+      setAudioReturn('pronunciation');
+      navigate('audio');
+    }}>К полному аудиоуроку</button>;
   } else if (page === 'audio-library') {
     body = library ? <LibraryAudioShelf lesson={lesson} online={offline.online} audioAvailable={offline.online || (!!downloaded && !downloaded.withdrawn)}
-      openFull={() => { setAudioFromLibrary(true); navigate('audio'); }} /> : <><AdultTitle eyebrow="Мои занятия">Аудиотека</AdultTitle>
+      openFull={() => { setAudioReturn('audio-library'); navigate('audio'); }} /> : <><AdultTitle eyebrow="Мои занятия">Аудиотека</AdultTitle>
       {lesson?.audio ? <AdultRow icon="headphones" label={lesson.title} detail="Полная запись урока" onClick={() => navigate('audio')} />
         : <p className="azure-sheet">Пока нет доступных записей.</p>}
     </>;
@@ -445,7 +501,7 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
       onProgress={audioProgress => setLesson(current => current ? {
         ...current, audioProgress, readyToComplete: current.readCount === current.sectionCount || audioProgress.complete,
       } : current)} finish={finish} openText={() => openReader('lesson')} />;
-    dock = <button className="primary azure-full" onClick={back}>{audioFromLibrary ? 'К аудиотеке' : 'К карточке имени'}</button>;
+    dock = <button className="primary azure-full" onClick={back}>{audioFromLibrary ? 'К аудиотеке' : audioReturn === 'pronunciation' ? 'К имени и значению' : 'К карточке имени'}</button>;
   } else if (page === 'pending' && lesson) {
     body = <>
       <AdultTitle eyebrow="Итог урока">Урок пройден</AdultTitle><AdultPlate lesson={lesson} variant="compact" />
@@ -527,13 +583,30 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
   } else if (page === 'progress' && library) {
     body = <LibraryStudyProgress catalog={catalog} lesson={lesson} history={history} profile={profile}
       review={() => navigate('calendar')} />;
+  } else if (page === 'profile' && library) {
+    body = <div className="library-adult-profile">
+      <h1>Мой профиль</h1>
+      <section className="library-visitor-card">
+        <i><Icon name="person" /></i><div><h2>{guest ? 'Гостевой профиль' : profile.displayName}</h2><p>Взрослый режим</p></div>
+      </section>
+      <AdultRow icon="book" label="Мой прогресс" detail="Изученные имена и повторения" onClick={() => navigate('progress')} />
+      {guest ? <section className="azure-sheet">
+        <p>С аккаунтом можно открыть свои занятия и цитаты на другом устройстве.</p>
+        <button className="primary azure-full" onClick={() => openAccount('register')}>Создать аккаунт</button>
+        <button className="azure-inline" onClick={() => openAccount('login')}>Войти в аккаунт</button>
+      </section> : <AdultRow icon="person" label="Аккаунт" detail="Личные данные" onClick={() => openAccount()} />}
+      <button className="azure-inline" onClick={chooseRole ?? switchMode}>Сменить режим</button>
+      <AdultRow icon="settings" label="Настройки занятий" onClick={() => navigate('settings')} />
+      <AdultRow icon="person" label="Настройки профиля" detail="Имя и часовой пояс" onClick={() => navigate('edit-profile')} />
+      <AdultRow icon="star" label="Избранные имена" onClick={() => navigate('favorites')} />
+    </div>;
   } else if (page === 'profile' || page === 'progress') {
     body = <>
       <AdultTitle eyebrow="Взрослый режим">{page === 'profile' ? profile.displayName : 'Мой прогресс'}</AdultTitle>
       <div className="azure-line"><h2>Изучено имён</h2><small>{count} из {total}</small></div>
       <progress className="azure-progress-bar" value={count} max={total} aria-label="Изучено имён" />
       {page === 'profile' ? <>
-        <AdultRow icon="person" label="Аккаунт" detail="Вход и регистрация" onClick={openAccount} />
+        <AdultRow icon="person" label="Аккаунт" detail="Вход и регистрация" onClick={() => openAccount()} />
         <AdultRow icon="settings" label="Настройки профиля" detail="Имя и размер текста" onClick={() => navigate('edit-profile')} />
         <AdultRow icon="book" label="История" detail="Пройденные уроки и повторение" onClick={() => navigate('progress')} />
         <AdultRow icon="star" label="Избранные имена" onClick={() => navigate('favorites')} />
@@ -581,14 +654,14 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
   const contextLabels: Partial<Record<Page, string>> = {
     home: 'К библиотеке', map: 'К моим занятиям', setup: 'К выбору режима', card: entryPoint === 'home' ? 'К моим занятиям' :
       entryPoint === 'quotes' ? 'К цитатнику' : entryPoint === 'calendar' ? 'К календарю' : 'К карте имён',
-    locked: 'Назад', read: reader?.backTo === 'quotes' ? 'К цитатнику' : 'К имени', audio: audioFromLibrary ? 'К аудиотеке' : 'К имени',
+    locked: 'Назад', read: reader?.backTo === 'quotes' ? 'К цитатнику' : 'К имени', audio: audioFromLibrary ? 'К аудиотеке' : audioReturn === 'pronunciation' ? 'К имени и значению' : 'К имени', pronunciation: 'К имени',
     'audio-library': landing === 'audio-library' ? 'К сервисам' : 'К профилю', result: 'К имени', pending: 'К карте имён', quotes: 'К моим занятиям',
-    'quote-source': 'К цитатнику', calendar: reviewName ? 'К итогу урока' : 'К моим занятиям',
-    quiz: reviewDay ? 'К календарю' : 'К прогрессу', profile: 'К моим занятиям',
-    'edit-profile': 'К профилю', progress: 'К профилю', favorites: 'К профилю',
+    'quote-source': 'К цитатнику', calendar: reviewName ? 'К итогу урока' : calendarReturn === 'card' ? 'К имени' : 'К моим занятиям',
+    quiz: reviewDay ? 'К календарю' : 'К прогрессу', profile: landing === 'profile' ? 'К библиотеке' : 'К моим занятиям',
+    'edit-profile': 'К профилю', settings: 'К профилю', progress: 'К профилю', favorites: 'К профилю',
   };
   const contexts: Partial<Record<Page, string>> = {
-    card: lesson ? `Имена Аллаха · Имя ${lesson.ordinal} из ${total}` : undefined,
+    card: lesson && !lessonInProgress ? `Имена Аллаха · Имя ${lesson.ordinal} из ${total}` : undefined,
     read: lesson ? lesson.title + ' · ' + (reader?.id === 'root' ? 'Раздел 2 из 3' : reader?.id === 'practice' ? 'Раздел 3 из 3' : 'Урок') : undefined,
     audio: lesson ? lesson.title + ' · Полная запись' : undefined,
     result: 'Имена Аллаха · Итог урока', calendar: 'Личный календарь', quiz: 'Повторение имени', quotes: 'Личный профиль',
@@ -596,7 +669,11 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
   return <main className={'phone azure-app text-' + (profile?.textScale ?? 'standard') +
     (__PLATFORM__ ? ' platform platform-adult' : '') + (library ? ' library-adult' : '')}
     data-adult-page={page} aria-busy={action.busy}>
-    {library ? <LibraryAdultHeader profile={profile} open={profile && page !== 'setup' ? () => navigate('profile') : undefined} /> :
+    {library ? <LibraryHeader name={profile?.displayName} profileLabel="Личный профиль"
+      notifications={openNotifications && page !== 'setup' ? () => void action.run(async () => {
+        if (await leavePage()) openNotifications();
+      }) : undefined}
+      profile={profile && page !== 'setup' && page !== 'profile' ? () => navigate('profile') : undefined} /> :
       <AdultHeader back={showBack ? (page === 'setup' ? switchMode : back) : undefined}
         profile={profile && page !== 'setup' ? () => navigate('profile') : undefined} />}
     <div className="azure-content">
@@ -607,7 +684,7 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
     </div>
     <footer className="azure-footer">
       {dock && <div className="azure-dock">{dock}</div>}
-      {profile && page !== 'setup' && (library ? <PlatformTabs theme="library"
+      {profile && page !== 'setup' && (!library || !['profile', 'settings', 'edit-profile'].includes(page)) && (library ? <PlatformTabs theme="library"
         current={active === 'quotes' || active === 'calendar' || page === 'audio-library' ||
           (page === 'audio' && audioFromLibrary) ? 'services' : 'courses'} select={openPlatform} /> :
         <AdultNav active={active} navigate={navigate} />)}

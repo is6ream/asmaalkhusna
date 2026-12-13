@@ -9,18 +9,19 @@ import { BookmarkedMap, bookmarksArtwork } from './BookmarkedMap';
 import { AutoDownloadSetting } from './offline/automatic';
 import { useOfflineLesson, usePrepareAttempt } from './offline/useOfflineLesson';
 import { ChildServices } from './ChildServices';
-import { LibraryChildHeader, LibraryResume, LibraryShelf } from './LibraryChild';
+import { LibraryChildHeader, LibraryLessonCard, LibraryPronunciation, LibraryResume, LibraryShelf } from './LibraryChild';
+import { libraryArt } from './LibraryShell';
 import { ChildTabs } from './ChildTabs';
 import type { PlatformTheme } from './platform-theme';
-import type { ProfileStyle } from './account-types';
+import type { OpenChildAccount } from './account-types';
 import { useNamesAppearance } from './useNamesAppearance';
 import './collection.css';
 import './compact-viewport.css';
 
-type Screen = 'map' | 'task' | 'lesson' | 'story' | 'gift' | 'found' | 'findings' | 'thanks' |
+type Screen = 'map' | 'task' | 'lesson' | 'pronunciation' | 'story' | 'gift' | 'found' | 'findings' | 'thanks' |
   'review' | 'pending' | 'reward' | 'collection' | 'locked' | 'home';
 type Props = { api: Api; profile: string; device: string; onError: (error: unknown) => void; logout: () => void;
-  openProfile: (style: ProfileStyle, section?: import('./account-types').ProfileSection) => void;
+  openProfile: OpenChildAccount;
   initialAppearance?: ThemePreference; platformTheme?: PlatformTheme; initialAttempt?: Attempt };
 const title = 'Ар-Рахман';
 const arabic = 'الرَّحْمَٰنُ';
@@ -53,7 +54,8 @@ export function Learner({ api, profile, device, onError, logout, openProfile, in
   const [feedback, setFeedback] = useState('');
   const [familyPage, setFamilyPage] = useState<'profile' | 'tasks'>();
   const [settings, setSettings] = useState(false);
-  const [preference, appearance] = useNamesAppearance(api, profile, onError, initialAppearance);
+  const [sound, setSound] = useState(true);
+  const [preference, appearance, peopleAllowed, appearanceReady] = useNamesAppearance(api, profile, onError, initialAppearance);
   const guide = preference.people ? themeGuides[preference.theme] : undefined;
   const record = offline.record?.entry.plan.activeCourse?.code === 'names' ? offline.record : undefined;
   const downloaded = record && (!onlineAttempt || (onlineAttempt.id === record.attempt.id && onlineAttempt.version <= record.attempt.version)) ? record : undefined;
@@ -195,11 +197,15 @@ export function Learner({ api, profile, device, onError, logout, openProfile, in
   const savedResume = useResource(loadResume, onError);
   const resumeAttempt = active ?? (savedResume.result?.id === resumeId ? savedResume.result : undefined);
   const openFamily = (page: 'profile' | 'tasks') => {
+    if (library && page === 'profile') {
+      openProfile(preference.theme, undefined, { map: showShelf, mail: () => openFamily('tasks'), collection: () => show('collection') });
+      return;
+    }
     window.scrollTo(0, 0);
     setFamilyPage(page);
   };
   const back = screen === 'map' || collection ? undefined : () => {
-    if (screen === 'story') show('lesson');
+    if (screen === 'story' || screen === 'pronunciation') show('lesson');
     else if (screen === 'home') show('reward');
     else show('map');
   };
@@ -219,12 +225,16 @@ export function Learner({ api, profile, device, onError, logout, openProfile, in
     </div>
   );
   const lessonCard = attempt?.cards[0];
+  const meaningAudio = lessonCard?.media.find(media => media.mimeType.startsWith('audio/'))?.url;
   const story = attempt?.cards[1];
   const narration = story?.media.find(media => media.mimeType.startsWith('audio/') && media.url.startsWith('/media/lessons/'));
   const foundText = found && scenes[found].discovered;
 
   const libraryHeader = <LibraryChildHeader name={account.result?.displayName}
     profile={() => openFamily('profile')} settings={() => setSettings(true)} />;
+  if (!appearanceReady && offline.online) return <main className="phone learner">
+    <div className="screen"><p role="status">Открываем твой курс…</p></div>
+  </main>;
   if (familyPage) return <main className={`phone learner ${preference.theme}${library && familyPage === 'tasks' ? ' platform library-child' : ''}`}>
     {library && familyPage === 'tasks' ? <LibraryChildHeader name={account.result?.displayName}
       profile={() => openFamily('profile')} /> :
@@ -257,8 +267,8 @@ export function Learner({ api, profile, device, onError, logout, openProfile, in
     {(!offline.online || offline.syncError || offline.syncing || pendingCompletion) && offlineStatus}
     {error}
   </>;
-  const libraryOverview = library && (collection || !!mapReady);
-  return <main className={`phone learner ${preference.theme}${platformTheme ? ' platform' : ''}${libraryOverview ? ' library-child' : ''}`}
+  const libraryLesson = library && (screen !== 'map' || settings || !!mapReady);
+  return <main className={`phone learner ${preference.theme}${platformTheme ? ' platform' : ''}${libraryLesson ? ' library-child' : ''}`}
     data-collection={collection || undefined} data-sunny-trail={sunny || undefined} data-bookmarked-map={bookmarks || undefined}>
     {mapReady && cachedEntry && library ? <>{libraryHeader}
       {continueView ? <LibraryResume attempt={resumeAttempt} title={firstLesson.lesson.title} arabic={arabic}
@@ -287,19 +297,22 @@ export function Learner({ api, profile, device, onError, logout, openProfile, in
         <button className="plain" onClick={() => setSettings(true)}>Настройки</button>
       </>}>
       {mapNotice}
-    </Map> : libraryOverview ? libraryHeader : header}
+    </Map> : libraryLesson ? libraryHeader : header}
     {settings ? <div className="screen stack">
+      {library && <button className="plain library-child-link" type="button" onClick={() => setSettings(false)}><Icon name="back" />К курсу</button>}
       <h1>{platformTheme ? 'Настройки курса' : 'Оформление'}</h1>
       <fieldset className="theme-picker"><legend>{platformTheme ? 'Тема курса «Имена Аллаха»' : 'Тема'}</legend>
         {Object.entries(themeNames).map(([theme, name]) =>
-          <button key={theme} aria-pressed={preference.theme === theme} onClick={() => appearance({ ...preference, theme: theme as Theme })}>
+          <button key={theme} aria-pressed={preference.theme === theme} onClick={() => appearance({ theme: theme as Theme })}>
             <img src={theme === 'paper' ? bookmarksArtwork : asset({ ...preference, theme: 'garden' }, 'map')} alt="" />
             <strong>{name}</strong>
           </button>)}
       </fieldset>
       <label className="switch panel">
-        <span><strong>Показывать людей и животных</strong><small>Можно заменить их предметами и окружением.</small></span>
-        <input type="checkbox" checked={preference.people} onChange={event => appearance({ ...preference, people: event.currentTarget.checked })} />
+        <span><strong>Показывать людей и животных</strong><small>{peopleAllowed ? 'Можно заменить их предметами и окружением.' :
+          'Семья отключила эти изображения для твоего профиля.'}</small></span>
+        <input type="checkbox" aria-label="Показывать людей и животных" checked={preference.people} disabled={!peopleAllowed}
+          onChange={event => appearance({ people: event.currentTarget.checked })} />
       </label>
       {guide && <p className="muted">С тобой в этой теме — {guide}.</p>}
       <AutoDownloadSetting />
@@ -327,7 +340,16 @@ export function Learner({ api, profile, device, onError, logout, openProfile, in
         <div className="panel"><h2>Пройди две игры</h2><p>Когда удобно</p></div>{error}
         <button className="primary bottom" disabled={action.busy} onClick={() => begin(next.lesson, next.assignmentId)}>Начать урок</button>
       </div>}
-      {screen === 'lesson' && lessonCard && <div className="screen stack">
+      {library && (screen === 'lesson' || screen === 'review') && lessonCard && <LibraryLessonCard title={title} arabic={arabic}
+        text={lessonCard.text} artwork={preference.theme === 'paper' ? libraryArt('child-mode.jpg') : picture('lesson')}
+        giftCount={unlocked.size} ready={screen === 'review' || attempt?.state === 'ready'} busy={action.busy}
+        openName={() => show('pronunciation')} openStory={() => show('story')} beginGifts={() => show('gift')}
+        openThanks={() => show('thanks')} complete={complete} onShelf={showShelf}>
+        {offlineStatus}{error}
+      </LibraryLessonCard>}
+      {library && screen === 'pronunciation' && lessonCard && <LibraryPronunciation title={title} arabic={arabic}
+        text={lessonCard.text} source={meaningAudio} sound={sound} toggle={() => setSound(value => !value)} back={() => show('lesson')} />}
+      {!library && screen === 'lesson' && lessonCard && <div className="screen stack">
         <div className="name-cover"><img src={picture('lesson')} alt="" />
           <div><span className="arabic" lang="ar" dir="rtl">{arabic}</span><h1>{title}</h1><strong>Милостивый</strong></div>
         </div>
@@ -342,11 +364,14 @@ export function Learner({ api, profile, device, onError, logout, openProfile, in
         <button className="primary bottom" disabled={action.busy} onClick={() => show('story')}>Открыть историю</button>
       </div>}
       {screen === 'story' && story && <div className="screen stack child-story">
+        {library && <button className="plain library-child-link" type="button" onClick={() => show('lesson')}><Icon name="back" />К уроку</button>}
         <h1>{story.title}</h1><img className="illustration story" src={picture('story')} alt="" />
         <p>{story.text}</p><Audio text={story.text} src={narration?.url} />
-        <button className="primary bottom" onClick={() => show('gift')}>Играть в «Найди пять благ»</button>
+        <button className="primary bottom" onClick={() => show(library && !currentGift ? step?.id === 'thanks' ? 'thanks' : 'review' : 'gift')}>
+          {library && !currentGift ? 'Продолжить урок' : 'Играть в «Найди пять благ»'}
+        </button>
       </div>}
-      {screen === 'gift' && currentGift && <GiftScene key={currentGift} gift={currentGift} preference={preference}
+      {screen === 'gift' && currentGift && <GiftScene key={`${currentGift}/${preference.theme}/${preference.people}`} gift={currentGift} preference={preference} library={library} onLesson={() => show('lesson')}
         count={unlocked.size} hint={gameHint && guide
           ? guide + ' подсказывает: ' + gameHint : gameHint} feedback={feedback} busy={action.busy}
         error={action.error} onFind={() => answerGift(currentGift)}
@@ -393,7 +418,7 @@ export function Learner({ api, profile, device, onError, logout, openProfile, in
         <button className="primary" disabled={!choice || action.busy} onClick={submitThanks}>Сохранить ответ</button>
         {!action.busy && !action.error && feedback && <p role="status" className="note">{feedback}</p>}
       </div>}
-      {screen === 'review' && <div className="screen stack">
+      {!library && screen === 'review' && <div className="screen stack">
         <div className="name-cover"><img src={picture('lesson')} alt="" /><div>
           <span className="arabic" lang="ar" dir="rtl">{arabic}</span><h1>{title}</h1><strong>Милостивый</strong>
         </div></div>
@@ -441,7 +466,7 @@ export function Learner({ api, profile, device, onError, logout, openProfile, in
         <button className="primary bottom" onClick={() => show('map')}>На карту имён</button>
       </div>}
     </>}
-    {(mapReady || collection) && <ChildTabs current={collection ? 'collection' : 'map'} shelf={library}
+    {!settings && (mapReady || collection || libraryLesson) && <ChildTabs current={collection ? 'collection' : 'map'} shelf={library}
       onMap={library ? showShelf : () => show('map')} onMail={() => openFamily('tasks')} onCollection={() => show('collection')} />}
   </main>;
 }
@@ -458,20 +483,29 @@ function SproutCard() {
   </section>;
 }
 
+const giftLabels: Record<Gift, string> = { rain: 'Дождь', apple: 'Яблоко', hug: 'Объятия', cat: 'Кошка', bed: 'Уютный сон' };
+
 function GiftScene({
-  gift, preference, count, hint, feedback, busy, error, canHint, onFind, onMiss, onSelect, onPause, onHint,
+  gift, preference, library, onLesson, count, hint, feedback, busy, error, canHint, onFind, onMiss, onSelect, onPause, onHint,
 }: {
-  gift: Gift; preference: ThemePreference; count: number; hint: string; feedback: string; busy: boolean;
+  gift: Gift; preference: ThemePreference; library?: boolean; onLesson: () => void; count: number; hint: string; feedback: string; busy: boolean;
   error: string; canHint: boolean; onFind: () => void | Promise<void>; onMiss: () => void; onSelect: () => void; onPause: () => void; onHint: () => void;
 }) {
   return <div className="screen gift-screen stack">
-    <div className="section-heading"><h1>Найди пять благ</h1><span className="count">{count} из 5</span></div>
+    {library && <>
+      <button className="plain library-child-link" type="button" aria-label="Назад" onClick={onLesson}><Icon name="back" />К уроку</button>
+      <p className="library-child-kicker">Ар-Рахман · Игра 1 из 2</p><h1>Найди пять благ</h1>
+    </>}
+    <div className="section-heading">
+      {library ? <h2>{giftLabels[gift]}</h2> : <h1>Найди пять благ</h1>}
+      <span className="count">{count} из 5</span>
+    </div>
     <GiftBoard gift={gift} preference={preference} busy={busy} onFind={onFind} onMiss={onMiss} onSelect={onSelect} />
     {(feedback || hint) && <p role="status">{feedback || hint}</p>}
     {error && <Notice message={error} />}
     <div className="pair">
       <button className="secondary" disabled={busy || !canHint} onClick={onHint}>Подсказка</button>
-      <button className="secondary" disabled={busy} onClick={onPause}>На карту</button>
+      <button className="secondary" disabled={busy} onClick={onPause}>{library ? 'На полку' : 'На карту'}</button>
     </div>
   </div>;
 }

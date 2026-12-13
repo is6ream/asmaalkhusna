@@ -6,8 +6,8 @@ export const platformArt = (name: string) => '/art/platform/' + name;
 
 export function usePlatformTheme() {
   const [theme, setTheme] = useState<PlatformTheme>(() => {
-    try { return localStorage.getItem('zungara.platform.theme') === 'library' ? 'library' : 'campus'; }
-    catch { return 'campus'; }
+    try { return localStorage.getItem('zungara.platform.theme') === 'campus' ? 'campus' : 'library'; }
+    catch { return 'library'; }
   });
   const chooseTheme = (next: PlatformTheme) => {
     setTheme(next);

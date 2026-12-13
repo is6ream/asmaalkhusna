@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
 import { Icon } from './ui';
+import { playbackTime } from './LibraryAudio';
 import type { AdultLesson, SectionId } from './adult-types';
 
 type IconName = ComponentProps<typeof Icon>['name'];
@@ -51,9 +52,9 @@ export function Ring({ count, total }: { count: number; total: number }) {
   </span>;
 }
 
-export function AdultPlate({ lesson, favorite, sound = false, variant = 'card', action, library }: {
+export function AdultPlate({ lesson, favorite, sound = false, variant = 'card', action, library, openPronunciation }: {
   lesson: Pick<AdultLesson, 'arabic' | 'title' | 'translation' | 'ordinal' | 'isFavorite' | 'pronunciation'>;
-  favorite?: () => void; sound?: boolean; variant?: 'card' | 'cover' | 'compact'; action?: ReactNode; library?: boolean;
+  favorite?: () => void; openPronunciation?: () => void; sound?: boolean; variant?: 'card' | 'cover' | 'compact' | 'progress'; action?: ReactNode; library?: boolean;
 }) {
   return <div className={'azure-plate azure-plate-' + variant}>
     <img src="/art/adult-folio.jpg" alt="" />
@@ -61,19 +62,20 @@ export function AdultPlate({ lesson, favorite, sound = false, variant = 'card', 
       {variant === 'cover' && <p className="azure-eyebrow">Имя {String(lesson.ordinal).padStart(2, '0')} / 99</p>}
       <span className="azure-ar" lang="ar" dir="rtl">{lesson.arabic}</span>
       {library && variant === 'card' ? <h1 className="azure-plate-name">{lesson.title}</h1> :
-        (variant !== 'compact' || library) && <strong>{lesson.title}</strong>}
+        variant !== 'progress' && (variant !== 'compact' || library) && <strong>{lesson.title}</strong>}
       {variant !== 'cover' && <span className="azure-translation">{lesson.translation}</span>}
       {action}
     </div>
     {favorite && <button type="button" className="azure-circle azure-star" aria-label="Избранное имя"
       aria-pressed={lesson.isFavorite} onClick={favorite}><Icon name="star" /></button>}
-    {sound && <Speak text={lesson.arabic} src={lesson.pronunciation?.url} arabic
-      label="Послушать произношение имени" iconOnly />}
+    {sound && (openPronunciation ? <button type="button" className="azure-circle azure-speak" aria-label="Послушать произношение имени"
+      onClick={openPronunciation}><Icon name="sound" /></button> :
+      <Speak text={lesson.arabic} src={lesson.pronunciation?.url} arabic label="Послушать произношение имени" iconOnly />)}
   </div>;
 }
 
-export function Speak({ text, src, label, iconOnly, arabic }: {
-  text: string; src?: string; label: string; iconOnly?: boolean; arabic?: boolean;
+export function Speak({ text, src, label, iconOnly, arabic, className }: {
+  text: string; src?: string; label: string; iconOnly?: boolean; arabic?: boolean; className?: string;
 }) {
   const clip = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
@@ -113,23 +115,23 @@ export function Speak({ text, src, label, iconOnly, arabic }: {
   return <>
     {src && <audio ref={clip} preload="none" src={src}
       onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} />}
-    <button type="button" className={iconOnly ? 'azure-circle azure-speak' : 'azure-inline'}
+    <button type="button" className={className ?? (iconOnly ? 'azure-circle azure-speak' : 'azure-inline')}
       aria-label={action} onClick={speak}><Icon name="sound" />{!iconOnly && action}</button>
     {unavailable && <small className={iconOnly ? 'azure-sound-note' : 'azure-subtitle'} role="status">Сейчас аудио недоступно.</small>}
   </>;
 }
 
-export function SectionRows({ lesson, open, library }: {
-  lesson: AdultLesson; open: (id: SectionId | 'audio') => void; library?: boolean;
+export function SectionRows({ lesson, open, library, inProgress }: {
+  lesson: AdultLesson; open: (id: SectionId | 'audio') => void; library?: boolean; inProgress?: boolean;
 }) {
-  return <div className="azure-rows azure-part-list">
+  return <div className="azure-rows azure-part-list" data-in-progress={inProgress || undefined}>
     {(['lesson', 'root', 'practice', 'audio'] as const).map(id => {
       const row = sectionInfo[id];
       const read = id === 'audio' ? lesson.audioProgress?.complete : lesson.sections.some(section => section.id === id && section.read);
-      const seconds = Math.floor((lesson.audioProgress?.positionMs ?? 0) / 1000);
-      const duration = Math.floor((lesson.audioProgress?.durationMs ?? 0) / 1000);
-      const detail = library && id === 'audio' && seconds > 0 && seconds < duration && !read
-        ? `Пауза на ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` : row.hint;
+      const position = lesson.audioProgress?.positionMs ?? 0;
+      const duration = lesson.audioProgress?.durationMs ?? 0;
+      const detail = library && id === 'audio' && position > 0 && position < duration && !read
+        ? `На паузе · ${playbackTime(position)} из ${playbackTime(duration)}` : row.hint;
       return <AdultRow key={id} className={'azure-part azure-part-' + id} icon={row.icon} label={row.label} detail={detail}
         end={<span className="azure-part-state" aria-label={read ? 'Готово' : undefined}>
           {library && read && <small>{id === 'audio' ? 'Прослушан' : 'Прочитано'}</small>}

@@ -167,6 +167,46 @@ def test_names_theme_follows_child_across_devices_and_into_their_family():
     assert call("GET", ACCOUNT, token=sibling)["namesTheme"] is None
 
 
+
+def test_guardian_illustration_setting_requires_consent_and_follows_child_devices():
+    parent, _ = guest("adult")
+    outsider, _ = guest("adult")
+    child, learner = guest("child")
+    family_id = family(parent)
+    path = f"/children/{learner}/names-illustrations"
+    hide = {"namesPeopleAllowed": False}
+    allow = {"namesPeopleAllowed": True}
+    assert call("GET", ACCOUNT, token=child)["namesPeopleAllowed"] is True
+
+    registered = credentials()
+    profile = call("PUT", ACCOUNT, registered, child)
+    request(parent, family_id, profile["publicId"])
+    invitation, = call("GET", INBOX, token=child)
+    call("PUT", path, hide, parent, expected=404)
+    call("PUT", f"{INBOX}/{invitation['id']}", {"accept": True}, child, expected=204)
+
+    sibling = call("POST", f"/families/{family_id}/children",
+                   {"displayName": "Юсуф", "ageBand": "6-8", "avatarKey": "book"},
+                   parent, uuid4(), 201)
+    call("PUT", path, hide, outsider, expected=404)
+    call("PUT", path, hide, child, expected=403)
+    call("PUT", path, {"namesPeopleAllowed": "false"}, parent, expected=422)
+    assert call("PUT", path, hide, parent) == hide
+    assert call("PUT", path, hide, parent) == hide
+    assert call("GET", ACCOUNT, token=child)["namesPeopleAllowed"] is False
+    other_device = child_login(registered)["accessToken"]
+    assert call("GET", ACCOUNT, token=other_device)["namesPeopleAllowed"] is False
+    assert call("PUT", "/me/names-theme", {"theme": "garden"}, child)["namesPeopleAllowed"] is False
+
+    children = {item["id"]: item for item in call("GET", f"/families/{family_id}/children", token=parent)}
+    assert children[learner]["namesPeopleAllowed"] is False
+    assert children[sibling["id"]]["namesPeopleAllowed"] is True
+
+    assert call("PUT", path, allow, parent) == allow
+    restored = call("GET", ACCOUNT, token=other_device)
+    assert (restored["namesPeopleAllowed"], restored["namesTheme"]) == (True, "garden")
+
+
 def test_decline_and_cancel_keep_profiles_separate():
     parent, _ = guest("adult")
     child, _ = guest("child")

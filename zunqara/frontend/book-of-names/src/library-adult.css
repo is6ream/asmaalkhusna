@@ -5,17 +5,13 @@
   --adult-paper-edge: #d7c6b3;
   --platform-dock-inset: max(env(safe-area-inset-bottom, 0px), var(--tg-content-safe-area-inset-bottom, 0px));
 }
-.azure-app.library-adult .library-adult-header { grid-template-columns: minmax(0, 1fr) max-content; min-height: 59px; }
-.azure-app.library-adult .library-adult-header > strong { display: flex; align-items: center; gap: 8px; font-size: 24px; }
-.library-adult-header .brand-icon { width: 32px; height: 32px; border-radius: 9px; }
-.azure-app.library-adult .library-adult-avatar { width: 40px; height: 40px; background: var(--accent); color: var(--on-accent);
-  border-radius: 11px; font-weight: 780; }
 .azure-app.library-adult h1 { font: 810 clamp(29px, 8.6vw, 37px)/1.08 Inter, system-ui, sans-serif; letter-spacing: -.042em; }
 .azure-app.library-adult h2 { font-size: 18px; letter-spacing: -.023em; }
 .azure-app.library-adult .azure-content { padding: clamp(11px, 2.2dvh, 19px) clamp(14px, 4.8vw, 22px) 20px; }
 .azure-app.library-adult .azure-content > .azure-eyebrow { color: var(--muted); text-transform: none; letter-spacing: 0; font-size: 12px; }
 .azure-app.library-adult .azure-content > h1 { margin-bottom: 12px; }
-.library-adult-context { display: flex; justify-content: space-between; align-items: center; gap: 7px; margin-bottom: 8px; min-height: 34px; }
+.library-adult-context { display: flex; justify-content: space-between; align-items: center; gap: 7px; margin-bottom: 2px; min-height: 34px; }
+.azure-app.library-adult .azure-content:has(> .library-adult-context) { padding-top: 9px; }
 .library-adult-context small { margin-left: auto; text-align: end; }
 .azure-app.library-adult .azure-inline { min-height: 42px; color: var(--accent); }
 .azure-app.library-adult .azure-footer { padding: 0; background: var(--page); z-index: 8; }
@@ -45,8 +41,27 @@
 .azure-app.library-adult .azure-ring { background: conic-gradient(var(--accent) var(--percent), #53485d 0); }
 .azure-app.library-adult .azure-row-label strong, .azure-app.library-adult .azure-name-label strong { font-size: 14px; }
 .azure-app.library-adult .azure-row-label small, .azure-app.library-adult .azure-name-label small { font-size: 12px; }
-.azure-app.library-adult .azure-part .azure-row-label { align-items: flex-start; display: grid; gap: 2px; }
-.azure-app.library-adult .azure-part .azure-row-label small { text-align: start; font-size: 11px; }
+.azure-app.library-adult .azure-part-list {
+  border: 1px solid var(--edge);
+  border-radius: 11px;
+  overflow: hidden;
+  gap: 0;
+}
+.azure-app.library-adult .azure-part {
+  min-height: 43px;
+  border: 0;
+  border-bottom: 1px solid var(--edge);
+  border-radius: 0;
+  padding: 6px 11px;
+}
+.azure-app.library-adult .azure-part:last-child { border-bottom: 0; }
+.azure-app.library-adult .azure-part .azure-row-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.azure-app.library-adult .azure-part .azure-row-label small { text-align: end; font-size: 11px; }
+.azure-app.library-adult .azure-part .azure-symbol { width: 29px; height: 29px; }
+.azure-app.library-adult .azure-part-lesson .azure-symbol { background: #473750; color: #ecd6f7; }
+.azure-app.library-adult .azure-part-root .azure-symbol { background: #334943; color: #d3ece1; }
+.azure-app.library-adult .azure-part-practice .azure-symbol { background: #4a3e34; color: #f4e3c9; }
+.azure-app.library-adult .azure-part-audio .azure-symbol { background: #3a3b54; color: #e0def5; }
 .azure-app.library-adult .azure-part-state { display: flex; align-items: center; gap: 4px; }
 .azure-app.library-adult .azure-part-state[aria-label] { color: #cae0c3; }
 .azure-app.library-adult .azure-part-state small { color: inherit; }
@@ -70,6 +85,9 @@
 .azure-app.library-adult .azure-reading { margin: 10px 0 5px; background: var(--adult-paper); color: var(--adult-paper-ink);
   padding: 13px; border: 1px solid var(--adult-paper-edge); border-radius: 11px; }
 .azure-app.library-adult .azure-reading p, .azure-app.library-adult .azure-reading h2 { font-family: Georgia, serif; }
+.azure-app.library-adult .azure-reading h2 { font-size: 24px; font-weight: 500; }
+.azure-app.library-adult.text-standard .azure-reading > div > p { font-size: 16px; }
+.azure-app.library-adult.text-standard .azure-reading .azure-quote blockquote { font-size: 19px; }
 .azure-app.library-adult .azure-reading > div > p { line-height: 1.43; }
 .azure-app.library-adult .library-reading-kicker { display: flex; gap: 6px; align-items: center; color: var(--adult-paper-muted); }
 .library-reading-kicker svg { width: 15px; height: 15px; }
@@ -175,3 +193,71 @@
   .azure-app.library-adult .azure-part-state small { font-size: 10px; }
   .library-adult-context small { font-size: 10px; }
 }
+
+.library-adult-profile { display: grid; gap: 12px; }
+.library-visitor-card { display: flex; align-items: center; gap: 12px; padding: 15px; border-radius: 12px;
+  background: #e8dced; color: #382944; }
+.library-visitor-card i { width: 43px; height: 43px; display: grid; place-items: center; border-radius: 9px;
+  background: #d6c1df; }
+.library-visitor-card p { margin-top: 3px; }
+.library-adult-profile .azure-sheet .primary { margin-top: 9px; }
+.library-adult-profile .azure-sheet > .azure-inline { margin-inline: auto; width: fit-content; }
+.azure-app .library-adult-profile > .azure-inline { justify-content: flex-start; }
+
+.library-study-settings { display: grid; gap: 16px; }
+.library-study-settings h2 { margin: 0 0 8px; }
+.library-preference-panel { background: #302b34; border: 1px solid #554b60; border-radius: 12px; }
+.library-preference-row {
+  display: grid; grid-template-columns: 35px minmax(0, 1fr) 40px; align-items: center; gap: 9px;
+  min-height: 69px; padding: 9px 10px; cursor: pointer;
+}
+.library-preference-row + .library-preference-row { border-top: 1px solid #504558; }
+.library-preference-row i { display: grid; place-items: center; width: 35px; height: 35px; border-radius: 8px; background: #e7d8ed; color: #553b61; }
+.library-preference-row svg { width: 18px; height: 18px; }
+.library-preference-row strong { display: block; font-size: 15px; }
+.library-preference-row small { display: block; margin-top: 3px; font-size: 12px; line-height: 1.3; }
+.library-preference-row input {
+  appearance: none; display: grid; align-items: center; width: 40px; height: 23px; margin: 0;
+  border: 1px solid #8a7994; border-radius: 99px; padding: 3px; background-color: #41394a; cursor: pointer;
+}
+.library-preference-row input::before { content: ''; width: 15px; height: 15px; border-radius: 50%; background: #f1e7f6; }
+.library-preference-row input:checked { background: #dac2ed; border-color: #dac2ed; }
+.library-preference-row input:checked::before { justify-self: end; background: #563a67; }
+.library-preference-reading { padding: 9px; }
+.library-preference-reading [role=group] { display: grid; grid-template-columns: 1fr 1fr 1.35fr; gap: 5px; }
+.library-preference-reading button {
+  min-height: 38px; padding: 4px; background: #3a323f; color: var(--ink); border: 1px solid #675970;
+  border-radius: 7px; font-size: 12px; box-shadow: none;
+}
+.library-preference-reading button[aria-pressed=true] { color: #32223d; background: #e1cce9; border-color: #e1cce9; font-weight: 700; }
+.library-preference-reading p { margin: 8px 0 0; padding: 10px; border-radius: 7px; background: #28242d; font-size: 15px; }
+.library-preference-reading p[data-scale=large] { font-size: 19px; }
+.library-preference-reading p[data-scale=extra-large] { font-size: 23px; }
+
+.library-adult-pronunciation { display: grid; align-content: start; gap: 12px; }
+.library-adult-pronunciation .azure-eyebrow { color: var(--accent); margin: 0; text-transform: none; letter-spacing: 0; }
+.library-adult-pronunciation .azure-plate-compact .azure-plate-copy strong { font: 760 23px/1.3 Inter, sans-serif; }
+.library-adult-pronunciation .azure-meaning { margin: 10px 0 0; }
+.library-pronunciation-controls { display: grid; gap: 8px; margin-top: clamp(5px, 2.5dvh, 30px); }
+
+.library-family-illustrations .field { margin-bottom: 8px; }
+.library-family-illustrations .azure-subtitle { margin: 7px 0 0; }
+
+.library-adult-in-progress { display: grid; align-content: start; gap: 8px; }
+.library-adult-in-progress .azure-plate-progress { min-height: clamp(115px, 16dvh, 136px); }
+.library-adult-in-progress .azure-plate-progress::after {
+  background: linear-gradient(90deg, #dcecf6 14%, #e1edf6b3 52%, transparent 76%);
+}
+.library-adult-in-progress .azure-plate-copy { justify-content: flex-start; }
+.library-adult-in-progress .azure-plate-copy .azure-ar { line-height: 1.05; }
+.library-adult-in-progress .azure-plate-progress img { object-position: center 62%; }
+.library-adult-in-progress .azure-line { margin-top: 4px; }
+.library-reading-meter { display: flex; gap: 4px; }
+.library-reading-meter > span { flex: 1; height: 4px; border-radius: 6px; background: #4a3f51; }
+.library-reading-meter > [data-read=true] { background: #ddc2ea; }
+.azure-app.library-adult .azure-part-list[data-in-progress=true] { border: 0; gap: 6px; }
+.azure-app.library-adult [data-in-progress=true] .azure-part { min-height: 51px; border: 1px solid var(--edge); border-radius: 8px; }
+.azure-app.library-adult [data-in-progress=true] .azure-row-label { display: grid; gap: 3px; justify-items: start; }
+.azure-app.library-adult [data-in-progress=true] .azure-row-label small { text-align: start; }
+.azure-app.library-adult [data-in-progress=true] .azure-symbol { background: #e7d8ed; color: #543a62; }
+.library-progress-calendar { justify-self: center; }
