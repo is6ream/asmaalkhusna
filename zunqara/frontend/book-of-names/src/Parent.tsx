@@ -217,7 +217,8 @@ function ChildDashboard({ child, courses, lessons, family, api, onError, refresh
       Promise.all(courses.map(course => api.progress(child.id, course.courseId, signal))),
       api.children(family.id, signal),
     ]);
-    return { plan, assignments, report, services, byCourse, theme: children.find(item => item.id === child.id)?.namesTheme };
+    const profile = children.find(item => item.id === child.id);
+    return { plan, assignments, report, services, byCourse, theme: profile?.namesTheme, bookOfNamesAllowed: profile?.bookOfNamesAllowed };
   }, [api, child.id, courses, lessons, family.id]);
   const dashboard = useResource(load, onError, Boolean(nav));
   const action = useAction(onError);
@@ -265,6 +266,24 @@ function ChildDashboard({ child, courses, lessons, family, api, onError, refresh
   const refresh = useCallback(() => {
     setExtraAssignments([]); setCursorOverride(undefined); setExtraServices([]); setServiceOffset(undefined); dashboard.refresh();
   }, [dashboard.refresh]);
+
+  const bookAccess = data?.plan.selection === 'parent' && activeCourse?.code !== 'names' && (
+    <label className="panel switch">
+      <span><strong>Разрешить «Книгу имён»</strong>
+        <small>Ребёнок сможет учить имена в отдельном приложении. На платформе при входе откроется «{activeCourse?.title}».</small>
+      </span>
+      <input type="checkbox" role="switch" aria-label="Разрешить «Книгу имён»"
+        checked={data.bookOfNamesAllowed ?? false} disabled={action.busy}
+        onChange={event => {
+          const allowed = event.currentTarget.checked;
+          void action.run(async () => {
+            await api.setChildBookAccess(child.id, allowed);
+            setNotice(allowed ? 'Доступ к «Книге имён» открыт.' : 'Доступ к «Книге имён» закрыт.');
+            refresh();
+          });
+        }} />
+    </label>
+  );
 
   function compose(preset?: { lesson: Lesson; courseId: string }) {
     setPreset(preset);
@@ -464,11 +483,11 @@ function ChildDashboard({ child, courses, lessons, family, api, onError, refresh
       }} active={activeCourse} selectedByParent={data.plan.selection === 'parent'}
         progress={data.byCourse.find(item => item.course.courseId === activeCourse?.courseId)}
         tasks={libraryTasks} latest={data.report.items[0]} zone={family.timeZone} compose={() => compose()} />}
-      {data && nav.section === 'course' && <LibraryCoursePicker courses={courses} progress={data.byCourse}
+      {data && nav.section === 'course' && <><LibraryCoursePicker courses={courses} progress={data.byCourse}
         active={activeCourse} selected={libraryCourse} courseSaved={courseSaved} busy={action.busy}
         choose={course => { setProposedCourse(course.courseId); setNotice(''); action.clear(); }}
         save={() => { if (libraryCourse) selectCourse(libraryCourse.courseId); }}
-        compose={(lesson, courseId) => compose({ lesson, courseId })} />}
+        compose={(lesson, courseId) => compose({ lesson, courseId })} />{bookAccess}</>}
       {data && nav.section === 'assignments' && <LibraryAssignments tasks={libraryTasks} compose={() => compose()}>
         {cursor && <button className="secondary" disabled={action.busy} onClick={() => void action.run(async () => {
           const more = await api.assignments(child.id, undefined, cursor);
@@ -493,7 +512,7 @@ function ChildDashboard({ child, courses, lessons, family, api, onError, refresh
       <section className="panel stack">
         <div className="section-heading"><h2>Курсы · {child.displayName}</h2><Icon name="map" /></div>
         {__PLATFORM__ && data.plan.selection === 'default' ? <p>Ребёнок может выбрать курс сам.</p> :
-          <p>Активный курс · {activeCourse?.title ?? 'Пока не выбран'}</p>}
+          <p>{__PLATFORM__ ? 'Активный курс' : 'Курс при входе на платформу'} · {activeCourse?.title ?? 'Пока не выбран'}</p>}
         {__PLATFORM__ && <label className="field">Курс при входе ребёнка
           <select aria-label="Курс при входе ребёнка"
             value={data.plan.selection === 'parent' ? activeCourse?.courseId ?? '' : ''}
@@ -503,11 +522,7 @@ function ChildDashboard({ child, courses, lessons, family, api, onError, refresh
           </select>
           <small>При входе ребёнок сразу попадёт в выбранный курс.</small>
         </label>}
-        {!__PLATFORM__ && defaultCourse && activeCourse?.courseId !== defaultCourse.courseId &&
-          <button className="secondary" disabled={action.busy} onClick={() => void action.run(async () => {
-            await api.selectCourse(child.id, defaultCourse.courseId, data.plan.version);
-            setNotice('Курс ребёнка изменён.'); refresh();
-          })}>Открыть «Имена Аллаха» для ребёнка</button>}
+        {bookAccess}
         {data.byCourse.map(item => {
           const ref = courses.find(course => course.courseId === item.course.courseId);
           return <details key={item.course.courseId} className="course-progress">

@@ -328,7 +328,13 @@ export function Learner({ api, profile, device, onError, logout, openProfile, in
           'Для первого открытия урока нужен интернет.'} retry={entry.refresh} />}
         {!cachedEntry && !entry.error && <p role="status">Открываем карту…</p>}
         {cachedEntry && !rightCourse && <div className="panel stack">
-          <h2>Открыт другой курс</h2><p>Попроси родителя выбрать курс «Имена Аллаха» для твоего профиля.</p>
+          {!__PLATFORM__ && cachedEntry.plan.selection === 'parent' ? <>
+            <h2>Нужно разрешение родителя</h2>
+            <p>Попроси родителя разрешить занятия в «Книге имён» в семейных настройках.</p>
+          </> : <>
+            <h2>Курс пока недоступен</h2>
+            <p>Обнови карту, чтобы проверить доступ к уроку.</p>
+          </>}
           <button className="secondary" onClick={entry.refresh}>Обновить карту</button>
         </div>}
         {cachedEntry && rightCourse && !firstLesson && <p>Урок пока готовится.</p>}

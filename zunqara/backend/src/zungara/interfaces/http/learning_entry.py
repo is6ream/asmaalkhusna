@@ -1,3 +1,4 @@
+from dataclasses import replace
 from typing import Annotated
 from uuid import UUID
 
@@ -34,10 +35,13 @@ def learning_routes(
     router = APIRouter(prefix="/api/v1")
     bearer = HTTPBearer(auto_error=False)
 
-    def principal(credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]) -> Principal:
+    def principal(request: Request, credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]) -> Principal:
         if credentials is None or not 32 <= len(credentials.credentials) <= 128:
             raise Rejection(401, "unauthorized", "Valid credentials required")
-        return identity.authenticate(credentials.credentials)
+        viewer = identity.authenticate(credentials.credentials)
+        if viewer.mode == "child" and request.headers.get("X-Zungara-App") == "book-of-names":
+            return replace(viewer, names_only=True)
+        return viewer
 
     auth = Depends(principal)
     command_key = Header(alias="Idempotency-Key")

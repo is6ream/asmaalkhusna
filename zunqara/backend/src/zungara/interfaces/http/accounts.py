@@ -23,6 +23,10 @@ class NamesTheme(StrictBody):
     theme: Literal["paper", "garden"]
 
 
+class ChildBookAccess(StrictBody):
+    bookOfNamesAllowed: bool = Field(strict=True)
+
+
 class NamesIllustrations(StrictBody):
     namesPeopleAllowed: bool = Field(strict=True)
 
@@ -96,6 +100,13 @@ def attach_account_routes(router: APIRouter, auth, identity, linking, session_re
     @router.put("/me/names-theme", response_model=Profile, operation_id="setNamesTheme")
     def set_names_theme(body: NamesTheme, viewer: Principal = auth):
         return identity.set_names_theme(viewer, body.theme)
+
+    @router.put("/children/{childId}/book-of-names-access", response_model=ChildBookAccess,
+                operation_id="setChildBookAccess")
+    def set_child_book_access(childId: UUID, body: ChildBookAccess, viewer: Principal = auth):
+        return ChildBookAccess(bookOfNamesAllowed=identity.set_child_book_access(
+            viewer, childId, body.bookOfNamesAllowed,
+        ))
 
     @router.put("/children/{childId}/names-illustrations", response_model=NamesIllustrations,
                 operation_id="setChildNamesIllustrations")

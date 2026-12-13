@@ -116,13 +116,26 @@ class PostgresIdentity:
             conn.execute(update(Learner).where(Learner.id == principal.learner_id).values(names_theme=theme))
             return self._profile(conn, principal)
 
+    @staticmethod
+    def _lock_child_for_parent(conn, principal, child_id):
+        owned_child(conn, principal.account_id, child_id)
+        lock_learner(conn, child_id)
+        require_live_session(conn, principal)
+        owned_child(conn, principal.account_id, child_id)
+
+    def set_child_book_access(self, principal, child_id, allowed):
+        check_mode(principal, "adult")
+        with self.engine.begin() as conn:
+            self._lock_child_for_parent(conn, principal, child_id)
+            return conn.execute(
+                update(Learner).where(Learner.id == child_id).values(book_of_names_allowed=allowed)
+                .returning(Learner.book_of_names_allowed)
+            ).scalar_one()
+
     def set_child_names_illustrations(self, principal, child_id, allowed):
         check_mode(principal, "adult")
         with self.engine.begin() as conn:
-            owned_child(conn, principal.account_id, child_id)
-            lock_learner(conn, child_id)
-            require_live_session(conn, principal)
-            owned_child(conn, principal.account_id, child_id)
+            self._lock_child_for_parent(conn, principal, child_id)
             return conn.execute(
                 update(Learner).where(Learner.id == child_id).values(names_people_allowed=allowed)
                 .returning(Learner.names_people_allowed)

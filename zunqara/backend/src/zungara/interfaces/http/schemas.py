@@ -72,6 +72,7 @@ class FamilyReply(BaseModel):
 
 
 class ChildReply(NewChild):
+    bookOfNamesAllowed: bool = False
     namesPeopleAllowed: bool = True
     namesTheme: Literal["paper", "garden"] | None = None
     id: UUID

@@ -303,6 +303,29 @@ module.exports = function verifyGuest(platform) {
       await heading(child,'Полка арабских букв');
       await button(child,'Начать задание · Алиф и ба').waitFor();
 
+      if (bookUrl) {
+        await freshChild.goto(bookUrl + '?mode=child');
+        await heading(freshChild,'Нужно разрешение родителя');
+        await click(freshAdult,'К дневнику семьи');
+        await click(freshAdult,/Курс при входе/);
+        const allowBook = freshAdult.getByRole('switch', {name:'Разрешить «Книгу имён»'});
+        assert.equal(await allowBook.isChecked(), false);
+        await allowBook.click();
+        await text(freshAdult,'Доступ к «Книге имён» открыт.');
+        await freshAdult.getByRole('switch', {name:'Разрешить «Книгу имён»', checked:true}).waitFor();
+        await click(freshChild,'Обновить карту');
+        await heading(freshChild,'Карта имён');
+        await text(freshChild,'Пройдено 1 из 9');
+        await click(freshChild,'Повторить урок');
+        await heading(freshChild,'Ар-Рахман');
+        assert.equal((await get(child,'/me/learning-entry')).plan.activeCourse.code,'letters');
+        await allowBook.click();
+        await text(freshAdult,'Доступ к «Книге имён» закрыт.');
+        await freshAdult.getByRole('switch', {name:'Разрешить «Книгу имён»', checked:false}).waitFor();
+        await freshChild.reload();
+        await heading(freshChild,'Нужно разрешение родителя');
+      }
+
       const independent = await makePage();
       await independent.goto(origin);
       await click(independent,'Продолжить без аккаунта');

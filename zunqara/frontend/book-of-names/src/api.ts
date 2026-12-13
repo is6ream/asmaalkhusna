@@ -14,7 +14,7 @@ export type Session = {
 };
 export type Family = { id: string; timeZone: string };
 export type Child = ChildInput & { id: string; familyId: string; canPair: boolean;
-  namesTheme: import('./lesson-scenes').Theme | null; namesPeopleAllowed: boolean };
+  namesTheme: import('./lesson-scenes').Theme | null; namesPeopleAllowed: boolean; bookOfNamesAllowed: boolean };
 export type Course = {
   courseId: string; code: string; releaseId: string; title: string; unitCount: number; firstLessonTitle?: string | null;
 };
@@ -227,7 +227,10 @@ async function request<T>(path: string, options: {
 } = {}): Promise<T> {
   const { method = 'GET', token, body, key, signal } = options;
   const headers = new Headers({ Accept: 'application/json' });
-  if (token) headers.set('Authorization', 'Bearer ' + token);
+  if (token) {
+    headers.set('Authorization', 'Bearer ' + token);
+    if (!__PLATFORM__) headers.set('X-Zungara-App', 'book-of-names');
+  }
   if (body) headers.set('Content-Type', 'application/json');
   if (key) headers.set('Idempotency-Key', key);
   const deadline = AbortSignal.timeout(12_000);
@@ -341,6 +344,8 @@ export function apiFor(session: Session) {
       request<void>(`/families/${familyId}/link-requests`, { method: 'POST', token, body: { publicId, senderName } }),
     cancelLink: (familyId: string, id: string) => remove(`/families/${familyId}/link-requests/${id}`),
     children: (familyId: string, signal?: AbortSignal) => get<Child[]>(`/families/${familyId}/children`, signal),
+    setChildBookAccess: (childId: string, bookOfNamesAllowed: boolean) =>
+      put<Pick<Child, 'bookOfNamesAllowed'>>(`/children/${childId}/book-of-names-access`, { bookOfNamesAllowed }),
     setChildNamesIllustrations: (childId: string, namesPeopleAllowed: boolean) =>
       put<Pick<Child, 'namesPeopleAllowed'>>(`/children/${childId}/names-illustrations`, { namesPeopleAllowed }),
     addChild: (familyId: string, displayName: string, ageBand: Child['ageBand'], avatarKey = 'bird') =>

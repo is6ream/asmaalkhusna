@@ -236,7 +236,7 @@ class PostgresFamilyServices:
         check_mode(viewer, "child")
         learner = viewer.learner_id
         with self.engine.connect().execution_options(isolation_level="REPEATABLE READ") as conn:
-            current = active_release(conn, learner)
+            current = active_release(conn, viewer)
             query = rows().where(S.learner_id == learner, release_lesson.c.release_id == current)
             if history:
                 query = query.where(S.assigned_by.is_not(None), S.status.in_(("complete", "cancelled")))

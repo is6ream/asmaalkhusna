@@ -54,6 +54,84 @@ def test_offline_access_atomic_replay_and_progress_after_reconnect(platform):
     assert progress(owner, sibling, courses["letters"])["completedCount"] == 0
 
 
+
+def test_book_of_names_keeps_its_course_when_platform_child_has_letters(platform):
+    parent, other_parent, family_id, courses, lessons = platform
+    child = new_child(platform, "Два приложения", "letters")
+    sibling = new_child(platform, "Другой ребёнок", "letters")
+    token = device(parent, child)
+    sibling_token = device(parent, sibling)
+    rahman, = lessons["names"]
+    alif_ba = lessons["letters"][0]
+    task = assign(parent, child, rahman)
+    letters = assign(parent, child, alif_ba)
+    plan_path = f"/children/{child}/learning-plan"
+    original_plan = call("GET", plan_path, token=parent)
+
+    def book(method, route, body=None, key=None, expected=200):
+        return call(method, route, body, token, key, expected, app="book-of-names")
+
+    assert original_plan["activeCourse"] == courses["letters"]
+    assert call("GET", "/me/learning-entry", token=token)["assignments"][0]["id"] == letters["id"]
+    permission = f"/children/{child}/book-of-names-access"
+    assert book("GET", "/me/learning-entry")["plan"]["activeCourse"] is None
+    assert book("GET", "/catalog/courses") == []
+    start_body = {key: rahman[key] for key in ("activityId", "revisionId")} | {"assignmentId": task["id"]}
+    book("POST", "/me/attempts", start_body, uuid4(), 404)
+
+    allowed = {"bookOfNamesAllowed": True}
+    call("PUT", permission, allowed, token, uuid4(), 403)
+    call("PUT", permission, allowed, other_parent, uuid4(), 404)
+    assert call("PUT", permission, allowed, parent, uuid4()) == allowed
+    children = {item["id"]: item for item in call("GET", f"/families/{family_id}/children", token=parent)}
+    assert children[str(child)]["bookOfNamesAllowed"] and not children[str(sibling)]["bookOfNamesAllowed"]
+    assert call("GET", "/me/learning-entry", token=sibling_token, app="book-of-names")["plan"]["activeCourse"] is None
+
+    entry = book("GET", "/me/learning-entry")
+    assert entry["plan"]["activeCourse"] == courses["names"]
+    assert [item["id"] for item in entry["assignments"]] == [task["id"]]
+    assert book("GET", "/catalog/courses") == [courses["names"]]
+    book("GET", f"/catalog/releases/{courses['letters']['releaseId']}/lessons", expected=404)
+    assert book("PUT", "/me/learning-plan", {
+        "courseId": courses["names"]["courseId"], "expectedVersion": original_plan["version"],
+    }, uuid4(), 409)["code"] == "fixed_course"
+
+    call("POST", "/me/attempts", start_body, token, uuid4(), 404)
+    attempt = book("POST", "/me/attempts", start_body, uuid4())
+    endpoint = f"/me/attempts/{attempt['id']}"
+    call("GET", endpoint, token=token, expected=404)
+    call("GET", endpoint, token=sibling_token, expected=404, app="book-of-names")
+    packet = book("GET", endpoint + "/offline")
+    actions = [
+        dict(kind="answer", stepId="gifts", choiceId=choice, expectedVersion=i)
+        for i, choice in enumerate(("rain", "apple", "hug", "cat", "bed"), start=1)
+    ]
+    actions.append(dict(kind="answer", stepId="thanks", choiceId="sun", expectedVersion=6))
+    result = book("POST", endpoint + "/sync", {
+        "lease": packet["lease"], "actions": actions, "completeVersion": 7,
+    }, uuid4())
+    assert result["completion"]["assignmentFulfilled"] is True
+    assert result["completion"]["courseComplete"] is True
+    assert result["completion"]["nextLesson"] is None
+    assert book("GET", "/me/learning-entry")["progress"]["completedCount"] == 1
+    assert call("GET", "/me/learning-entry", token=token)["progress"]["completedCount"] == 0
+    assert call("GET", plan_path, token=parent) == original_plan
+    report = call("GET", f"/children/{child}/reports/week", token=parent)
+    assert report["newLessonCount"] == 1
+    assert report["items"][0]["title"] == "Ар-Рахман"
+    service_body = {key: rahman[key] for key in ("activityId", "revisionId")} | {"kind": "review"}
+    service = call("POST", f"/children/{child}/services/assignments", service_body, parent, uuid4(), 201)
+    assert book("GET", "/me/services")[0]["id"] == service["id"]
+    assert call("GET", "/me/services", token=token) == []
+    withdrawn = {"bookOfNamesAllowed": False}
+    assert call("PUT", permission, withdrawn, parent, uuid4()) == withdrawn
+    assert book("GET", "/me/learning-entry")["plan"]["activeCourse"] is None
+    assert book("GET", "/me/services") == []
+    book("GET", endpoint, expected=404)
+    assert call("GET", plan_path, token=parent) == original_plan
+    assert progress(parent, child, courses["names"])["completedCount"] == 1
+
+
 def test_assigned_rahman_sync_confirms_one_reward_for_the_right_child(platform):
     parent, _, _, courses, lessons = platform
     child = new_child(platform, "Юсуф", "names")

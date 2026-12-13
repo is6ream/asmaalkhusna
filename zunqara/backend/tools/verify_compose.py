@@ -160,7 +160,7 @@ SELECT count(*) FROM zungara.adult_saved_passage;
 SQL
         """, capture=True)
         schema, completions, quotes = restore.splitlines()
-        assert schema == "0015_names_illustrations" and int(completions) > 0 and int(quotes) > 0
+        assert schema == "0016_child_book_access" and int(completions) > 0 and int(quotes) > 0
         print("PASS: restore an independent backup of the acceptance database", flush=True)
     except Exception:
         compose("ps", "--all", check=False)

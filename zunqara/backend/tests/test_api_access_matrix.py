@@ -12,7 +12,7 @@ from test_lesson_attempts import device, make_platform, new_child
 ADULT = """
 adultNameCatalog adultCurrentLesson adultLessonRevision markAdultSectionRead completeAdultLesson adultQuotes
 saveAdultQuote removeAdultQuote assignLesson listAssignments cancelAssignment courseProgress myFamilies createFamily
-listChildren addChild updateChildProfile setChildNamesIllustrations listChildDevices issuePairing revokeChildDevice readChildLearningPlan
+listChildren addChild updateChildProfile setChildBookAccess setChildNamesIllustrations listChildDevices issuePairing revokeChildDevice readChildLearningPlan
 selectChildCourse weeklyReport familyNotifications familyNotificationSettings changeFamilyNotificationSettings
 readFamilyNotification adultProfile updateAdultProfile adultFavorites addAdultFavorite removeAdultFavorite
 saveAdultReadingPosition markAdultPractice recordAdultAudio adultSelfCheck submitAdultAnswer adultQuizHistory
@@ -41,6 +41,7 @@ PAYLOAD = {
     "recordAction": EXPECT | {"kind": "answer", "stepId": "step", "choiceId": "choice"},
     "completeAttempt": EXPECT, "syncOfflineLesson": {"lease": "sample", "actions": []},
     "createFamily": {"timeZone": "UTC"}, "addChild": PROFILE, "updateChildProfile": PROFILE,
+    "setChildBookAccess": {"bookOfNamesAllowed": True},
     "setChildNamesIllustrations": {"namesPeopleAllowed": False},
     "selectChildCourse": EXPECT | {"courseId": IDENTIFIER}, "selectOwnCourse": EXPECT | {"courseId": IDENTIFIER},
     "changeFamilyNotificationSettings": {"lessons": True, "services": False},

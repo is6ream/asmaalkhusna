@@ -7,7 +7,7 @@ from sqlalchemy.dialects.postgresql import insert as upsert
 
 from zungara.application import Rejection, check_mode, missing
 from zungara.family.infrastructure.learning_models import course, release_lesson
-from zungara.family.infrastructure.learning_store import course_payload, course_rows, lesson_rows, plan
+from zungara.family.infrastructure.learning_store import child_plan, course_payload, course_rows, lesson_rows
 from zungara.infrastructure.transactions import command, lock_learner, owned_child, require_live_session
 from zungara.learning.application import decide, require_version
 from zungara.learning.offline import encode_lease, require_lease
@@ -73,15 +73,15 @@ def attempt_reply(conn, row):
                 stepIndex=row.step_index, stepCount=len(steps), shownHint=row.shown_hint)
 
 
-def active_release(conn, learner_id):
-    active = plan(conn, learner_id)["activeCourse"]
+def active_release(conn, principal):
+    active = child_plan(conn, principal)["activeCourse"]
     return UUID(active["releaseId"]) if active else None
 
 
 def writable_child_release(conn, principal):
     lock_learner(conn, principal.learner_id)
     require_live_session(conn, principal)
-    return active_release(conn, principal.learner_id)
+    return active_release(conn, principal)
 
 
 def collection_progress(conn, learner_id, release_id, activity_ids):
@@ -266,7 +266,7 @@ class PostgresLessonLearning:
         check_mode(principal, "child")
         learner_id = principal.learner_id
         with self.snapshot() as conn:
-            row = attempt_by_id(conn, learner_id, active_release(conn, learner_id), attempt_id)
+            row = attempt_by_id(conn, learner_id, active_release(conn, principal), attempt_id)
             return attempt_reply(conn, row)
 
     def record(self, principal, attempt_id, body, key):
@@ -327,8 +327,8 @@ class PostgresLessonLearning:
             .values(status="fulfilled", version=assignment.c.version + 1, fulfilled_by_attempt_id=row.id)
             .returning(assignment.c.id),
         ) is not None
-        active = plan(conn, learner_id)["activeCourse"]
-        units = progress_for(conn, learner_id, active)["units"]
+        current_course = conn.execute(course_rows().where(course.c.release_id == row.release_id)).one()
+        units = progress_for(conn, learner_id, course_payload(current_course))["units"]
         remaining = [unit["lesson"] for unit in units if unit["status"] != "completed"]
         current = next(unit["lesson"] for unit in units if unit["lesson"]["activityId"] == str(row.activity_id))
         next_lesson = next((lesson for lesson in remaining if lesson["ordinal"] > current["ordinal"]),
@@ -341,7 +341,7 @@ class PostgresLessonLearning:
         check_mode(principal, "child")
         learner = principal.learner_id
         with self.snapshot() as conn:
-            row = attempt_by_id(conn, learner, active_release(conn, learner), attempt_id)
+            row = attempt_by_id(conn, learner, active_release(conn, principal), attempt_id)
             if row.state == "completed":
                 raise Rejection(409, "attempt_closed", "Choose an open attempt")
             token, expires = encode_lease(self.offline_key, principal, attempt_id, row.revision_id, datetime.now(UTC))
@@ -383,7 +383,7 @@ class PostgresLessonLearning:
         check_mode(principal, "child")
         learner_id = principal.learner_id
         with self.snapshot() as conn:
-            selected = plan(conn, learner_id)
+            selected = child_plan(conn, principal)
             active = selected["activeCourse"]
             if not active:
                 return dict(plan=selected, nextAction=None, progress=None, assignments=[], assignmentHistory=[])

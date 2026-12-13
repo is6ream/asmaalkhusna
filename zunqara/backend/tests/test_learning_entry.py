@@ -22,8 +22,10 @@ pytestmark = [
 BASE = "http://api:8080/api/v1"
 
 
-def call(method, route, body=None, token=None, key=None, expected=200):
+def call(method, route, body=None, token=None, key=None, expected=200, *, app=None):
     headers = {"Content-Type": "application/json"}
+    if app:
+        headers["X-Zungara-App"] = app
     if token:
         headers["Authorization"] = "Bearer " + token
     if key:

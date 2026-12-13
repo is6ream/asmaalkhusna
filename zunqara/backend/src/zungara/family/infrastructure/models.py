@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, MetaData, String, UniqueConstraint, Uuid, func, true
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, MetaData, String, UniqueConstraint, Uuid, false, func, true
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -52,6 +52,7 @@ class Learner(Base):
     display_name: Mapped[str] = mapped_column(String(60))
     names_theme: Mapped[str | None] = mapped_column(String(6))
     names_people_allowed: Mapped[bool] = mapped_column(server_default=true())
+    book_of_names_allowed: Mapped[bool] = mapped_column(server_default=false())
     age_band: Mapped[str | None] = mapped_column(String(3))
     avatar_key: Mapped[str] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

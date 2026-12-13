@@ -31,9 +31,11 @@ def lesson_rows(conn, release_id):
                                   .order_by(release_lesson.c.ordinal))]
 
 
-def plan(conn, learner_id):
-    record = conn.execute(select(selection.c.course_id, selection.c.version, selection.c.chosen_by_child)
-                          .where(selection.c.learner_id == learner_id)).one_or_none()
+def plan(conn, learner_id, *, names_only=False):
+    record = None
+    if not names_only:
+        record = conn.execute(select(selection.c.course_id, selection.c.version, selection.c.chosen_by_child)
+                              .where(selection.c.learner_id == learner_id)).one_or_none()
     criterion = course.c.id == record.course_id if record else course.c.code == "names"
     active = conn.execute(course_rows().where(criterion)).one_or_none()
     source = "default"
@@ -44,6 +46,18 @@ def plan(conn, learner_id):
         selection=source if active else "none",
         activeCourse=course_payload(active) if active else None,
     )
+
+
+def child_plan(conn, principal):
+    current = plan(conn, principal.learner_id)
+    active = current["activeCourse"]
+    if not principal.names_only or (active and active["code"] == "names"):
+        return current
+    if current["selection"] == "parent" and not conn.scalar(
+        select(Learner.book_of_names_allowed).where(Learner.id == principal.learner_id)
+    ):
+        return {**current, "activeCourse": None}
+    return plan(conn, principal.learner_id, names_only=True)
 
 
 def change_plan(conn, learner_id, account_id, course_id, version, *, by_child):
@@ -91,10 +105,11 @@ class PostgresFamilyLearning:
             require_family(conn, principal.account_id, family_id)
             return [dict(id=str(row.id), familyId=str(family_id), displayName=row.display_name,
                          namesTheme=row.names_theme, namesPeopleAllowed=row.names_people_allowed,
+                         bookOfNamesAllowed=row.book_of_names_allowed,
                          ageBand=row.age_band, avatarKey=row.avatar_key, canPair=row.child_account_id is None)
                     for row in conn.execute(select(Learner.id, Learner.display_name, Learner.age_band, Learner.avatar_key,
                                                    Learner.child_account_id, Learner.names_theme,
-                                                   Learner.names_people_allowed)
+                                                   Learner.names_people_allowed, Learner.book_of_names_allowed)
                                             .where(Learner.family_id == family_id).order_by(Learner.created_at, Learner.id))]
 
     def add_child(self, principal, family_id, profile, key):
@@ -122,26 +137,27 @@ class PostgresFamilyLearning:
                 conn.execute(update(Learner).where(Learner.id == child_id).values(
                     display_name=profile["displayName"], age_band=profile["ageBand"], avatar_key=profile["avatarKey"],
                 ))
-                independent, theme, allowed = conn.execute(select(
+                independent, theme, people_allowed, book_allowed = conn.execute(select(
                     Learner.child_account_id, Learner.names_theme, Learner.names_people_allowed,
+                    Learner.book_of_names_allowed,
                 ).where(Learner.id == child_id)).one()
                 return dict(id=str(child_id), familyId=str(family_id), canPair=independent is None,
-                            namesTheme=theme, namesPeopleAllowed=allowed, **profile)
+                            namesTheme=theme, namesPeopleAllowed=people_allowed, bookOfNamesAllowed=book_allowed, **profile)
 
             return command(conn, principal, "family.edit_child", key, dict(childId=str(child_id), **profile), edit)
 
     def courses(self, principal):
         with self.engine.connect().execution_options(isolation_level="REPEATABLE READ") as conn:
             if principal.mode == "child":
-                current = plan(conn, principal.learner_id)
-                if current["selection"] == "parent":
-                    return [current["activeCourse"]]
+                current = child_plan(conn, principal)
+                if principal.names_only or current["selection"] == "parent":
+                    return [current["activeCourse"]] if current["activeCourse"] else []
             return [course_payload(row) for row in conn.execute(course_rows().order_by(course.c.code.desc()))]
 
     def lessons(self, principal, release_id):
         with self.engine.connect().execution_options(isolation_level="REPEATABLE READ") as conn:
             if principal.mode == "child":
-                active = plan(conn, principal.learner_id)["activeCourse"]
+                active = child_plan(conn, principal)["activeCourse"]
                 if not active or active["releaseId"] != str(release_id):
                     raise missing()
             elif conn.scalar(select(course.c.id).where(course.c.release_id == release_id)) is None:
@@ -167,6 +183,8 @@ class PostgresFamilyLearning:
 
     def select_own_course(self, principal, course_id, version, key):
         check_mode(principal, "child")
+        if principal.names_only:
+            raise Rejection(409, "fixed_course", "The Book of Names has a fixed course")
         learner_id = principal.learner_id
         with self.engine.begin() as conn:
             lock_learner(conn, learner_id)
