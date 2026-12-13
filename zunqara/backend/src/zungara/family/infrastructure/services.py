@@ -75,6 +75,7 @@ def reply(row):
         title=row.title, kind=row.kind, status=row.status, version=row.version, assigned=row.assigned_by is not None,
         dueDate=row.due_date.isoformat() if row.due_date else None,
         completedAt=row.completed_at.isoformat() if row.completed_at else None,
+        createdAt=row.created_at.isoformat(),
         sourceAttemptId=str(row.source_attempt_id) if row.source_attempt_id else None, homePrompt=home,
         confirmedByParent=row.confirmed_by is not None, audio=audio, playback=playback,
     )
@@ -231,15 +232,18 @@ class PostgresFamilyServices:
             return command(conn, viewer, "service.cancel", key,
                            dict(id=str(run_id), childId=str(learner), expectedVersion=version), cancel_run)
 
-    def child_page(self, viewer, limit):
+    def child_page(self, viewer, limit, *, history=False):
         check_mode(viewer, "child")
         learner = viewer.learner_id
         with self.engine.connect().execution_options(isolation_level="REPEATABLE READ") as conn:
             current = active_release(conn, learner)
-            results = conn.execute(rows().where(S.learner_id == learner, release_lesson.c.release_id == current,
-                                               S.status.in_(OPEN))
-                                   .order_by(S.due_date.asc().nulls_last(), S.created_at, S.id).limit(limit))
-            return [reply(row) for row in results]
+            query = rows().where(S.learner_id == learner, release_lesson.c.release_id == current)
+            if history:
+                query = query.where(S.assigned_by.is_not(None), S.status.in_(("complete", "cancelled")))
+                query = query.order_by(S.created_at.desc(), S.id.desc())
+            else:
+                query = query.where(S.status.in_(OPEN)).order_by(S.due_date.asc().nulls_last(), S.created_at, S.id)
+            return [reply(row) for row in conn.execute(query.limit(limit))]
 
     def parent_page(self, viewer, learner, course_id, kind, from_day, through, offset, limit):
         check_mode(viewer, "adult")

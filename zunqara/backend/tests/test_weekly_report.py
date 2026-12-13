@@ -54,6 +54,7 @@ def test_report_counts_repeats_and_preserves_a_page_snapshot(platform):
     fresh = week(child, adult, throughDate=through)
     assert fresh["newLessonCount"] == 2 and fresh["lessonAttemptCount"] == 3
     assert fresh["items"][0]["id"] == recent["attemptId"] and len(fresh["items"][0]["answers"]) == 4
+    assert fresh["items"][0]["activityId"] == ta["activityId"]
     assert week(sibling, adult)["items"] == []
     assert week(child, None, expected=401)["code"] == "unauthorized"
     assert week(child, token, expected=403)["code"] == "forbidden"

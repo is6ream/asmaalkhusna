@@ -89,6 +89,7 @@ class CourseReply(BaseModel):
     title: str
     releaseId: UUID
     unitCount: int
+    firstLessonTitle: str | None = None
     track: Literal["child"]
 
 
@@ -104,12 +105,18 @@ class PlanReply(BaseModel):
     learnerId: UUID
     activeCourse: CourseReply | None
     version: int
-    selection: Literal["default", "parent", "none"]
+    selection: Literal["default", "child", "parent", "none"]
+
+
+class CollectionProgress(BaseModel):
+    found: int
+    total: int
 
 
 class UnitStatus(BaseModel):
     lesson: LessonReply
     status: Literal["available", "started", "completed"]
+    collection: CollectionProgress | None = None
 
 
 class CourseProgress(BaseModel):

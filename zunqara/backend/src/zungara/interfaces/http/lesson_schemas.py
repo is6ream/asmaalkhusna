@@ -50,7 +50,10 @@ class AssignmentReply(BaseModel):
     status: AssignmentStatus
     version: int
     dueDate: date | None
+    fulfilledAt: datetime | None = None
     fulfilledByAttemptId: UUID | None
+    createdAt: datetime | None = None
+    resumeAttemptId: UUID | None = None
 
 
 class AssignmentsPage(BaseModel):

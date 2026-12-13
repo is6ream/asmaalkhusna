@@ -38,6 +38,7 @@ class ChildEntry(BaseModel):
     nextAction: NextAction | None
     progress: CourseProgress | None
     assignments: list[AssignmentReply]
+    assignmentHistory: list[AssignmentReply]
 
 
 def attach_lesson_routes(router: APIRouter, auth, command_key, learning: LessonLearning):

@@ -189,3 +189,17 @@
   .azure-plate-card .azure-ar { font-size: 44px; }
   .azure-plate-card .azure-plate-copy strong { font-size: 26px; }
 }
+
+.azure-content .azure-edition-notice, .azure-content .azure-edition-copy {
+  display: grid; gap: 8px; padding: 14px; border: 1px solid; border-radius: 12px;
+}
+.azure-content .azure-edition-notice { background: #f7eadd; color: #543c2b; border-color: #e2c6af; }
+[data-platform-theme="library"] .platform-adult .azure-edition-notice {
+  background: #443a34; color: #fff0e3; border-color: #816b54;
+}
+.azure-content .azure-edition-copy { color: #3a2f46; background: #f2e9da; border-color: #cdbfa9; }
+.azure-edition-copy h2 { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.azure-edition-copy h2 svg { width: 17px; height: 17px; }
+.azure-edition-notice + .azure-edition-copy { margin-top: 10px; }
+.azure-edition-copy .azure-edition-device-note { color: #594b60; font-weight: 650; }
+.azure-edition-copy blockquote { margin: 0; font: 16px/1.6 Georgia, serif; overflow-wrap: anywhere; }

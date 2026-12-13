@@ -14,8 +14,8 @@ async function submitCredentials(page, form, account) {
   await click(page, form);
 }
 
-async function childLesson(page) {
-  await click(page, 'Начать урок');
+async function childLesson(page, started) {
+  if (!started) await click(page, 'Начать урок');
   await click(page, 'Открыть историю');
   await click(page, 'Играть в «Найди пять благ»');
   for (const [index, title] of ['Капля', 'Яблоко', 'Девочка', 'Мягкая щётка', 'Одеяло'].entries()) {
@@ -143,10 +143,26 @@ module.exports = function verifyGuest(platform) {
     await heading(adult,'Подключить ребёнка');
 
     await child.goto(origin);
+    if (platform) await click(child,'Библиотека');
     await click(child,'Продолжить без аккаунта');
     await heading(child,'Выберите режим');
     await click(child,'Детский режим');
-    if (!platform) {
+    if (platform) {
+      await child.setViewportSize({width:320,height:640});
+      await heading(child,'Выбери курс');
+      await button(child,'Начать урок · Арабские буквы').waitFor();
+      await text(child,'Первый урок · Ар-Рахман');
+      assert.equal(await child.evaluate(() => document.documentElement.scrollWidth),320);
+      await click(child,'К выбору режима');
+      await heading(child,'Выберите режим');
+      await click(child,'Детский режим');
+      await child.setViewportSize({width:414,height:856});
+      await button(child,'Начать урок · Имена Аллаха').waitFor();
+      await screenshot(child,'Выбор курса ребёнком.png');
+      await click(child,'Начать урок · Имена Аллаха');
+      await heading(child,'Ар-Рахман');
+      assert.equal((await get(child,'/me/learning-entry')).plan.selection,'child');
+    } else {
       await heading(child,'Выбери свой мир');
       const world = child.getByRole('radio', { name: 'Живая книга' });
       const people = child.getByRole('switch', { name: 'Показывать людей и животных' });
@@ -159,10 +175,10 @@ module.exports = function verifyGuest(platform) {
       await world.check();
       await click(child,'Начать путешествие');
     }
-    await heading(child,'Карта имён');
+    if (!platform) await heading(child,'Карта имён');
     assert.equal(await label(child,'Пароль').count(),0);
     const before = await get(child,'/me/account');
-    await childLesson(child);
+    await childLesson(child, platform);
     await click(child,'Мой профиль');
     await click(child,/Для взрослых/);
     await heading(child,'Для взрослых');
@@ -209,7 +225,7 @@ module.exports = function verifyGuest(platform) {
     await text(child,'Семья подключена.');
     await click(adult,'Обновить заявки');
     await text(adult,'Принята');
-    await button(adult,/Алия.*3–5 лет/).waitFor();
+    await button(adult,platform ? 'Алия' : /Алия.*3–5 лет/).waitFor();
     assert.equal(await button(adult,'Получить код для ребёнка').count(),0);
     const historical = await get(adult,report);
     assert.equal(historical.newLessonCount,1);
@@ -236,6 +252,7 @@ module.exports = function verifyGuest(platform) {
     await click(freshChild,'Продолжить без аккаунта');
     await click(freshChild,'Детский режим');
     if (bookUrl) await click(freshChild,'Начать путешествие');
+    else await heading(freshChild,'Выбери курс');
     await click(freshChild,'Мой профиль');
     await click(freshChild,/Для взрослых/);
     await click(freshChild,'Войти в свой аккаунт');
@@ -266,8 +283,20 @@ module.exports = function verifyGuest(platform) {
       await click(freshAdult,'Отправить письмо');
       await text(freshAdult,'Назначено');
       await child.goto(origin + '?mode=child');
-      await heading(child,'Путь по буквам');
+      await heading(child,'Полка арабских букв');
       await button(child,'Начать задание · Алиф и ба').waitFor();
+
+      const independent = await makePage();
+      await independent.goto(origin);
+      await click(independent,'Продолжить без аккаунта');
+      await click(independent,'Детский режим');
+      await click(independent,'Начать урок · Арабские буквы');
+      await heading(independent,'Алиф и ба');
+      await button(independent,'К заданиям урока').waitFor();
+      const entry = await get(independent,'/me/learning-entry');
+      assert.equal(entry.plan.selection,'child');
+      assert.equal(entry.plan.activeCourse.code,'letters');
+      assert.equal(entry.nextAction.kind,'resume');
     } else {
       const catalog = await get(freshAdult,'/me/adult/names');
       assert.equal(catalog.items[0].status,'started');

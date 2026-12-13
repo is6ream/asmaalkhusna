@@ -17,6 +17,12 @@ def lock_learner(conn, learner_id: UUID) -> None:
     conn.execute(text("SELECT pg_advisory_xact_lock(:lock_key)"), {"lock_key": lock_key})
 
 
+def lock_adult_name(conn, code: str, *, editorial: bool = False) -> None:
+    key = func.hashtextextended("zungara:adult:" + code, 0)
+    lock = func.pg_advisory_xact_lock if editorial else func.pg_advisory_xact_lock_shared
+    conn.execute(select(lock(key)))
+
+
 def live_sessions(*columns):
     family_member = select(membership.c.account_id).where(
         membership.c.family_id == session.c.family_id, membership.c.account_id == session.c.account_id,

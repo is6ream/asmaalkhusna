@@ -17,11 +17,13 @@ class AdultName(BaseModel):
     status: Literal["locked", "available", "started", "completed"]
     revisionId: UUID | None
     resumeRevisionId: UUID | None
+    withdrawn: bool
 
 
 class AdultCatalog(BaseModel):
     totalCount: int
     completedCount: int
+    completedRepeatCount: int
     items: list[AdultName]
 
 
@@ -43,13 +45,23 @@ class Passage(BaseModel):
     editorialStatus: str
 
 
+class QuoteReplacement(BaseModel):
+    revisionId: UUID
+    sectionId: str
+    paragraphIndex: int
+    sourceTitle: str
+    sourceEdition: str
+
+
 class SavedPassage(Passage):
     nameCode: str
     title: str
     revisionId: UUID
     sourceEdition: str
     isCurrent: bool
+    sourceAvailable: bool
     savedAt: datetime
+    replacement: QuoteReplacement | None
 
 
 class AdultCompletion(BaseModel):
@@ -87,6 +99,10 @@ class AdultLesson(BaseModel):
     readyToComplete: bool
     completion: AdultCompletion | None
     audio: LessonAudio | None
+    pronunciation: LessonAudio | None
+    definitionAudio: LessonAudio | None
+    childMeaningAudio: LessonAudio | None
+    childStoryAudio: LessonAudio | None
     audioProgress: AudioState | None
     isFavorite: bool
     practiceCompletedAt: datetime | None

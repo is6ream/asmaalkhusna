@@ -51,34 +51,47 @@ export function Ring({ count, total }: { count: number; total: number }) {
   </span>;
 }
 
-export function AdultPlate({ lesson, favorite, sound = false, variant = 'card', action }: {
-  lesson: Pick<AdultLesson, 'arabic' | 'title' | 'translation' | 'ordinal' | 'isFavorite'>;
-  favorite?: () => void; sound?: boolean; variant?: 'card' | 'cover' | 'compact'; action?: ReactNode;
+export function AdultPlate({ lesson, favorite, sound = false, variant = 'card', action, library }: {
+  lesson: Pick<AdultLesson, 'arabic' | 'title' | 'translation' | 'ordinal' | 'isFavorite' | 'pronunciation'>;
+  favorite?: () => void; sound?: boolean; variant?: 'card' | 'cover' | 'compact'; action?: ReactNode; library?: boolean;
 }) {
   return <div className={'azure-plate azure-plate-' + variant}>
     <img src="/art/adult-folio.jpg" alt="" />
     <div className="azure-plate-copy">
       {variant === 'cover' && <p className="azure-eyebrow">Имя {String(lesson.ordinal).padStart(2, '0')} / 99</p>}
       <span className="azure-ar" lang="ar" dir="rtl">{lesson.arabic}</span>
-      {variant !== 'compact' && <strong>{lesson.title}</strong>}
+      {library && variant === 'card' ? <h1 className="azure-plate-name">{lesson.title}</h1> :
+        (variant !== 'compact' || library) && <strong>{lesson.title}</strong>}
       {variant !== 'cover' && <span className="azure-translation">{lesson.translation}</span>}
       {action}
     </div>
     {favorite && <button type="button" className="azure-circle azure-star" aria-label="Избранное имя"
       aria-pressed={lesson.isFavorite} onClick={favorite}><Icon name="star" /></button>}
-    {sound && <Speak text={lesson.arabic} arabic label="Послушать произношение имени" iconOnly />}
+    {sound && <Speak text={lesson.arabic} src={lesson.pronunciation?.url} arabic
+      label="Послушать произношение имени" iconOnly />}
   </div>;
 }
 
-export function Speak({ text, label, iconOnly, arabic }: {
-  text: string; label: string; iconOnly?: boolean; arabic?: boolean;
+export function Speak({ text, src, label, iconOnly, arabic }: {
+  text: string; src?: string; label: string; iconOnly?: boolean; arabic?: boolean;
 }) {
+  const clip = useRef<HTMLAudioElement>(null);
+  const [playing, setPlaying] = useState(false);
   const active = useRef<SpeechSynthesisUtterance | null>(null);
   const [unavailable, setUnavailable] = useState(false);
   useEffect(() => () => {
     if (active.current) window.speechSynthesis?.cancel();
   }, []);
   function speak() {
+    setUnavailable(false);
+    if (clip.current) {
+      if (!clip.current.paused) { clip.current.pause(); return; }
+      document.querySelectorAll('audio').forEach(audio => { if (!audio.paused) audio.pause(); });
+      window.speechSynthesis?.cancel();
+      clip.current.currentTime = 0;
+      void clip.current.play().catch(() => setUnavailable(true));
+      return;
+    }
     const synth = window.speechSynthesis;
     const prefix = arabic ? 'ar' : 'ru';
     const voice = synth?.getVoices().find(item => item.lang.toLowerCase().startsWith(prefix));
@@ -96,18 +109,31 @@ export function Speak({ text, label, iconOnly, arabic }: {
     active.current = utterance;
     synth.speak(utterance);
   }
-  return <><button type="button" className={iconOnly ? 'azure-circle azure-speak' : 'azure-inline'}
-    aria-label={label} onClick={speak}><Icon name="sound" />{!iconOnly && label}</button>
-    {unavailable && <small className={iconOnly ? 'azure-sound-note' : 'azure-subtitle'} role="status">Озвучка недоступна на этом устройстве.</small>}</>;
+  const action = playing ? 'Остановить звук' : label;
+  return <>
+    {src && <audio ref={clip} preload="none" src={src}
+      onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} />}
+    <button type="button" className={iconOnly ? 'azure-circle azure-speak' : 'azure-inline'}
+      aria-label={action} onClick={speak}><Icon name="sound" />{!iconOnly && action}</button>
+    {unavailable && <small className={iconOnly ? 'azure-sound-note' : 'azure-subtitle'} role="status">Сейчас аудио недоступно.</small>}
+  </>;
 }
 
-export function SectionRows({ lesson, open }: { lesson: AdultLesson; open: (id: SectionId | 'audio') => void }) {
+export function SectionRows({ lesson, open, library }: {
+  lesson: AdultLesson; open: (id: SectionId | 'audio') => void; library?: boolean;
+}) {
   return <div className="azure-rows azure-part-list">
     {(['lesson', 'root', 'practice', 'audio'] as const).map(id => {
       const row = sectionInfo[id];
       const read = id === 'audio' ? lesson.audioProgress?.complete : lesson.sections.some(section => section.id === id && section.read);
-      return <AdultRow key={id} className={'azure-part azure-part-' + id} icon={row.icon} label={row.label} detail={row.hint}
-        end={<span className="azure-part-state" aria-label={read ? 'Готово' : undefined}><Icon name={read ? 'check' : 'next'} /></span>}
+      const seconds = Math.floor((lesson.audioProgress?.positionMs ?? 0) / 1000);
+      const duration = Math.floor((lesson.audioProgress?.durationMs ?? 0) / 1000);
+      const detail = library && id === 'audio' && seconds > 0 && seconds < duration && !read
+        ? `Пауза на ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` : row.hint;
+      return <AdultRow key={id} className={'azure-part azure-part-' + id} icon={row.icon} label={row.label} detail={detail}
+        end={<span className="azure-part-state" aria-label={read ? 'Готово' : undefined}>
+          {library && read && <small>{id === 'audio' ? 'Прослушан' : 'Прочитано'}</small>}
+          <Icon name={read ? 'check' : 'next'} /></span>}
         onClick={() => open(id)} />;
     })}
   </div>;

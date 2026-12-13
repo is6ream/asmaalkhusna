@@ -74,6 +74,10 @@ def verify(secrets_path):
         "platform-family.cjs": ("platform", 2),
         "book-guest.cjs": ("book", 1),
         "platform-guest.cjs": ("platform", 1),
+        "platform-library-child.cjs": ("platform", 1),
+        "platform-library-adult.cjs": ("platform", 2),
+        "platform-library-audio.cjs": ("platform", 1),
+        "platform-editions.cjs": ("platform", 2),
     }
     filter_script = os.getenv("ZUNGARA_E2E_SCRIPT")
     if filter_script:
@@ -129,6 +133,11 @@ for address, password in json.load(sys.stdin):
                 test_env["BOOK_TEST_BOOK_URL"] = origins["book"]
             if len(fixtures[script]) > 1:
                 test_env["BOOK_TEST_SECOND_LOGIN"], test_env["BOOK_TEST_SECOND_PASSWORD"] = fixtures[script][1]
+            if script == "platform-editions.cjs":
+                test_env["ZUNGARA_EDITOR_COMMAND"] = json.dumps([
+                    *args, "run", "--rm", "--no-deps", "-T", "migrate",
+                    "python", "-m", "zungara.bootstrap.publish_adult_lesson",
+                ])
             print(f"Running {script}", flush=True)
             result = subprocess.run(["node", str(APP / "tests" / script)], env=test_env, cwd=APP, check=False)
             if result.returncode:

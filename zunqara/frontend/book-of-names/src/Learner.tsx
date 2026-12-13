@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Api, Attempt, Completed, Entry, Lesson } from './api';
 import { asset, gameScene, gifts, playHints, scenes, themeGuides, themeNames, type Gift, type Theme, type ThemePreference } from './lesson-scenes';
 import { Audio, Header, Icon, Notice, useAction, useResource } from './ui';
@@ -9,6 +9,7 @@ import { BookmarkedMap, bookmarksArtwork } from './BookmarkedMap';
 import { AutoDownloadSetting } from './offline/automatic';
 import { useOfflineLesson, usePrepareAttempt } from './offline/useOfflineLesson';
 import { ChildServices } from './ChildServices';
+import { LibraryChildHeader, LibraryResume, LibraryShelf } from './LibraryChild';
 import { ChildTabs } from './ChildTabs';
 import type { PlatformTheme } from './platform-theme';
 import type { ProfileStyle } from './account-types';
@@ -20,7 +21,7 @@ type Screen = 'map' | 'task' | 'lesson' | 'story' | 'gift' | 'found' | 'findings
   'review' | 'pending' | 'reward' | 'collection' | 'locked' | 'home';
 type Props = { api: Api; profile: string; device: string; onError: (error: unknown) => void; logout: () => void;
   openProfile: (style: ProfileStyle, section?: import('./account-types').ProfileSection) => void;
-  initialAppearance?: ThemePreference; platformTheme?: PlatformTheme };
+  initialAppearance?: ThemePreference; platformTheme?: PlatformTheme; initialAttempt?: Attempt };
 const title = 'Ар-Рахман';
 const arabic = 'الرَّحْمَٰنُ';
 const sproutImage = '/art/rewards/first-sprout.webp';
@@ -35,12 +36,17 @@ function stepScreen(attempt: Attempt): Screen {
   return attempt.currentStep?.id === 'thanks' ? 'findings' : 'gift';
 }
 
-export function Learner({ api, profile, device, onError, logout, openProfile, initialAppearance, platformTheme }: Props) {
+export function Learner({ api, profile, device, onError, logout, openProfile, initialAppearance, platformTheme, initialAttempt }: Props) {
+  const library = platformTheme === 'library';
+  const [shelfPicked, setShelfPicked] = useState(false);
   const entry = useResource(api.entry, onError);
   const offline = useOfflineLesson(api, profile, device, onError);
+  const loadAccount = useCallback((signal: AbortSignal) => library && offline.online
+    ? api.account(signal) : Promise.resolve(undefined), [api, library, offline.online]);
+  const account = useResource(loadAccount, onError);
   const action = useAction(onError);
-  const [screen, setScreen] = useState<Screen>('map');
-  const [onlineAttempt, setAttempt] = useState<Attempt>();
+  const [screen, setScreen] = useState<Screen>(initialAttempt ? 'lesson' : 'map');
+  const [onlineAttempt, setAttempt] = useState(initialAttempt);
   const [receipt, setReceipt] = useState<Completed>();
   const [choice, setChoice] = useState('');
   const [found, setFound] = useState<Gift>();
@@ -95,6 +101,7 @@ export function Learner({ api, profile, device, onError, logout, openProfile, in
     action.clear();
     setFeedback('');
     setScreen(next);
+    if (next !== 'map') setShelfPicked(false);
     window.scrollTo(0, 0);
   }
   function begin(lesson: Lesson, assignmentId: string | null) {
@@ -104,6 +111,16 @@ export function Learner({ api, profile, device, onError, logout, openProfile, in
       setFound(undefined);
       show('lesson');
     });
+  }
+  function resume(saved: Attempt) {
+    setChoice('');
+    setFound(undefined);
+    setAttempt(saved);
+    show(saved.version === 1 ? 'lesson' : stepScreen(saved));
+  }
+  function showShelf() {
+    setShelfPicked(true);
+    show('map');
   }
   function openNext(data: Entry) {
     if (pendingCompletion) { show('pending'); return; }
@@ -115,9 +132,7 @@ export function Learner({ api, profile, device, onError, logout, openProfile, in
     }
     if (next.kind === 'resume') {
       void action.run(async () => {
-        const saved = await api.attempt(next.attemptId);
-        setAttempt(saved);
-        show(saved.version === 1 ? 'lesson' : stepScreen(saved));
+        resume(await api.attempt(next.attemptId));
       });
     } else if (next.kind === 'assignment') show('task');
     else void begin(next.lesson, null);
@@ -168,11 +183,17 @@ export function Learner({ api, profile, device, onError, logout, openProfile, in
 
   const collection = screen === 'collection' && !settings;
   const mapReady = screen === 'map' && !settings && rightCourse && firstLesson;
-  const sunny = mapReady && preference.theme === 'garden';
-  const bookmarks = mapReady && preference.theme === 'paper';
+  const sunny = !library && mapReady && preference.theme === 'garden';
+  const bookmarks = !library && mapReady && preference.theme === 'paper';
   const Map = sunny ? SunnyTrail : BookmarkedMap;
   const trailStep = pendingCompletion ? 'pending' : active || next?.kind === 'resume' ? 'resume' :
     next?.kind === 'assignment' ? 'assigned' : learned ? 'reward' : 'start';
+  const continueView = library && !!mapReady && trailStep === 'resume' && !shelfPicked;
+  const resumeId = continueView && !active && offline.online && next?.kind === 'resume' ? next.attemptId : undefined;
+  const loadResume = useCallback((signal: AbortSignal) => resumeId
+    ? api.attempt(resumeId, signal) : Promise.resolve(undefined), [api, resumeId]);
+  const savedResume = useResource(loadResume, onError);
+  const resumeAttempt = active ?? (savedResume.result?.id === resumeId ? savedResume.result : undefined);
   const openFamily = (page: 'profile' | 'tasks') => {
     window.scrollTo(0, 0);
     setFamilyPage(page);
@@ -202,30 +223,61 @@ export function Learner({ api, profile, device, onError, logout, openProfile, in
   const narration = story?.media.find(media => media.mimeType.startsWith('audio/') && media.url.startsWith('/media/lessons/'));
   const foundText = found && scenes[found].discovered;
 
-  if (familyPage) return <main className={`phone learner ${preference.theme}`}>
-    <Header title={familyPage === 'profile' ? 'Мой профиль' : 'Мои письма'} back={() => setFamilyPage(undefined)} />
+  const libraryHeader = <LibraryChildHeader name={account.result?.displayName}
+    profile={() => openFamily('profile')} settings={() => setSettings(true)} />;
+  if (familyPage) return <main className={`phone learner ${preference.theme}${library && familyPage === 'tasks' ? ' platform library-child' : ''}`}>
+    {library && familyPage === 'tasks' ? <LibraryChildHeader name={account.result?.displayName}
+      profile={() => openFamily('profile')} /> :
+      <Header title={familyPage === 'profile' ? 'Мой профиль' : 'Мои письма'} back={() => setFamilyPage(undefined)} />}
     <div className="screen stack">{error}
       <ChildServices api={api} entry={cachedEntry ?? { plan: { activeCourse: null, version: 0, selection: 'none' }, assignments: [], progress: null, nextAction: null }}
         onError={onError} familyView={{ page: familyPage, appearance: preference, onPage: openFamily,
-          account: section => openProfile(preference.theme, section), map: () => show('map'), collection: () => show('collection'),
+          library, online: offline.online,
+          offlineAssignmentId: localAnswers ? downloaded?.attempt.assignmentId : undefined,
+          account: section => openProfile(preference.theme, section), map: library ? showShelf : () => show('map'),
+          collection: () => show('collection'),
           lesson: (lesson, assignment) => {
-            if (active?.assignmentId === assignment.id) { show(active.version === 1 ? 'lesson' : stepScreen(active)); return; }
+            if (active?.assignmentId === assignment.id) {
+              show(pendingCompletion ? 'pending' : active.version === 1 ? 'lesson' : stepScreen(active));
+              return;
+            }
             if (assignment.status === 'in_progress') {
               void action.run(async () => {
-                const state = await api.entry();
-                if (state.nextAction?.kind !== 'resume') throw Error('Обнови задания и попробуй снова.');
-                const saved = await api.attempt(state.nextAction.attemptId);
-                if (saved.assignmentId !== assignment.id) throw Error('Сначала заверши текущее занятие.');
-                setAttempt(saved); show(saved.version === 1 ? 'lesson' : stepScreen(saved));
+                if (!assignment.resumeAttemptId) throw Error('Обнови письма и попробуй снова.');
+                const saved = await api.attempt(assignment.resumeAttemptId);
+                if (saved.assignmentId !== assignment.id) throw Error('Не удалось открыть это задание.');
+                resume(saved);
               });
             } else void begin(lesson, assignment.id);
           } }} />
     </div>
   </main>;
 
-  return <main className={`phone learner ${preference.theme}${platformTheme ? ' platform' : ''}`} data-collection={collection || undefined}
-    data-sunny-trail={sunny || undefined} data-bookmarked-map={bookmarks || undefined}>
-    {mapReady && cachedEntry ? <Map title={firstLesson.lesson.title} arabic={arabic} artwork={picture('map')} sprout={sproutImage}
+  const mapNotice = <>
+    {(!offline.online || offline.syncError || offline.syncing || pendingCompletion) && offlineStatus}
+    {error}
+  </>;
+  const libraryOverview = library && (collection || !!mapReady);
+  return <main className={`phone learner ${preference.theme}${platformTheme ? ' platform' : ''}${libraryOverview ? ' library-child' : ''}`}
+    data-collection={collection || undefined} data-sunny-trail={sunny || undefined} data-bookmarked-map={bookmarks || undefined}>
+    {mapReady && cachedEntry && library ? <>{libraryHeader}
+      {continueView ? <LibraryResume attempt={resumeAttempt} title={firstLesson.lesson.title} arabic={arabic}
+        preference={preference} disabled={action.busy} onResume={() => { if (resumeAttempt) resume(resumeAttempt); }} onShelf={showShelf}>
+        {resumeId && !resumeAttempt && !savedResume.error && <p role="status">Открываем прошлый урок…</p>}
+        {resumeId && savedResume.error && <Notice message={savedResume.error} retry={savedResume.refresh} />}
+        {!offline.online && !resumeAttempt && <p>Подключись к интернету, чтобы продолжить урок.</p>}
+        {mapNotice}
+      </LibraryResume> : <LibraryShelf title={firstLesson.lesson.title} arabic={arabic} artwork={picture('map')} sprout={sproutImage}
+        learned={learned} step={trailStep} busy={action.busy || (!next && !active && !learned && !pendingCompletion)}
+        hasAssignment={!!assigned} onLesson={() => {
+          if (trailStep === 'resume') setShelfPicked(false);
+          else if (trailStep === 'assigned') openFamily('tasks');
+          else openNext(cachedEntry);
+        }} onCollection={() => show('collection')} onLocked={() => show('locked')}
+        onRepeat={trailStep === 'reward' && offline.online ? () => void begin(firstLesson.lesson, null) : undefined}>
+        {mapNotice}
+      </LibraryShelf>}
+    </> : mapReady && cachedEntry ? <Map title={firstLesson.lesson.title} arabic={arabic} artwork={picture('map')} sprout={sproutImage}
       learned={learned} step={trailStep} busy={action.busy || (!next && !active && !learned && !pendingCompletion)}
       hasAssignment={!!assigned}
       onLesson={() => openNext(cachedEntry)} onCollection={() => show('collection')} onLocked={() => show('locked')}
@@ -234,9 +286,8 @@ export function Learner({ api, profile, device, onError, logout, openProfile, in
       menu={<>
         <button className="plain" onClick={() => setSettings(true)}>Настройки</button>
       </>}>
-      {(!offline.online || offline.syncError || offline.syncing || pendingCompletion) && offlineStatus}
-      {error}
-    </Map> : header}
+      {mapNotice}
+    </Map> : libraryOverview ? libraryHeader : header}
     {settings ? <div className="screen stack">
       <h1>{platformTheme ? 'Настройки курса' : 'Оформление'}</h1>
       <fieldset className="theme-picker"><legend>{platformTheme ? 'Тема курса «Имена Аллаха»' : 'Тема'}</legend>
@@ -390,8 +441,8 @@ export function Learner({ api, profile, device, onError, logout, openProfile, in
         <button className="primary bottom" onClick={() => show('map')}>На карту имён</button>
       </div>}
     </>}
-    {(mapReady || collection) && <ChildTabs current={collection ? 'collection' : 'map'}
-      onMap={() => show('map')} onMail={() => openFamily('tasks')} onCollection={() => show('collection')} />}
+    {(mapReady || collection) && <ChildTabs current={collection ? 'collection' : 'map'} shelf={library}
+      onMap={library ? showShelf : () => show('map')} onMail={() => openFamily('tasks')} onCollection={() => show('collection')} />}
   </main>;
 }
 

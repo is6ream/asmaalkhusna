@@ -107,6 +107,10 @@ def learning_routes(
     def choose(childId: UUID, body: Selection, viewer: Principal = auth, key: UUID = command_key):
         return family.select_course(viewer, childId, body.courseId, body.expectedVersion, key)
 
+    @router.put("/me/learning-plan", response_model=PlanReply, operation_id="selectOwnCourse")
+    def select_own_course(body: Selection, viewer: Principal = auth, key: UUID = command_key):
+        return family.select_own_course(viewer, body.courseId, body.expectedVersion, key)
+
     attach_lesson_routes(router, auth, command_key, learning)
     attach_report_routes(router, auth, reporting)
     attach_adult_routes(router, auth, adult)

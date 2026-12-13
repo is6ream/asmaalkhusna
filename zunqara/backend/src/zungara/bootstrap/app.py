@@ -12,7 +12,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import DBAPIError, TimeoutError as DatabaseTimeout
 
-from zungara.adult.infrastructure.store import PostgresAdultLearning
+from zungara.adult.infrastructure.store import DEMO_AUDIO_IDS, PostgresAdultLearning, demo_audio_available
 from zungara.adult.infrastructure.study_tools import PostgresAdultStudy
 from zungara.application import Rejection
 from zungara.family.infrastructure.learning_store import PostgresFamilyLearning
@@ -44,7 +44,14 @@ def create_app() -> FastAPI:
     app = FastAPI(title="Zungara Backend", version="0.10.0", lifespan=lifespan)
     media_mirror = os.getenv("ZUNGARA_MEDIA_DIR")
     media_root = Path(media_mirror) if media_mirror else Path(__file__).resolve().parents[4] / "assets" / "family"
-    app.include_router(media_routes({item["sha256"]: (item, media_root / item["file"]) for item in MANIFEST}))
+    def check_lesson_media(media_id: str) -> bool | None:
+        if media_id not in DEMO_AUDIO_IDS:
+            return None
+        with engine.connect() as conn:
+            return demo_audio_available(conn)
+
+    files = {item["sha256"]: (item, media_root / item["file"]) for item in MANIFEST}
+    app.include_router(media_routes(files, check_lesson_media))
     app.include_router(health_routes(lambda: schema_is_ready(engine)))
     identity = PostgresIdentity(engine)
     app.include_router(learning_routes(

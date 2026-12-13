@@ -68,7 +68,7 @@ def test_link_needs_child_consent_and_preserves_progress():
 
     profile = call("PUT", "/me/child-profile", {"displayName": "Алия", "ageBand": "3-5", "avatarKey": "flower"}, child)
     assert profile["publicId"] != learner and not profile["registered"] and not profile["linked"]
-    course, = call("GET", "/catalog/courses", token=child)
+    course = next(item for item in call("GET", "/catalog/courses", token=child) if item["code"] == "names")
     lesson, = call("GET", f"/catalog/releases/{course['releaseId']}/lessons", token=child)
     run = start(child, lesson)
     for choice in ("rain", "apple", "hug", "cat", "bed", "sun"):
@@ -105,6 +105,42 @@ def test_link_needs_child_consent_and_preserves_progress():
     fresh = child_login(saved)
     assert fresh["learnerId"] == learner
     assert call("GET", "/me/learning-entry", token=fresh["accessToken"])["progress"]["completedCount"] == 1
+
+
+def test_child_can_choose_a_course_until_a_parent_sets_their_learning_plan():
+    parent, _ = guest("adult")
+    child, learner = guest("child")
+    sibling, _ = guest("child")
+    courses = {item["code"]: item for item in call("GET", "/catalog/courses", token=child)}
+    assert set(courses) == {"names", "letters"}
+    assert courses["names"]["firstLessonTitle"] == "Ар-Рахман"
+    assert courses["letters"]["firstLessonTitle"] == "Алиф и ба"
+    assert call("GET", "/me/learning-entry", token=child)["plan"]["selection"] == "default"
+    path = "/me/learning-plan"
+    choice = {"courseId": courses["letters"]["courseId"], "expectedVersion": 0}
+    assert call("PUT", path, choice | {"courseId": str(uuid4())}, child, uuid4(), 404)["code"] == "not_found"
+    key = uuid4()
+    selected = call("PUT", path, choice, child, key)
+    assert selected["selection"] == "child" and selected["activeCourse"] == courses["letters"]
+    assert call("PUT", path, choice, child, key) == selected
+    assert call("PUT", path, choice, child, uuid4(), 409)["currentVersion"] == 1
+    assert call("GET", "/me/learning-entry", token=child)["nextAction"]["lesson"]["title"] == "Алиф и ба"
+    assert call("GET", "/me/learning-entry", token=sibling)["plan"]["activeCourse"] == courses["names"]
+
+    family_id = family(parent)
+    public_id = call("GET", ACCOUNT, token=child)["publicId"]
+    request(parent, family_id, public_id)
+    incoming, = call("GET", INBOX, token=child)
+    call("PUT", f"{INBOX}/{incoming['id']}", {"accept": True}, child, expected=204)
+    parent_path = f"/children/{learner}/learning-plan"
+    assert call("GET", parent_path, token=parent) == selected
+    chosen = call("PUT", parent_path, {"courseId": courses["names"]["courseId"], "expectedVersion": 1},
+                  parent, uuid4())
+    assert chosen["selection"] == "parent" and chosen["version"] == 2
+    assert call("GET", "/catalog/courses", token=child) == [courses["names"]]
+    assert call("PUT", path, choice | {"expectedVersion": 2}, child, uuid4(),
+                409)["code"] == "parent_course_selected"
+    assert call("GET", "/me/learning-entry", token=child)["plan"] == chosen
 
 
 def test_names_theme_follows_child_across_devices_and_into_their_family():

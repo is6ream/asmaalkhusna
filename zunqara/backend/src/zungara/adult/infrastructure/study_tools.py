@@ -69,7 +69,7 @@ class PostgresAdultStudy:
         learner = viewer.learner_id
         with self.engine.begin() as conn:
             if enabled:
-                load_edition(conn, learner, code, None)
+                load_edition(conn, learner, code, None, writing=True)
                 conn.execute(insert(favorite).values(learner_id=learner, name_code=code).on_conflict_do_nothing())
             else:
                 conn.execute(delete(favorite).where(favorite.c.learner_id == learner, favorite.c.name_code == code))
@@ -78,7 +78,7 @@ class PostgresAdultStudy:
         check_mode(viewer, "adult")
         learner = viewer.learner_id
         with self.engine.begin() as conn:
-            load_edition(conn, learner, code, revision_id, archive="continue")
+            load_edition(conn, learner, code, revision_id, archive="continue", writing=True)
             text = conn.scalar(select(section.c.body).where(section.c.revision_id == revision_id,
                                                            section.c.code == body["sectionId"]))
             index = body["paragraphIndex"]
@@ -93,7 +93,7 @@ class PostgresAdultStudy:
         check_mode(viewer, "adult")
         learner = viewer.learner_id
         with self.engine.begin() as conn:
-            load_edition(conn, learner, code, revision_id, archive="view")
+            load_edition(conn, learner, code, revision_id, archive="view", writing=True)
             conn.execute(insert(practice).values(learner_id=learner, revision_id=revision_id).on_conflict_do_nothing())
             return conn.scalar(select(practice.c.completed_at).where(practice.c.learner_id == learner,
                                                                      practice.c.revision_id == revision_id))
@@ -103,7 +103,7 @@ class PostgresAdultStudy:
         learner = viewer.learner_id
         with self.engine.begin() as conn:
             lock_learner(conn, learner)
-            load_edition(conn, learner, code, revision_id, archive="continue")
+            load_edition(conn, learner, code, revision_id, archive="continue", writing=True)
             track = lesson_audio(revision_id)
             if track is None or track["sha256"] != body["sha256"]:
                 raise missing()
@@ -137,7 +137,7 @@ class PostgresAdultStudy:
         learner = viewer.learner_id
         with self.engine.begin() as conn:
             lock_learner(conn, learner)
-            row = load_edition(conn, learner, code, revision_id, archive="view")
+            row = load_edition(conn, learner, code, revision_id, archive="view", writing=True)
             if choice not in {value for value, _ in QUIZ_OPTIONS}:
                 raise Rejection(422, "unknown_choice", "Choice is unavailable")
 
@@ -152,7 +152,7 @@ class PostgresAdultStudy:
                 stamp = conn.scalar(insert(quiz_attempt).values(
                     id=quiz_id, learner_id=learner, revision_id=revision_id, choice_code=choice, correct=correct,
                 ).returning(quiz_attempt.c.answered_at))
-                if day is not None:
+                if day is not None and correct:
                     conn.execute(update(repeat_plan).where(
                         repeat_plan.c.learner_id == learner, repeat_plan.c.name_code == code,
                         repeat_plan.c.scheduled_date == day, repeat_plan.c.completed_at.is_(None),
@@ -183,6 +183,7 @@ class PostgresAdultStudy:
             existing = conn.execute(select(repeat_plan).where(*match)).one_or_none()
             if existing is not None:
                 return repeat_reply(existing)
+            load_edition(conn, learner, code, None, writing=True)
             zone = ZoneInfo(profile_row(conn, learner)["timeZone"])
             if day.year >= 9999:
                 raise Rejection(422, "invalid_review_date", "Review date is outside the calendar")

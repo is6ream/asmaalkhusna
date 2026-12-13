@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 
 const paths = {
+  search: 'M15.5 10a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0Zm-1.6 3.9L20 20',
+  close: 'm6 6 12 12M18 6 6 18',
   scan: 'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M4 12h16',
   mail: 'M3 5h18v14H3z M3 6l9 7 9-7',
   flag: 'M5 21V4m1 1c4-5 8 4 14 0v9c-6 4-10-5-14 0',
   play: 'm7 4 12 8-12 8Z',
+  pause: 'M9 5v14m6-14v14',
   book: 'M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Zm0 0v15',
   map: 'm3 5 6-2 6 3 6-2v15l-6 2-6-3-6 2Zm6-2v15m6-12v15',
   back: 'm14 5-7 7 7 7',
@@ -68,13 +71,13 @@ export function useAction(onError?: (error: unknown) => void) {
   return { busy, error, run, clear: () => setError('') };
 }
 
-export function useResource<T>(load: (signal: AbortSignal) => Promise<T>, onError: (error: unknown) => void) {
+export function useResource<T>(load: (signal: AbortSignal) => Promise<T>, onError: (error: unknown) => void, keepResult = false) {
   const [result, setResult] = useState<T>();
   const [error, setError] = useState('');
   const [run, setRun] = useState(0);
   useEffect(() => {
     const request = new AbortController();
-    setResult(undefined);
+    if (!keepResult) setResult(undefined);
     setError('');
     load(request.signal).then(result => {
       if (!request.signal.aborted) setResult(result);
@@ -84,7 +87,7 @@ export function useResource<T>(load: (signal: AbortSignal) => Promise<T>, onErro
       setError(error instanceof Error ? error.message : 'Не удалось загрузить данные.');
     });
     return () => request.abort();
-  }, [load, onError, run]);
+  }, [load, onError, run, keepResult]);
   const refresh = useCallback(() => setRun(value => value + 1), []);
   return { result, error, refresh };
 }

@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { Api, Child, Course, Lesson, Report } from './api';
 import { serviceNames, type ServiceKind, type ServicePage } from './family-types';
-import { Notice, useAction } from './ui';
+import { Icon, Notice, useAction } from './ui';
 
 export const dateLabel = (iso: string) => new Date(iso.slice(0, 10) + 'T12:00:00Z')
   .toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', timeZone: 'UTC' });
@@ -24,16 +24,22 @@ function projectReport(first: Report, items: Report['items']): Report {
   };
 }
 
+function reportScope(lessons: Lesson[]) {
+  const activities = new Set(lessons.map(lesson => lesson.activityId));
+  const titles = new Set(lessons.map(lesson => lesson.title));
+  return (item: Report['items'][number]) => item.activityId ? activities.has(item.activityId) : titles.has(item.title);
+}
+
 export async function familyReport(api: Api, childId: string, scopedLessons: Lesson[],
   signal?: AbortSignal, through?: string): Promise<Report> {
   const first = await api.report(childId, signal, through);
   if (__PLATFORM__) return first;
-  const titles = new Set(scopedLessons.map(lesson => lesson.title));
-  const items = first.items.filter(item => titles.has(item.title));
+  const inScope = reportScope(scopedLessons);
+  const items = first.items.filter(inScope);
   let cursor = first.nextCursor;
   while (cursor) {
     const page = await api.report(childId, signal, first.throughDate, cursor);
-    items.push(...page.items.filter(item => titles.has(item.title)));
+    items.push(...page.items.filter(inScope));
     cursor = page.nextCursor;
   }
   return projectReport(first, items);
@@ -61,11 +67,12 @@ async function reportPeriod(api: Api, child: string, lessons: Lesson[], from: st
     items.filter(item => dayIn(first.timeZone, new Date(item.recordedAt)) >= from));
 }
 
-export function Reports({ api, child, report, courseLessons, courses, refresh, services, onError }: {
+export function Reports({ api, child, report, courseLessons, courses, refresh, services, onError, library, childPicker, initialItem, initialReport }: {
   api: Api; child: Child; report: Report; courses: Course[]; courseLessons: Record<string, Lesson[]>;
   services: ServicePage; refresh: () => void; onError: (error: unknown) => void;
+  library?: boolean; childPicker?: ReactNode; initialItem?: string; initialReport?: Report;
 }) {
-  const [picked, setPicked] = useState<Report>();
+  const [picked, setPicked] = useState(initialReport);
   const [activity, setActivity] = useState<'all' | 'lesson' | 'service' | 'home'>('all');
   const [course, setCourse] = useState('all');
   const [period, setPeriod] = useState<'week' | 'today' | 'date'>('week');
@@ -75,24 +82,39 @@ export function Reports({ api, child, report, courseLessons, courses, refresh, s
   const action = useAction(onError);
   const showing = picked ?? report;
   const fullServices = servicePage ?? services;
-  const selectedTitles = new Set((courseLessons[course] ?? []).map(lesson => lesson.title));
+  const inCourse = reportScope(courseLessons[course] ?? []);
   const items = showing.items.filter(item => (activity === 'all' || item.category === activity) &&
-    (course === 'all' || selectedTitles.has(item.title)) &&
+    (course === 'all' || inCourse(item)) &&
     (period !== 'today' || dayIn(showing.timeZone, new Date(item.recordedAt)) === showing.throughDate));
   const filtered = activity !== 'all' || course !== 'all' || period === 'today';
   const totals = filtered ? projectReport(showing, items) : showing;
   const heading = period === 'today' ? 'Отчёт за сегодня' :
     period === 'date' && picked ? 'Отчёт за выбранный период' : 'Отчёт за неделю';
-  return <section className="stack">
-    <div className="section-heading"><h2>{heading}</h2>
-      <button className="plain" onClick={() => { setPicked(undefined); setServicePage(undefined); setPeriod('week'); refresh(); }}>
-        Обновить отчёт
-      </button></div>
-    <div className="field-pair">
-      <label className="field">Период<select aria-label="Период" value={period} disabled={action.busy} onChange={event => {
-        setPeriod(event.currentTarget.value as typeof period); setPicked(undefined); action.clear();
-      }}><option value="week">Неделя</option><option value="today">Сегодня</option><option value="date">Свой период</option></select></label>
-    </div>
+  const dateRange = period === 'today' ? dateLabel(showing.throughDate) :
+    dateLabel(showing.fromDate) + ' — ' + dateLabel(showing.throughDate);
+  const periodControl = <label className="field">{!library && 'Период'}
+    <select aria-label="Период" value={period} disabled={action.busy} onChange={event => {
+      setPeriod(event.currentTarget.value as typeof period); setPicked(undefined); action.clear();
+    }}><option value="week">Неделя</option><option value="today">Сегодня</option><option value="date">Свой период</option></select>
+  </label>;
+  const refreshReport = () => {
+    setServicePage(undefined);
+    if (!library) { setPicked(undefined); setPeriod('week'); refresh(); return; }
+    void action.run(async () => {
+      if (period === 'date' && picked) {
+        setPicked(await reportPeriod(api, child.id, Object.values(courseLessons).flat(), picked.fromDate, picked.throughDate));
+      } else {
+        const pastWeek = period === 'week' && picked && picked.throughDate < report.throughDate ? picked.throughDate : undefined;
+        setPicked(await familyReport(api, child.id, Object.values(courseLessons).flat(), undefined, pastWeek));
+      }
+    });
+  };
+  return <section className={library ? 'stack library-parent-report' : 'stack'}>
+    {library ? <><h1>{heading}</h1>{childPicker}
+      <div className="library-report-period"><p className="muted">{dateRange}</p>{periodControl}</div></> :
+      <><div className="section-heading"><h2>{heading}</h2>
+        <button className="plain" onClick={refreshReport}>Обновить отчёт</button></div>
+        <div className="field-pair">{periodControl}</div></>}
     {period === 'date' && <form className="stack" onSubmit={event => {
       event.preventDefault();
       void action.run(async () => setPicked(await reportPeriod(api, child.id,
@@ -106,12 +128,12 @@ export function Reports({ api, child, report, courseLessons, courses, refresh, s
       </div>
       <button className="secondary" disabled={action.busy}>Показать период</button>
     </form>}
-    <p className="muted">{period === 'today' ? dateLabel(showing.throughDate) :
-      dateLabel(showing.fromDate) + ' — ' + dateLabel(showing.throughDate)}</p>
+    {!library && <p className="muted">{dateRange}</p>}
     <div className="stats">
       <div className="panel"><strong>{totals.newLessonCount}</strong><span>Новых уроков</span></div>
       <div className="panel"><strong>{totals.serviceSessionCount}</strong>
         <span>Занятий в сервисах</span></div>
+      {library && <div className="panel"><strong>{totals.homePracticeCount}</strong><span>Практика дома</span></div>}
     </div>
     {filtered && showing.nextCursor && <small className="muted">Показатели по загруженным занятиям</small>}
     <div className="field-pair">
@@ -122,7 +144,8 @@ export function Reports({ api, child, report, courseLessons, courses, refresh, s
         <option value="all">Все занятия</option><option value="lesson">Уроки</option><option value="service">Сервисы</option>
         <option value="home">Практика дома</option></select></label>
     </div>
-    <ReportList items={items} filtered={filtered || period === 'date'} more={Boolean(showing.nextCursor)} />
+    <ReportList items={items} filtered={filtered || period === 'date'} more={Boolean(showing.nextCursor)}
+      library={library} zone={showing.timeZone} initialItem={initialItem} />
     {showing.nextCursor && <button className="secondary" disabled={action.busy} onClick={() => void action.run(async () => {
       const more = await api.report(child.id, undefined, showing.throughDate, showing.nextCursor!);
       setPicked({ ...more, items: [...showing.items, ...more.items] });
@@ -132,7 +155,7 @@ export function Reports({ api, child, report, courseLessons, courses, refresh, s
       <div className="report-service-history">
         {(Object.keys(serviceNames) as ServiceKind[]).map(kind => <p key={kind}>{serviceNames[kind]} · {fullServices.completedCounts[kind]}</p>)}
         {fullServices.items.filter(item => item.status === 'complete').map(item =>
-          <p key={item.id}>{serviceNames[item.kind]} · {item.title}{item.completedAt && ' · ' + dateLabel(item.completedAt)}</p>)}
+          <p key={item.id}>{serviceNames[item.kind]} · {item.audio?.alt || item.title}{item.completedAt && ' · ' + dateLabel(item.completedAt)}</p>)}
         {fullServices.nextOffset !== null && <button className="secondary" disabled={action.busy} onClick={() => void action.run(async () => {
           const next = await api.serviceReport(child.id, undefined, {
             offset: fullServices.nextOffset!, courseId: __PLATFORM__ ? undefined : courses[0]?.courseId,
@@ -141,6 +164,7 @@ export function Reports({ api, child, report, courseLessons, courses, refresh, s
         })}>Показать ещё сервисы</button>}
       </div>
     </details>
+    {library && <button className="plain library-parent-link" disabled={action.busy} onClick={refreshReport}>Обновить отчёт</button>}
     <small className="muted">Обновлено {new Date(showing.asOf).toLocaleTimeString('ru-RU', {
       hour: '2-digit', minute: '2-digit', timeZone: showing.timeZone,
     })}</small>
@@ -148,14 +172,24 @@ export function Reports({ api, child, report, courseLessons, courses, refresh, s
   </section>;
 }
 
-function ReportList({ items, filtered, more }: { items: Report['items']; filtered: boolean; more: boolean }) {
+function ReportList({ items, filtered, more, library, zone, initialItem }: {
+  items: Report['items']; filtered: boolean; more: boolean; library?: boolean; zone: string; initialItem?: string;
+}) {
   if (!items.length) return <p className="panel">{more ? 'На этой странице подходящих занятий нет.' : filtered
-    ? 'По выбранным условиям занятий нет.' : 'За эту неделю завершённых уроков пока нет.'}</p>;
-  return <>{items.map(item => <details className="panel report-item" data-category={item.category} key={item.category + '/' + item.id}>
-    <summary><strong>{item.title}</strong><span>{item.serviceKind ? serviceNames[item.serviceKind] :
-      item.source === 'parent_assignment' ? 'Задание родителя' : 'Самостоятельно'}</span></summary>
-    <p>{item.category === 'lesson' ? item.repeat ? 'Повторение' : 'Первое прохождение' :
-      item.source === 'guardian_mark' ? 'Подтверждено родителем' : 'Занятие завершено'} · {dateLabel(item.recordedAt)}</p>
+    ? 'По выбранным условиям занятий нет.' : library ? 'За эту неделю занятий пока нет.' :
+      'За эту неделю завершённых уроков пока нет.'}</p>;
+  return <>{items.map(item => <details className="panel report-item" data-category={item.category}
+    key={item.category + '/' + item.id} open={item.id === initialItem || undefined}>
+    {library ? <summary className="library-parent-row" data-done={item.category === 'lesson'}>
+      <i><Icon name={item.category === 'lesson' ? 'check' : item.serviceKind === 'audio' ? 'headphones' : 'book'} /></i>
+      <span><strong>{item.serviceTitle || item.title}</strong><small>{item.serviceKind ? serviceNames[item.serviceKind] :
+        item.repeat ? 'Повторение' : 'Первое прохождение'} · {dateLabel(dayIn(zone, new Date(item.recordedAt)))}</small></span><Icon name="next" />
+    </summary> : <summary><strong>{item.title}</strong><span>{item.serviceKind ? serviceNames[item.serviceKind] :
+      item.source === 'parent_assignment' ? 'Задание родителя' : 'Самостоятельно'}</span></summary>}
+    {library && <small className="library-report-source">{item.source === 'guardian_mark' ? 'Подтверждено родителем' :
+      item.source === 'parent_assignment' ? 'Задание родителя' : 'Самостоятельно'}</small>}
+    {!library && <p>{item.category === 'lesson' ? item.repeat ? 'Повторение' : 'Первое прохождение' :
+      item.source === 'guardian_mark' ? 'Подтверждено родителем' : 'Занятие завершено'} · {dateLabel(item.recordedAt)}</p>}
     {item.answers.length > 0 && <ul>
       {item.answers.map((answer, index) => <li key={index}>
         {answer.stepId === 'thanks' ? 'Выбор благодарности — ' : ''}{answer.choiceLabel}

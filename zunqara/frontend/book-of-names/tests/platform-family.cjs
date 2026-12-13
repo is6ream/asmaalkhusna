@@ -17,6 +17,9 @@ run(async makePage => {
   await login(parent, 'parent');
   await click(parent,'Создать семью');
   await addChild(parent,'Алия');
+  await text(parent,'Ребёнок может выбрать курс сам.');
+  await label(parent,'Курс при входе ребёнка').selectOption({label:'Имена Аллаха'});
+  await text(parent,'Активный курс · Имена Аллаха');
   await parent.getByText('Профиль и устройства ребёнка',{exact:true}).click();
   await click(parent,'Редактировать профиль');
   await label(parent,'Возраст').selectOption('3-5');

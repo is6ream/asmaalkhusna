@@ -2,11 +2,12 @@
 
 from uuid import UUID
 
-from sqlalchemy import insert, select, update
+from sqlalchemy import func, insert, select, update
 from sqlalchemy.engine import Engine
 
 from zungara.adult.infrastructure.models import edition, name, passage, section
 from zungara.adult.release import AdultRelease
+from zungara.infrastructure.transactions import lock_adult_name
 
 
 class ReleaseConflict(ValueError):
@@ -17,10 +18,14 @@ def publish_release(engine: Engine, package: AdultRelease, expected_current: UUI
     """Make an edition current. Return False for a retry of the current release."""
     revision = package.revision_id
     with engine.begin() as conn:
-        # Competing publications for the same name must compare against the same locked row.
-        conn.execute(select(name.c.code).where(name.c.code == package.nameCode).with_for_update()).scalar_one()
-        current = conn.scalar(select(edition.c.id).where(edition.c.name_code == package.nameCode, edition.c.is_current))
-        if current == revision:
+        lock_adult_name(conn, package.nameCode, editorial=True)
+        conn.execute(select(name.c.code).where(name.c.code == package.nameCode)).scalar_one()
+        prior = conn.execute(select(edition.c.id, edition.c.withdrawn_at)
+                             .where(edition.c.name_code == package.nameCode, edition.c.is_current)).one_or_none()
+        current = prior.id if prior else None
+        if prior and current == revision:
+            if prior.withdrawn_at is not None:
+                raise ReleaseConflict("This edition was withdrawn. Publish a new reviewed edition")
             return False
         if current != expected_current:
             raise ReleaseConflict(f"Expected current edition {expected_current}, found {current}")
@@ -47,3 +52,17 @@ def publish_release(engine: Engine, package: AdultRelease, expected_current: UUI
                 for item in package.passages
             ])
     return True
+
+
+def withdraw_release(engine: Engine, code: str, revision: UUID) -> bool:
+    """Close access to the named revision while keeping saved passages and study history."""
+    with engine.begin() as conn:
+        lock_adult_name(conn, code, editorial=True)
+        target = (edition.c.name_code == code, edition.c.id == revision)
+        row = conn.execute(select(edition.c.withdrawn_at).where(*target)).one_or_none()
+        if row is None:
+            raise ReleaseConflict(f"Edition {revision} does not belong to {code}")
+        if row.withdrawn_at is not None:
+            return False
+        conn.execute(update(edition).where(*target).values(withdrawn_at=func.clock_timestamp()))
+        return True

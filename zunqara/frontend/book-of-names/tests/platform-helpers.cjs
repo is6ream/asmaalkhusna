@@ -83,6 +83,21 @@ async function pair(parent, child) {
   await label(child, 'Код от родителя').fill(code);
   await click(child, 'Войти');
 }
+async function chooseLibraryCourse(parent, title) {
+  await button(parent, /Курс при входе/).click();
+  await heading(parent, 'Курс для ребёнка');
+  await parent.getByRole('group', { name: 'Курс при входе ребёнка' }).getByRole('button', { name: new RegExp(title) }).click();
+  await click(parent, 'Выбрать курс');
+  await text(parent, 'Открывается при входе');
+  await click(parent, 'К дневнику семьи');
+}
+
+async function pairLibrary(parent, child) {
+  await click(parent, 'Профиль и устройства ребёнка');
+  await pair(parent, child);
+  await click(parent, 'К дневнику семьи');
+}
+
 async function get(page, route, status = 200) {
   const token = await page.evaluate(() => JSON.parse(sessionStorage.getItem('zungara.book.session')).accessToken);
   const response = await page.context().request.get(origin + '/api/v1' + route, {
@@ -99,4 +114,4 @@ function run(task) {
   browserRun(task).catch(error => { console.error(error); process.exitCode = 1; });
 }
 
-module.exports = { assert, origin, button, click, heading, label, text, login, addChild, pair, get, screenshot, run, checkRaisedAction };
+module.exports = { assert, origin, button, click, heading, label, text, login, addChild, pair, chooseLibraryCourse, pairLibrary, get, screenshot, run, checkRaisedAction };

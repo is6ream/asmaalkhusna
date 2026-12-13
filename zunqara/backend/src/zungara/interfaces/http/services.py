@@ -56,6 +56,7 @@ class ServiceRun(BaseModel):
     assigned: bool
     dueDate: date | None
     completedAt: datetime | None
+    createdAt: datetime | None = None
     sourceAttemptId: UUID | None
     homePrompt: str | None
     confirmedByParent: bool
@@ -95,8 +96,8 @@ def attach_family_service_routes(router: APIRouter, auth, command_key, services)
         return services.confirm_home(viewer, childId, body.model_dump(), key)
 
     @router.get(child, response_model=list[ServiceRun], operation_id="openChildServices")
-    def open_services(limit: Annotated[int, Query(ge=1, le=100)] = 100, viewer: Principal = auth):
-        return services.child_page(viewer, limit)
+    def open_services(limit: Annotated[int, Query(ge=1, le=100)] = 100, history: bool = False, viewer: Principal = auth):
+        return services.child_page(viewer, limit, history=history)
 
     @router.post(child + "/sessions", response_model=ServiceRun, operation_id="startChildService")
     def start(body: StartService, viewer: Principal = auth, key: UUID = command_key):

@@ -139,3 +139,50 @@
 .platform-adult .azure-nav [aria-current] { background: var(--soft); border-radius: 15px; }
 .platform-adult .azure-quote { background: var(--soft); }
 .platform-adult .azure-quote blockquote, .platform-adult .azure-quote p, .platform-adult .azure-quote a { color: var(--ink); }
+
+.child-course-picker .top {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  min-height: 56px;
+  padding: max(6px, env(safe-area-inset-top)) clamp(14px, 5vw, 23px) 6px;
+}
+.child-course-picker .top > strong { text-align: start; font-size: 24px; }
+.child-course-picker .brand-icon { width: 32px; height: 32px; border-radius: 9px; }
+.child-course-profile { gap: 7px; padding-inline: 5px 0; min-width: 44px; min-height: 44px; font-size: 13px; }
+.child-course-profile > span { max-width: 110px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.child-course-picker .platform-content { padding: clamp(13px, 4dvh, 20px) clamp(14px, 5vw, 23px) 25px; gap: 10px; }
+.child-course-picker h1 { font-size: clamp(29px, 9vw, 38px); }
+.child-course-back { color: var(--accent); align-self: flex-start; padding-inline: 0 6px; justify-content: flex-start; min-height: 44px; }
+.child-course-back > svg, .child-course-copy button > svg { width: 16px; height: 16px; }
+.child-course-list { display: grid; gap: 12px; }
+.child-course-card {
+  --course-ink: #233726; --course-bg: #e4ecdd; --course-edge: #b9cbb8; --course-button: #344f3c;
+  display: grid; grid-template-columns: minmax(88px, 36%) minmax(0, 1fr);
+  border: 1px solid var(--course-edge); border-radius: 13px;
+  color: var(--course-ink); background: var(--course-bg); overflow: hidden;
+}
+.child-course-card[data-course="letters"] {
+  --course-ink: #2a3557; --course-bg: #e2e8f4; --course-edge: #bac6e5; --course-button: #45557c;
+}
+.child-course-card img { width: 100%; height: 100%; min-height: 132px; display: block; object-fit: cover; }
+.child-course-card .child-course-copy { min-width: 0; padding: 13px 10px 12px; }
+.child-course-copy h2 { font-size: clamp(16px, 4.8vw, 22px); line-height: 1.16; }
+.child-course-copy p { margin-top: 5px; font-size: 13px; line-height: 1.35; }
+.child-course-copy button.primary { margin-top: 10px; min-height: 44px; background: var(--course-button); color: #fff; }
+
+.catalog-back { align-self: flex-start; color: var(--accent); padding-inline: 0 8px; }
+.catalog-back > svg, .catalog-search > svg { width: 18px; height: 18px; }
+.catalog-search {
+  display: flex; align-items: center; gap: 8px; min-height: 48px; padding-inline: 12px 3px;
+  color: var(--accent); background: var(--surface); border: 1px solid var(--edge); border-radius: 12px;
+}
+.catalog-search:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.catalog-search input {
+  flex: 1; width: 100%; min-width: 0; min-height: 46px; padding: 8px 0;
+  background: transparent; border: 0; outline: 0; color: var(--ink); font-size: 16px;
+}
+.catalog-search input::placeholder { color: var(--muted); }
+.catalog-search input::-webkit-search-cancel-button { display: none; }
+.catalog-search .plain { min-width: 44px; min-height: 44px; padding: 6px; color: var(--accent); }
+.catalog-empty { border-radius: 13px; }
+.catalog-empty .mini-icon { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+.catalog-empty p { color: var(--muted); }

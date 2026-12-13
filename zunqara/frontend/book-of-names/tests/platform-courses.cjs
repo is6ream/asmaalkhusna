@@ -1,4 +1,4 @@
-const { assert, button, click, heading, label, text, login, addChild, pair, get, screenshot, run } = require('./platform-helpers.cjs');
+const { assert, button, click, heading, label, text, login, addChild, chooseLibraryCourse, pairLibrary, get, screenshot, run } = require('./platform-helpers.cjs');
 
 async function phase(page, failFirst = false) {
   await button(page, 'К заданиям урока').waitFor();
@@ -45,6 +45,22 @@ run(async makePage => {
   await screenshot(parent, 'Библиотека — главная.png');
   await click(parent, 'Курсы');
   await heading(parent, 'Каталог курсов');
+  const search = label(parent, 'Поиск по курсам');
+  await search.fill('История');
+  await heading(parent, 'Курсы не найдены');
+  assert.equal(await button(parent, /Арабские буквы/).count(), 0);
+  await screenshot(parent, 'Библиотека — без результатов.png');
+  await click(parent, 'Показать все курсы');
+  assert.equal(await search.inputValue(), '');
+  await search.fill('  АР — РАХМАН ');
+  await button(parent, /Имена Аллаха/).waitFor();
+  assert.equal(await button(parent, /Арабские буквы/).count(), 0);
+  await button(parent, /Имена Аллаха/).click();
+  await heading(parent, 'Имена Аллаха');
+  await click(parent, 'Назад');
+  assert.equal(await search.inputValue(), '  АР — РАХМАН ');
+  await click(parent, 'Очистить поиск');
+  await search.fill('мир вокруг');
   await click(parent, 'Открыть пробное занятие');
   await heading(parent, 'Что нужно растению?');
   await click(parent, 'Пока не знаю');
@@ -53,6 +69,7 @@ run(async makePage => {
   await click(parent, 'Проверю землю позже');
   await heading(parent, 'Первое наблюдение');
   await click(parent, 'В каталог');
+  await click(parent, 'Очистить поиск');
   await button(parent, /Арабские буквы/).click();
   await heading(parent, 'Арабские буквы');
   await parent.locator('.course-program-row').nth(13).waitFor();
@@ -62,13 +79,24 @@ run(async makePage => {
   for (const name of ['Юсуф','Алия']) await addChild(parent, name);
 
   await parent.getByRole('button', {name:/Юсуф/}).click();
-  await label(parent, 'Курс при входе ребёнка').selectOption({label:'Арабские буквы'});
-  await text(parent, 'Активный курс · Арабские буквы');
   await click(parent,'Дать задание');
+  await label(parent, 'Курс задания').selectOption({label:'Арабские буквы'});
+  await label(parent, 'Курс задания').selectOption({label:'Имена Аллаха'});
+  await label(parent, 'Тип задания').selectOption('audio');
+  await click(parent,'К дате');
+  const due = label(parent, 'Срок задания');
+  await due.fill(await due.getAttribute('min'));
+  await click(parent,'К дневнику семьи');
+  await chooseLibraryCourse(parent, 'Арабские буквы');
+  await click(parent,'Дать задание');
+  assert.equal(await label(parent, 'Курс задания').locator('option:checked').textContent(), 'Арабские буквы');
+  assert.equal(await label(parent, 'Тип задания').inputValue(), 'lesson');
+  assert.equal(await label(parent, 'Урок').locator('option:checked').textContent(), 'Алиф и ба');
+  assert.equal(await due.count(), 0);
 
-  await click(parent, 'Отправить письмо');
+  await click(parent, 'Отправить задание');
   await text(parent, 'Назначено');
-  await pair(parent, campus);
+  await pairLibrary(parent, campus);
   await heading(campus, 'Путь по буквам');
   assert.equal(await button(campus, 'Каталог курсов').count(),0);
   await campus.getByText('Все пары букв',{exact:true}).click();
@@ -101,19 +129,24 @@ run(async makePage => {
   const course = await get(campus, '/me/learning-entry');
   assert.equal(course.progress.completedCount, 14);
   assert.equal(course.nextAction, null);
+  await button(parent, /Открыть отчёт|Выполнено/).click();
   await click(parent, 'Обновить отчёт');
-  await text(parent, 'Выполнено');
   await parent.locator('.report-item[data-category=lesson]').nth(13).waitFor();
   assert.equal(await parent.locator('.report-item[data-category=lesson]').count(), 14);
+  const alifReport = parent.locator('.report-item[data-category=lesson]').filter({hasText:'Алиф и ба'});
+  if (await alifReport.getAttribute('open') === null) await alifReport.locator('summary').click();
+  await alifReport.getByText('Задание родителя',{exact:true}).waitFor();
+  assert.ok(await alifReport.locator('li').count() > 0);
 
   await parent.getByRole('button',{name:/Алия/}).click();
-  await text(parent,'За эту неделю завершённых уроков пока нет.');
-  await label(parent,'Курс при входе ребёнка').selectOption({label:'Арабские буквы'});
-  await text(parent,'Активный курс · Арабские буквы');
+  await text(parent,'За эту неделю занятий пока нет.');
+  await click(parent,'К дневнику семьи');
+  await chooseLibraryCourse(parent, 'Арабские буквы');
   await click(parent,'Дать задание');
 
-  await click(parent,'Отправить письмо');
-  await pair(parent,library);
+  await click(parent,'Отправить задание');
+  await pairLibrary(parent,library);
+  await button(parent, /Открыть отчёт|Выполнено/).click();
   await heading(library,'Путь по буквам');
   await click(library,'Настройки');
   await click(library,'Библиотека');
@@ -144,7 +177,7 @@ run(async makePage => {
   await click(library,'Завершить урок');
   await heading(library,'Урок пройден');
   await click(parent,'Обновить отчёт');
-  await text(parent,'За эту неделю завершённых уроков пока нет.');
+  await text(parent,'За эту неделю занятий пока нет.');
   await library.context().setOffline(false);
   await heading(library,'Получилось!');
   await click(library,'Посмотреть на полке');
@@ -155,7 +188,7 @@ run(async makePage => {
   await click(library,'Открыть страницу');
   await heading(library,'Страница на закладке');
   await click(parent,'Обновить отчёт');
-  await text(parent,'Выполнено');
+  await parent.locator('.report-item').waitFor();
   assert.equal(await parent.locator('.report-item').count(),1);
   if (process.env.BOOK_TEST_BOOK_URL) {
     const book = await makePage();

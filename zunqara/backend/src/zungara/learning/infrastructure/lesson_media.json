@@ -348,7 +348,8 @@
     "sha256": "755a19e623e9b2c8a21c7e39e7b314180380163e154f0ce31ba1a3f09713b41f",
     "alt": "Значение для ребёнка",
     "mimeType": "audio/mpeg",
-    "editorialStatus": "demo"
+    "editorialStatus": "demo",
+    "durationMs": 21564
   },
   {
     "id": "story",
@@ -383,5 +384,23 @@
     "mimeType": "audio/mpeg",
     "editorialStatus": "demo",
     "durationMs": 199440
+  },
+  {
+    "id": "rahman-name",
+    "file": "rahman-name.wav",
+    "sha256": "949d18d9c162d21fac5b4a714f7082e54745333ca9fdcbcda4accc8aff71b98f",
+    "alt": "Произношение имени Ар-Рахман",
+    "mimeType": "audio/wav",
+    "editorialStatus": "demo",
+    "durationMs": 1915
+  },
+  {
+    "id": "rahman-definition",
+    "file": "rahman-definition.wav",
+    "sha256": "9485da61b3a284f63c7b0eb73264e470d2615ba828f5927fbee9584fc9640552",
+    "alt": "Краткое значение имени Ар-Рахман",
+    "mimeType": "audio/wav",
+    "editorialStatus": "demo",
+    "durationMs": 8747
   }
 ]

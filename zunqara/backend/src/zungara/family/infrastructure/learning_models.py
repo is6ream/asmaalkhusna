@@ -1,4 +1,4 @@
-from sqlalchemy import CheckConstraint, Column, DateTime, ForeignKey, Integer, String, Table, UniqueConstraint, Uuid, func
+from sqlalchemy import Boolean, CheckConstraint, Column, DateTime, ForeignKey, Integer, String, Table, UniqueConstraint, Uuid, false, func
 from sqlalchemy.dialects.postgresql import JSONB
 
 from zungara.family.infrastructure.models import Base
@@ -30,6 +30,7 @@ selection = Table(
     Column("changed_by", Uuid, ForeignKey("zungara.account.id"), nullable=False),
     Column("changed_at", DateTime(timezone=True), nullable=False, server_default=func.now()),
     Column("version", Integer, nullable=False),
+    Column("chosen_by_child", Boolean, nullable=False, server_default=false()),
     CheckConstraint("version > 0", name="ck_course_selection_version"),
 )
 receipt = Table(

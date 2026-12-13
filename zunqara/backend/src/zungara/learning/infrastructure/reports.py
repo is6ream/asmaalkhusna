@@ -11,6 +11,7 @@ from zungara.family.infrastructure.models import Family
 from zungara.family.infrastructure.service_models import service_run
 from zungara.identity.application import Principal
 from zungara.infrastructure.transactions import lock_learner, owned_child
+from zungara.learning.infrastructure.media import audio_reply
 from zungara.learning.infrastructure.models import action, attempt, completion, content
 from zungara.reporting.application import WeekCursor, invalid_cursor, week_window
 
@@ -86,7 +87,7 @@ class PostgresWeeklyReporting:
                 attempt.c.id, attempt.c.finished_at.label("stamp"), literal("lesson").label("category"),
                 release_lesson.c.title, attempt.c.assignment_id.is_not(None).label("assigned"),
                 completion.c.attempt_id.is_(None).label("repeat"), attempt.c.id.label("evidence_id"),
-                content.c.definition, null().label("service_kind"),
+                content.c.definition, null().label("service_kind"), attempt.c.activity_id,
             ).select_from(
                 with_credit.join(release_lesson, release_lesson.c.revision_id == attempt.c.revision_id)
                 .join(content, content.c.revision_id == attempt.c.revision_id)
@@ -95,7 +96,7 @@ class PostgresWeeklyReporting:
                 service.id, service.completed_at,
                 case((service.kind == "home", "home"), else_="service"), release_lesson.c.title,
                 service.assigned_by.is_not(None), service.kind == "review",
-                service.source_attempt_id, content.c.definition, service.kind,
+                service.source_attempt_id, content.c.definition, service.kind, service.activity_id,
             ).select_from(service_run.join(
                 release_lesson, release_lesson.c.revision_id == service.revision_id,
             ).join(content, content.c.revision_id == service.revision_id)).where(*service_match)
@@ -120,8 +121,10 @@ class PostgresWeeklyReporting:
                 learnerId=child_id, fromDate=window.from_date, throughDate=window.through_date, timeZone=zone,
                 newLessonCount=new_count, lessonAttemptCount=attempt_count, serviceSessionCount=sessions,
                 homePracticeCount=home_count,
-                items=[dict(id=row.id, category=row.category, title=row.title, recordedAt=row.stamp,
+                items=[dict(id=row.id, activityId=row.activity_id, category=row.category, title=row.title, recordedAt=row.stamp,
                             source="guardian_mark" if row.category == "home" else "parent_assignment" if row.assigned else "self",
-                            repeat=row.repeat, answers=evidence[row.evidence_id], serviceKind=row.service_kind) for row in items],
+                            repeat=row.repeat, answers=evidence[row.evidence_id], serviceKind=row.service_kind,
+                            serviceTitle=audio_reply("story")["alt"] if row.service_kind == "audio" else None)
+                       for row in items],
                 nextCursor=next_cursor, asOf=as_of,
             )

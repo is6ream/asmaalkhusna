@@ -22,7 +22,7 @@ sendFamilyLink sentFamilyLinks cancelFamilyLink
 CHILD = """
 childLearningEntry startAttempt readAttempt recordAction completeAttempt downloadOfflineLesson syncOfflineLesson
 openChildServices startChildService recordChildServiceAudio completeChildService
-setNamesTheme editOwnChildProfile receivedFamilyLinks decideFamilyLink
+setNamesTheme editOwnChildProfile receivedFamilyLinks decideFamilyLink selectOwnCourse
 """.split()
 BOTH = ["endSession", "catalogCourses", "catalogLessons", "myAccount", "registerGuestAccount"]
 PUBLIC = ["adultLogin", "redeemPairing", "startGuest", "childLogin"]
@@ -41,7 +41,7 @@ PAYLOAD = {
     "recordAction": EXPECT | {"kind": "answer", "stepId": "step", "choiceId": "choice"},
     "completeAttempt": EXPECT, "syncOfflineLesson": {"lease": "sample", "actions": []},
     "createFamily": {"timeZone": "UTC"}, "addChild": PROFILE, "updateChildProfile": PROFILE,
-    "selectChildCourse": EXPECT | {"courseId": IDENTIFIER},
+    "selectChildCourse": EXPECT | {"courseId": IDENTIFIER}, "selectOwnCourse": EXPECT | {"courseId": IDENTIFIER},
     "changeFamilyNotificationSettings": {"lessons": True, "services": False},
     "updateAdultProfile": {"displayName": "Test", "timeZone": "UTC", "textScale": "standard", "soundEnabled": True},
     "saveAdultReadingPosition": {"sectionId": "lesson", "paragraphIndex": 0}, "recordAdultAudio": PLAY,

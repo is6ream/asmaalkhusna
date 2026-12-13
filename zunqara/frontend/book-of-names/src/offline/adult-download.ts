@@ -14,6 +14,9 @@ type Intent =
 type Operation = Intent & { id: string };
 export type AdultDownload = {
   lesson: AdultLesson; catalog: Catalog; profile: AdultProfile; quotes: SavedPassage[]; queue: Operation[];
+  shortAudioCached?: boolean;
+  withdrawn?: boolean;
+  discardedChanges?: boolean;
 };
 
 export const loadAdult = (key: string) => readDownload<AdultDownload>(key);
@@ -21,7 +24,10 @@ export function saveAdult(key: string, change: (saved: AdultDownload | undefined
   return writeDownload(key, change);
 }
 
+const withdrawnError = () => new ApiError(410, 'adult_edition_withdrawn', 'Эта редакция урока снята с публикации.');
 const samePassage = (left: SavedPassage, right: SavedPassage) => left.revisionId === right.revisionId && left.anchor === right.anchor;
+export const withDeviceCopies = (remote: SavedPassage[], local: SavedPassage[] = []) =>
+  [...remote, ...local.filter(quote => quote.deviceOnly && !remote.some(entry => samePassage(entry, quote)))];
 const sameLesson = (saved: AdultDownload | undefined, target: AdultLesson) => saved?.lesson.revisionId === target.revisionId;
 const isNetwork = (error: unknown) => error instanceof ApiError && (error.status === 0 || error.status >= 500);
 export const pendingFinish = (saved: AdultDownload | undefined) => !!saved?.queue.some(operation => operation.kind === 'finish');
@@ -89,6 +95,7 @@ export function adultClient(server: Api, key: string, updated: (record: AdultDow
   async function enqueue(lesson: AdultLesson, intent: Intent) {
     const record = await saveAdult(key, saved => {
       if (!saved || !sameLesson(saved, lesson)) throw new Error('Скачанная редакция изменилась. Откройте карточку имени заново.');
+      if (saved.withdrawn && intent.kind !== 'removeQuote') throw withdrawnError();
       const next = apply(saved, intent);
       return next === saved ? saved : { ...next, queue: [...saved.queue, { ...intent, id: crypto.randomUUID() }] };
     });
@@ -96,11 +103,11 @@ export function adultClient(server: Api, key: string, updated: (record: AdultDow
     return record;
   }
   async function available() { return await loadAdult(key).catch(() => undefined); }
-  async function whenCached<T>(load: () => Promise<T>, local: (saved: AdultDownload) => T) {
+  async function whenCached<T>(load: (saved?: AdultDownload) => Promise<T>, local: (saved: AdultDownload) => T) {
     const saved = await available();
     if (!saved) return load();
     if (!navigator.onLine || saved.queue.length) return local(saved);
-    try { return await load(); }
+    try { return await load(saved); }
     catch (error) { if (!isNetwork(error)) throw error; return local(saved); }
   }
   return {
@@ -111,13 +118,18 @@ export function adultClient(server: Api, key: string, updated: (record: AdultDow
       const saved = await available();
       const matches = saved?.lesson.nameCode === name && (!revision || saved.lesson.revisionId === revision);
       if (!saved || !matches) return server.adultLesson(name, revision);
-      if (revision || !navigator.onLine || saved.queue.length) return saved.lesson;
+      if (saved.withdrawn) {
+        if (!navigator.onLine || revision) throw withdrawnError();
+        return server.adultLesson(name);
+      }
+      if (!navigator.onLine || saved.queue.length) return saved.lesson;
       try {
-        const remote = await server.adultLesson(name);
+        const remote = await server.adultLesson(name, revision);
         return remote;
       } catch (error) { if (!isNetwork(error)) throw error; return saved.lesson; }
     },
-    adultQuotes: async signal => whenCached(async () => await server.adultQuotes(signal), saved => saved.quotes),
+    adultQuotes: signal => whenCached(async saved => withDeviceCopies(await server.adultQuotes(signal), saved?.quotes),
+      saved => saved.quotes),
     markSection: async (lesson, section) => sameLesson(await available(), lesson)
       ? (await enqueue(lesson, { kind: 'read', section })).lesson : server.markSection(lesson, section),
     savePosition: async (lesson, position) => {
@@ -140,6 +152,14 @@ export function adultClient(server: Api, key: string, updated: (record: AdultDow
       return record.quotes.find(entry => samePassage(entry, quote)) ?? quote;
     },
     removeQuote: async quote => {
+      if (quote.deviceOnly) {
+        const record = await saveAdult(key, latest => {
+          if (!latest) throw new Error('Сохранённая копия недоступна на этом устройстве.');
+          return { ...latest, quotes: latest.quotes.filter(entry => !samePassage(entry, quote)) };
+        });
+        updated(record);
+        return;
+      }
       const saved = await available();
       if (!saved || saved.lesson.revisionId !== quote.revisionId) return server.removeQuote(quote);
       await enqueue(saved.lesson, { kind: 'removeQuote', quote });

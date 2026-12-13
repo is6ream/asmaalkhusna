@@ -18,12 +18,14 @@ class Proof(BaseModel):
 
 class SessionFact(BaseModel):
     id: UUID
+    activityId: UUID
     category: Literal["lesson", "service", "home"]
     title: str
     recordedAt: datetime
     source: Literal["parent_assignment", "self", "guardian_mark"]
     repeat: bool
     serviceKind: Literal["review", "world", "audio", "home"] | None = None
+    serviceTitle: str | None = None
     answers: list[Proof]
 
 

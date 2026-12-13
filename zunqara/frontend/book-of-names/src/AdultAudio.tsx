@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { ApiError, type Api } from './api';
+import { ApiError, isEditionWithdrawn, type Api } from './api';
 import { AdultPlate, AdultRow, AdultTitle } from './AdultLayout';
 import type { AdultLesson, AudioProgress } from './adult-types';
 import { Notice } from './ui';
@@ -23,9 +23,9 @@ export function unsavedPlayback(played: TimeRanges, saved: Interval[], duration:
   return ranges;
 }
 
-export function AdultAudio({ api, lesson, flushBeforeExit, finish, openText, onError, onProgress }: {
+export function AdultAudio({ api, lesson, flushBeforeExit, finish, openText, onError, onProgress, library }: {
   api: Api; lesson: AdultLesson; flushBeforeExit: RefObject<(() => Promise<boolean>) | null>;
-  finish: () => void; openText: () => void; onError: (error: unknown) => void; onProgress: (progress: AudioProgress) => void;
+  finish: () => void; openText: () => void; onError: (error: unknown) => void; onProgress: (progress: AudioProgress) => void; library?: boolean;
 }) {
   const clip = useRef<HTMLAudioElement>(null);
   const state = useRef(lesson.audioProgress);
@@ -34,10 +34,12 @@ export function AdultAudio({ api, lesson, flushBeforeExit, finish, openText, onE
   const lastTick = useRef(0);
   const [sendError, setSendError] = useState('');
   const [fileError, setFileError] = useState(false);
+  const withdrawn = useRef(false);
   const [done, setDone] = useState(!!lesson.audioProgress?.complete);
   const track = lesson.audio;
 
   function flush() {
+    if (withdrawn.current) return Promise.resolve(true);
     if (saving.current) return saving.current;
     const audio = clip.current;
     if (!audio || !track || !audio.readyState) return Promise.resolve(true);
@@ -71,6 +73,13 @@ export function AdultAudio({ api, lesson, flushBeforeExit, finish, openText, onE
         return true;
       } catch (error) {
         onError(error);
+        if (isEditionWithdrawn(error)) {
+          withdrawn.current = true;
+          pending.current = null;
+          audio.pause();
+          setFileError(true);
+          return true;
+        }
         if (error instanceof ApiError && error.status === 409) {
           pending.current = null;
           try {
@@ -97,10 +106,10 @@ export function AdultAudio({ api, lesson, flushBeforeExit, finish, openText, onE
 
   return <>
     <AdultTitle eyebrow={lesson.title}>Аудиоурок</AdultTitle>
-    <AdultPlate lesson={lesson} variant="compact" />
+    <AdultPlate lesson={lesson} variant="compact" library={library} />
     {track ? <section className="azure-player">
-      <strong>Полная запись</strong><p>Урок, корень и практика</p>
-      <audio controls crossOrigin="anonymous" ref={clip} preload="metadata" src={track.url}
+      <strong>{library ? 'Полная запись урока' : 'Полная запись'}</strong><p>Урок, корень и практика</p>
+      <audio aria-label={'Полная запись · ' + lesson.title} controls crossOrigin="anonymous" ref={clip} preload="metadata" src={track.url}
         onLoadedMetadata={event => {
           const position = state.current?.positionMs;
           if (position && position < track.durationMs) event.currentTarget.currentTime = position / 1000;
@@ -118,8 +127,10 @@ export function AdultAudio({ api, lesson, flushBeforeExit, finish, openText, onE
     </section> : <p className="azure-sheet">Полная запись пока недоступна.</p>}
     {fileError && <Notice message="Не удалось загрузить запись. Можно открыть текст урока." retry={() => clip.current?.load()} />}
     {sendError && <Notice message={sendError} retry={() => void flush()} />}
+    {library && <div className="library-audio-sections"><h2>В этой записи</h2>
+      <p>Смысл имени · Корень · Практика</p></div>}
     <p className="azure-subtitle">Вы можете поставить запись на паузу и вернуться к этому месту.</p>
-    <AdultRow icon="book" label="Открыть текст" detail="Читать урок" onClick={openText} />
+    <AdultRow icon="book" label={library ? 'Открыть текст урока' : 'Открыть текст'} detail="Читать урок" onClick={openText} />
     {done && <button className="primary azure-full" onClick={finish}>Далее</button>}
   </>;
 }

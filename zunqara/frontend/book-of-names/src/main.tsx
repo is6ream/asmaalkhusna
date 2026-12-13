@@ -8,6 +8,7 @@ import { Parent } from './Parent';
 import { Adult } from './Adult';
 import { AdultHeader, AdultTitle } from './AdultLayout';
 import { Header, Icon, Notice, useAction } from './ui';
+import type { PlatformTab } from './PlatformTabs';
 import { PlatformHub } from './PlatformHub';
 import { PlatformChild } from './PlatformChild';
 import { PlatformThemePicker } from './PlatformThemePicker';
@@ -41,9 +42,12 @@ function App() {
     initialMode ?? (session?.mode === 'child' ? 'child' : session ? __PLATFORM__ ? 'platform' : 'adult' : null));
   const [access, setAccess] = useState<AccessForm>(requestedAccess === 'login' || requestedAccess === 'pair' ? requestedAccess : null);
   const [adultEntry, setAdultEntry] = useState<AdultEntry | undefined>(
-    requestedSection === 'audio' || requestedSection === 'quotes' || requestedSection === 'calendar' ? requestedSection : undefined);
+    requestedSection === 'audio' || requestedSection === 'quotes' || requestedSection === 'calendar' ||
+    (__PLATFORM__ && (requestedSection === 'home' || requestedSection === 'map')) ? requestedSection : undefined);
+  const [platformTab, setPlatformTab] = useState<Exclude<PlatformTab, 'family'>>('home');
   const [theme, chooseTheme] = usePlatformTheme();
   const [expired, setExpired] = useState(false);
+  const [showModePicker, setShowModePicker] = useState(false);
   const [startingAppearance, setStartingAppearance] = useState<{ profile: string; value: ThemePreference }>();
   const [accountOpen, setAccountOpen] = useState<{ style?: ProfileStyle; section?: import('./account-types').ProfileSection }>();
   const focusBeforeAccount = useRef<{ node: HTMLElement | null; scroll: number }>(null);
@@ -96,6 +100,7 @@ function App() {
       setStartingAppearance({ profile: active.learnerId, value: appearance });
     }
     useSession(active, !current);
+    setShowModePicker(false);
     chooseMode(next);
   }
   function showAccount(style?: ProfileStyle, section?: import('./account-types').ProfileSection) {
@@ -121,7 +126,7 @@ function App() {
 
   if (!mode || !session || !api || session.mode !== authMode(mode)) {
     return <Access mode={mode} form={access} expired={expired} onMode={(mode, form) => chooseMode(mode, undefined, form)}
-      theme={theme} onTheme={chooseTheme} onEnter={enter} onSignedIn={signedIn => {
+      theme={theme} onTheme={chooseTheme} onEnter={enter} showModePicker={showModePicker} onSignedIn={signedIn => {
         useSession(signedIn);
         chooseMode(mode, adultEntry);
       }} />;
@@ -134,17 +139,22 @@ function App() {
   const exit = guest ? leave : logout;
   const profileButton = () => showAccount();
   const ChildApp = __PLATFORM__ ? PlatformChild : Learner;
-  const screen = mode === 'platform' ? <PlatformHub api={api} theme={theme} onTheme={chooseTheme}
+  const screen = mode === 'platform' ? <PlatformHub api={api} theme={theme} onTheme={chooseTheme} initialTab={platformTab}
     onError={checkSession} openProfile={profileButton} openAdult={section => chooseMode('adult', section)}
     openFamily={() => chooseMode('parent')} /> :
     mode === 'adult' ? <Adult key={session.learnerId} api={api} learnerId={session.learnerId} onError={checkSession}
       initialSection={adultEntry} guest={Boolean(guest)} logout={exit} openAccount={profileButton} toParent={() => chooseMode('parent')}
+      library={__PLATFORM__ && theme === 'library'} openPlatformTab={tab => {
+        setPlatformTab(tab); chooseMode('platform'); window.scrollTo(0, 0);
+      }}
       switchMode={() => chooseMode(__PLATFORM__ ? 'platform' : null)} /> :
     mode === 'parent' ? <Parent key={session.learnerId} api={api} onError={checkSession} logout={exit} openProfile={profileButton}
+      library={__PLATFORM__ && theme === 'library'} openPlatformTab={tab => { setPlatformTab(tab); chooseMode('platform'); window.scrollTo(0, 0); }}
       back={__PLATFORM__ ? () => chooseMode('platform') : () => chooseMode('adult')} /> :
     <ChildApp key={session.learnerId + '/' + session.deviceId} api={api} profile={session.learnerId} device={session.deviceId}
       initialAppearance={startingAppearance?.profile === session.learnerId ? startingAppearance.value : undefined}
-      onError={checkSession} logout={exit} theme={theme} onTheme={chooseTheme} openProfile={showAccount} />;
+      onError={checkSession} logout={exit} theme={theme} onTheme={chooseTheme} openProfile={showAccount}
+      backToMode={() => { setShowModePicker(true); leave(); }} />;
   return <>
     <div hidden={Boolean(accountOpen)}>{screen}</div>
     {accountOpen && <Account api={api} mode={session.mode} appearance={accountOpen.style} section={accountOpen.section} onError={checkSession}
@@ -152,13 +162,13 @@ function App() {
   </>;
 }
 
-function Access({ mode, form, expired, onMode, onSignedIn, onEnter, theme, onTheme }: {
-  mode: Destination | null; form: AccessForm; expired: boolean; onMode: (mode: Destination | null, form?: AccessForm) => void;
+function Access({ mode, form, expired, onMode, onSignedIn, onEnter, theme, onTheme, showModePicker }: {
+  mode: Destination | null; form: AccessForm; expired: boolean; showModePicker: boolean; onMode: (mode: Destination | null, form?: AccessForm) => void;
   onSignedIn: (session: Session) => void; onEnter: (mode: Destination, preference?: ThemePreference) => Promise<void>;
   theme: ReturnType<typeof usePlatformTheme>[0]; onTheme: ReturnType<typeof usePlatformTheme>[1];
 }) {
   const action = useAction();
-  const [choosingMode, setChoosingMode] = useState(false);
+  const [choosingMode, setChoosingMode] = useState(showModePicker);
   const [childAppearance, setChildAppearance] = useState<ThemePreference>();
   const modeTitle = useRef<HTMLHeadingElement>(null);
   useEffect(() => {

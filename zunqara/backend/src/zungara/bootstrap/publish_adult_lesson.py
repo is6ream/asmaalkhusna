@@ -1,4 +1,4 @@
-"""Validate and publish an approved adult lesson from UTF-8 JSON on stdin."""
+"""Validate, publish, and withdraw adult lesson editions."""
 
 import argparse
 import json
@@ -8,7 +8,7 @@ from uuid import UUID
 from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 
-from zungara.adult.infrastructure.publish import ReleaseConflict, publish_release
+from zungara.adult.infrastructure.publish import ReleaseConflict, publish_release, withdraw_release
 from zungara.adult.release import AdultRelease
 from zungara.infrastructure.postgres import DatabaseRole, database
 
@@ -22,7 +22,16 @@ def main():
     command.add_parser("check", help="Validate the package without connecting to PostgreSQL")
     publish = command.add_parser("publish", help="Publish the checked package atomically")
     publish.add_argument("--expect-current", required=True, type=UUID, metavar="REVISION_ID")
+    withdraw = command.add_parser("withdraw", help="Withdraw an exact edition and retain saved quotations")
+    withdraw.add_argument("--name-code", required=True, choices=["ar-rahman"])
+    withdraw.add_argument("--revision", required=True, type=UUID, metavar="REVISION_ID")
     args = parser.parse_args()
+
+    if args.action == "withdraw":
+        changed = apply_editorial_change(parser, lambda engine: withdraw_release(engine, args.name_code, args.revision))
+        print(json.dumps({"nameCode": args.name_code, "revisionId": str(args.revision),
+                          "status": "withdrawn" if changed else "unchanged"}))
+        return
 
     raw = sys.stdin.buffer.read(MAX_PACKAGE_BYTES + 1)
     if len(raw) > MAX_PACKAGE_BYTES:
@@ -36,16 +45,21 @@ def main():
 
     status = "validated"
     if args.action == "publish":
-        engine = database(DatabaseRole.MIGRATOR)
-        try:
-            status = "published" if publish_release(engine, package, args.expect_current) else "unchanged"
-        except ReleaseConflict as error:
-            parser.exit(3, f"{error}\n")
-        except SQLAlchemyError:
-            parser.exit(1, "Publication failed. Check database connectivity and the Alembic revision.\n")
-        finally:
-            engine.dispose()
+        changed = apply_editorial_change(parser, lambda engine: publish_release(engine, package, args.expect_current))
+        status = "published" if changed else "unchanged"
     print(json.dumps({"nameCode": package.nameCode, "revisionId": str(package.revision_id), "status": status}))
+
+
+def apply_editorial_change(parser, apply):
+    engine = database(DatabaseRole.MIGRATOR)
+    try:
+        return apply(engine)
+    except ReleaseConflict as error:
+        parser.exit(3, f"{error}\n")
+    except SQLAlchemyError:
+        parser.exit(1, "Editorial change failed. Check database connectivity and the Alembic revision.\n")
+    finally:
+        engine.dispose()
 
 
 if __name__ == "__main__":

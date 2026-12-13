@@ -225,6 +225,45 @@ def test_cancel_and_finish_race_preserves_history(platform):
     assert repeat["assignmentFulfilled"] and not repeat["firstCredit"] and repeat["awardKey"] is None
 
 
+def test_child_letters_resume_their_own_assignment_and_show_recent_history(platform):
+    parent, _, _, catalog, lessons = platform
+    learner = new_child(platform, "Письма", "names")
+    child = device(parent, learner)
+    sibling = device(parent, new_child(platform, "Другие письма", "names"))
+    lesson = lessons["names"][0]
+    entry_url = "/me/learning-entry"
+    task = assign(parent, learner, lesson)
+    assigned_run = start(child, lesson, task["id"])
+    personal = start(child, lesson)
+    personal = respond(child, personal, "rain")["attempt"]
+    entry = call("GET", entry_url, token=child)
+    course_id = catalog["names"]["courseId"]
+    progress = call("GET", f"/children/{learner}/courses/{course_id}/progress", token=parent)
+    assert progress["units"][0]["collection"] == {"found": 1, "total": 5}
+    assert entry["nextAction"]["attemptId"] == personal["id"]
+    assert entry["assignments"][0]["resumeAttemptId"] == assigned_run["id"]
+
+    current, = tasks(parent, learner)
+    assert cancel(parent, current)["status"] == "cancelled"
+    later = assign(parent, learner, lesson)
+    run = start(child, lesson, later["id"])
+    for gift in ("rain", "apple", "hug", "cat", "bed"):
+        run = respond(child, run, gift)["attempt"]
+    assert run["currentStep"]["id"] == "thanks"
+    finish(child, answer_all(child, run, ["sun"]))
+    entry = call("GET", entry_url, token=child)
+    assert entry["assignments"] == []
+    assert entry["assignmentHistory"][0]["fulfilledAt"]
+    assert entry["assignmentHistory"][1]["fulfilledAt"] is None
+    assert [(item["id"], item["status"]) for item in entry["assignmentHistory"]] == [
+        (later["id"], "fulfilled"), (task["id"], "cancelled"),
+    ]
+    assert call("GET", entry_url, token=sibling)["assignmentHistory"] == []
+    call("PUT", f"/children/{learner}/learning-plan",
+         {"courseId": catalog["letters"]["courseId"], "expectedVersion": entry["plan"]["version"]}, parent, uuid4())
+    assert call("GET", entry_url, token=child)["assignmentHistory"] == []
+
+
 def test_course_switch_hides_saved_attempt_and_receipt(platform):
     adult, _, _, catalog, lessons = platform
     first = new_child(platform, "Общий планшет 1")

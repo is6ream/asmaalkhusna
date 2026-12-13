@@ -3,13 +3,13 @@ import './child-tabs.css';
 
 type Section = 'map' | 'tasks' | 'collection';
 
-export function ChildTabs({ current, onMap, onMail, onCollection }: {
-  current?: Section; onMap: () => void; onMail: () => void; onCollection: () => void;
+export function ChildTabs({ current, onMap, onMail, onCollection, shelf = false }: {
+  current?: Section; onMap: () => void; onMail: () => void; onCollection: () => void; shelf?: boolean;
 }) {
   return <nav className="child-tabs" aria-label="Детские разделы">
     <button className="plain" aria-current={current === 'map' ? 'page' : undefined}
-      aria-label={current === 'collection' ? 'На карту' : undefined} onClick={onMap}>
-      <Icon name="map" />Карта
+      aria-label={!shelf && current === 'collection' ? 'На карту' : undefined} onClick={onMap}>
+      <Icon name={shelf ? 'book' : 'map'} />{shelf ? 'Моя полка' : 'Карта'}
     </button>
     <button className="plain" aria-current={current === 'tasks' ? 'page' : undefined} onClick={onMail}>
       <Icon name="mail" />Письма

@@ -44,6 +44,39 @@ async function remote(context, token, resource) {
     const errors = [];
     p.on('pageerror', err => errors.push(err.message));
     const key = await setup(p,process.env.BOOK_TEST_LOGIN,process.env.BOOK_TEST_PASSWORD,'Амин');
+    const { pronunciation, definitionAudio } = await remote(readContext,key,'names/ar-rahman');
+    // Simulate an existing download made before the two short audio tracks were available.
+    await p.evaluate(async tracks => {
+      const cache = await caches.open('zungara-book-lesson-media-1');
+      await Promise.all(tracks.map(track => cache.delete(track)));
+      await new Promise((resolve,reject) => {
+        const opening = indexedDB.open('zungara-book-offline',1);
+        opening.onerror = () => reject(opening.error);
+        opening.onsuccess = () => {
+          const db = opening.result;
+          const transaction = db.transaction('downloads','readwrite');
+          const items = transaction.objectStore('downloads').openCursor();
+          transaction.oncomplete = () => { db.close(); resolve(); };
+          transaction.onerror = () => { db.close(); reject(transaction.error); };
+          items.onsuccess = () => {
+            const item = items.result;
+            if (!item) return;
+            if (item.key.startsWith('adult/')) {
+              const saved = item.value;
+              delete saved.shortAudioCached;
+              delete saved.lesson.pronunciation;
+              delete saved.lesson.definitionAudio;
+              item.update(saved);
+            }
+            item.continue();
+          };
+        };
+      });
+    }, [pronunciation.url,definitionAudio.url]);
+    await p.reload();
+    await nameCard(p);
+    await p.waitForFunction(async urls => (await Promise.all(urls.map(url => caches.match(url)))).every(Boolean),
+      [pronunciation.url,definitionAudio.url]);
     await readContext.setOffline(true);
     assert.ok((await p.reload({waitUntil:'domcontentloaded'})).fromServiceWorker());
     await heading(p,'Карта имён');

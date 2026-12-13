@@ -71,10 +71,22 @@ def test_adult_audio_tracks_seek_overlap_and_awards_once(platform):
     lesson = call("GET", NAMES + "/ar-rahman", token=adult)
     audio = lesson["audio"]
     assert audio["editorialStatus"] == "demo"
+    for field in ("childMeaningAudio", "childStoryAudio"):
+        preview = lesson[field]
+        assert preview["durationMs"] > 0 and preview["sha256"] != audio["sha256"]
     route = f"{NAMES}/ar-rahman/revisions/{lesson['revisionId']}"
     duration = audio["durationMs"]
     request = dict(sha256=audio["sha256"], expectedVersion=0, positionMs=duration)
     audio_route = route + "/audio-progress"
+    clips = [lesson["pronunciation"], lesson["definitionAudio"]]
+    assert len({audio["sha256"], *(clip["sha256"] for clip in clips)}) == 3
+    for clip in clips:
+        assert 0 < clip["durationMs"] < duration and clip["editorialStatus"] == "demo"
+        with urlopen(BASE.removesuffix("/api/v1") + clip["url"], timeout=10) as response:
+            assert response.headers["Content-Type"] == "audio/wav"
+            assert hashlib.sha256(response.read()).hexdigest() == clip["sha256"]
+        assert call("PUT", audio_route, request | {"sha256": clip["sha256"]},
+                    adult, uuid4(), 404)["code"] == "not_found"
     assert call("PUT", audio_route, request, child, uuid4(), 403)["code"] == "forbidden"
     assert call("PUT", audio_route, request | {"sha256": "0" * 64}, adult, uuid4(), 404)["code"] == "not_found"
     key = uuid4()
@@ -149,15 +161,19 @@ def test_adult_profile_independent_saves_quiz_and_calendar(platform):
     answer_url = route + "/quiz/answers"
     wrong = call("POST", answer_url, {"choiceId": "powerful", "reviewDate": day}, owner, uuid4())
     assert not wrong["correct"]
+    path = f"{ADULT}/calendar?year={when.year}&month={when.month}"
+    events = call("GET", path, token=owner)["items"]
+    assert next(item for item in events if item["kind"] == "repeat")["completedAt"] is None
     key = uuid4()
     correct = call("POST", answer_url, {"choiceId": "merciful", "reviewDate": day}, owner, key)
     assert correct["correct"] and call("POST", answer_url, {"choiceId": "merciful", "reviewDate": day}, owner, key) == correct
     history = call("GET", ADULT + "/quiz-attempts", token=owner)
     assert [item["id"] for item in history[:2]] == [correct["id"], wrong["id"]]
     assert call("GET", ADULT + "/quiz-attempts", token=other) == []
-    path = f"{ADULT}/calendar?year={when.year}&month={when.month}"
     events = call("GET", path, token=owner)["items"]
-    assert next(item for item in events if item["kind"] == "repeat")["completedAt"] == wrong["answeredAt"]
+    assert next(item for item in events if item["kind"] == "repeat")["completedAt"] == correct["answeredAt"]
     assert call("GET", path, token=other)["items"] == []
+    assert call("GET", NAMES, token=owner)["completedRepeatCount"] == 1
+    assert call("GET", NAMES, token=other)["completedRepeatCount"] == 0
     call("DELETE", name + "/favorite", token=owner, expected=204)
     assert call("GET", ADULT + "/favorites", token=owner) == []

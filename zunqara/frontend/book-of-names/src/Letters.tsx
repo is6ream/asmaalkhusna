@@ -16,15 +16,16 @@ import './platform.css';
 type Page = 'map' | 'study' | 'step' | 'finish' | 'waiting' | 'reward' | 'world' | 'view' | 'mail' | 'profile' | 'settings';
 type Props = {
   api: Api; profile: string; device: string; entry: Entry; refresh: () => void; onError: (error: unknown) => void;
+  initialAttempt?: Attempt;
   theme: PlatformTheme; onTheme: (theme: PlatformTheme) => void; openProfile: (style: ProfileStyle, section?: ProfileSection) => void;
 };
 
-export function Letters({ api, profile, device, entry, refresh, onError, theme, onTheme, openProfile }: Props) {
+export function Letters({ api, profile, device, entry, refresh, onError, theme, onTheme, openProfile, initialAttempt }: Props) {
   const offline = useOfflineLesson(api, profile, device, onError);
   const action = useAction(onError);
-  const [page, setPage] = useState<Page>('map');
+  const [page, setPage] = useState<Page>(initialAttempt ? 'study' : 'map');
   const [settingsFrom, setSettingsFrom] = useState<Page>('map');
-  const [remote, setRemote] = useState<Attempt>();
+  const [remote, setRemote] = useState(initialAttempt);
   const [picked, setPicked] = useState('');
   const [feedback, setFeedback] = useState('');
   const [lessonTitle, setLessonTitle] = useState('');

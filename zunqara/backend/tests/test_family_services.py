@@ -95,6 +95,12 @@ def test_family_services_are_separate_from_course_credit(platform):
     cancel_url = parent_url + f"/assignments/{cancelled['id']}/cancel"
     assert call("PUT", cancel_url, {"expectedVersion": 1}, foreign, uuid4(), 404)["code"] == "not_found"
     assert call("PUT", cancel_url, {"expectedVersion": 1}, parent, uuid4())["status"] == "cancelled"
+    history = call("GET", child_url + "?history=true", token=child)
+    assert [(item["id"], item["status"]) for item in history] == [
+        (cancelled["id"], "cancelled"), (audio["id"], "complete"),
+        (home_task["id"], "complete"), (review["id"], "complete"),
+    ]
+    assert call("GET", child_url + "?history=true", token=other_child) == []
     page = call("GET", parent_url + "?limit=1", token=parent)
     assert page["nextOffset"] == 1 and page["completedCounts"] == dict.fromkeys(("review", "audio", "world", "home"), 1)
     assert call("GET", parent_url, token=foreign, expected=404)["code"] == "not_found"
@@ -119,6 +125,8 @@ def test_family_services_are_separate_from_course_credit(platform):
         events.extend(page["items"])
         cursor = page["nextCursor"]
     assert len({item["id"] for item in events}) == len(events) == 5
+    audio_event = next(item for item in events if item["serviceKind"] == "audio")
+    assert audio_event["title"] == lesson["title"] and audio_event["serviceTitle"] == recording["alt"]
     review_event = next(item for item in events if item["serviceKind"] == "review")
     assert review_event["id"] == review["id"] and review_event["answers"]
     assert not any(item["id"] == repeat["attemptId"] for item in events)

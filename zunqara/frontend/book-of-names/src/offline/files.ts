@@ -39,3 +39,10 @@ export async function cacheLessonFiles(media: string[], group: 'names' | 'letter
     worker.postMessage({ type: 'download-rahman', media, group }, [channel.port2]);
   });
 }
+
+
+export async function discardLessonMedia(urls: string[]) {
+  if (!urls.length) return;
+  const cache = await caches.open('zungara-book-lesson-media-1');
+  await Promise.all(urls.map(url => cache.delete(url)));
+}

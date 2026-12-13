@@ -14,7 +14,9 @@ export type Session = {
 };
 export type Family = { id: string; timeZone: string };
 export type Child = ChildInput & { id: string; familyId: string; canPair: boolean; namesTheme: import('./lesson-scenes').Theme | null };
-export type Course = { courseId: string; code: string; releaseId: string; title: string; unitCount: number };
+export type Course = {
+  courseId: string; code: string; releaseId: string; title: string; unitCount: number; firstLessonTitle?: string | null;
+};
 export type Lesson = {
   activityId: string;
   revisionId: string;
@@ -28,6 +30,9 @@ export type Assignment = {
   activityId: string;
   revisionId: string;
   fulfilledByAttemptId: string | null;
+  fulfilledAt?: string | null;
+  resumeAttemptId?: string | null;
+  createdAt?: string | null;
   status: 'pending' | 'in_progress' | 'fulfilled' | 'cancelled';
   version: number;
   dueDate: string | null;
@@ -36,7 +41,8 @@ export type Progress = {
   course: Course;
   completedCount: number;
   availableCount: number;
-  units: Array<{ lesson: Lesson; status: 'available' | 'started' | 'completed' }>;
+  units: Array<{ lesson: Lesson; status: 'available' | 'started' | 'completed';
+    collection?: { found: number; total: number } | null }>;
 };
 export type NextAction =
   | { kind: 'lesson'; lesson: Lesson }
@@ -47,6 +53,7 @@ export type Entry = {
   nextAction: NextAction | null;
   progress: Progress | null;
   assignments: Assignment[];
+  assignmentHistory?: Assignment[];
 };
 export type Choice = { id: string; label: string };
 export type Media = { url: string; mimeType: string; alt: string; credit?: string | null; licenseUrl?: string | null };
@@ -91,11 +98,13 @@ export type Report = {
   items: Array<{
     id: string;
     category: 'lesson' | 'service' | 'home';
+    activityId?: string;
     title: string;
     recordedAt: string;
     source: 'parent_assignment' | 'self' | 'guardian_mark';
     repeat: boolean;
     serviceKind: ServiceKind | null;
+    serviceTitle?: string | null;
     answers: Array<{ stepId: string; label: string; choiceLabel: string; assisted: boolean }>;
   }>;
   nextCursor: string | null;
@@ -175,13 +184,18 @@ export class ApiError extends Error {
   }
 }
 
+export const isEditionWithdrawn = (error: unknown) =>
+  error instanceof ApiError && error.code === 'adult_edition_withdrawn';
+
 const errorMessages: Record<string, string> = {
+  adult_edition_withdrawn: 'Эта редакция урока снята с публикации.',
   unauthorized: 'Сессия истекла. Войдите снова.',
   invalid_credentials: 'Проверьте почту и пароль.',
   invalid_pairing: 'Код недействителен. Попросите родителя выдать новый.',
   pairing_expired: 'Срок действия кода истёк. Попросите новый код.',
   assignment_active: 'У этого ребёнка уже есть такое задание.',
   assignment_closed: 'Задание уже закрыто. Обновите карту.',
+  parent_course_selected: 'Курс для тебя уже выбрала семья.',
   service_active: 'У этого ребёнка уже есть такое занятие. Откройте его в списке заданий.',
   lesson_credit_required: 'Для этого занятия сначала нужно пройти урок.',
   review_evidence_required: 'Для зачёта повторения завершите новую попытку.',
@@ -336,6 +350,8 @@ export function apiFor(session: Session) {
     learningPlan: (childId: string, signal?: AbortSignal) => get<LearningPlan>(`/children/${childId}/learning-plan`, signal),
     selectCourse: (childId: string, courseId: string, expectedVersion: number) =>
       write<LearningPlan>(`/children/${childId}/learning-plan`, { courseId, expectedVersion }, 'PUT'),
+    selectOwnCourse: (courseId: string, expectedVersion: number) =>
+      write<LearningPlan>('/me/learning-plan', { courseId, expectedVersion }, 'PUT'),
     assign: (childId: string, lesson: Lesson, dueDate: string | null = null) =>
       write<Assignment>(`/children/${childId}/assignments`,
         { activityId: lesson.activityId, revisionId: lesson.revisionId, dueDate }),
@@ -359,6 +375,7 @@ export function apiFor(session: Session) {
       write<ServiceRun>(`/children/${childId}/services/home-practice`,
         { activityId: lesson.activityId, revisionId: lesson.revisionId, assignmentId }),
     childServices: (signal?: AbortSignal) => get<ServiceRun[]>('/me/services', signal),
+    childServiceHistory: (signal?: AbortSignal) => get<ServiceRun[]>('/me/services?history=true&limit=20', signal),
     startService: (lesson: LessonRef, kind: ServiceKind, assignmentId: string | null) =>
       write<ServiceRun>('/me/services/sessions', { activityId: lesson.activityId, revisionId: lesson.revisionId, kind, assignmentId }),
     serviceAudio: (run: ServiceRun, body: PlaybackInput) =>
@@ -373,7 +390,7 @@ export function apiFor(session: Session) {
     pairing: (childId: string) => request<{ code: string; expiresAt: string }>(
       `/children/${childId}/pairings`, { token, method: 'POST' }),
     entry: (signal?: AbortSignal) => get<Entry>('/me/learning-entry', signal),
-    attempt: (id: string) => get<Attempt>(`/me/attempts/${id}`),
+    attempt: (id: string, signal?: AbortSignal) => get<Attempt>(`/me/attempts/${id}`, signal),
     downloadAttempt: (id: string) => get<LessonPackage>(`/me/attempts/${id}/offline`),
     syncAttempt: (id: string, body: SyncBody, key: string) =>
       request<SyncReply>(`/me/attempts/${id}/sync`, { token, method: 'POST', key, body }),

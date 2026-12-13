@@ -15,15 +15,17 @@ from zungara.learning.infrastructure.models import OPEN_ASSIGNMENT, OPEN_ATTEMPT
 
 
 def assignment_rows():
-    return select(assignment, release_lesson.c.title).join(
+    fulfilled = attempt.alias("fulfilled")
+    return select(assignment, release_lesson.c.title, fulfilled.c.finished_at.label("fulfilled_at")).join(
         release_lesson, release_lesson.c.revision_id == assignment.c.revision_id,
-    )
+    ).outerjoin(fulfilled, fulfilled.c.id == assignment.c.fulfilled_by_attempt_id)
 
 
 def assignment_reply(row):
     return dict(id=str(row.id), learnerId=str(row.learner_id), activityId=str(row.activity_id),
                 revisionId=str(row.revision_id), title=row.title, status=row.status, version=row.version,
-                dueDate=row.due_date.isoformat() if row.due_date else None,
+                dueDate=row.due_date.isoformat() if row.due_date else None, createdAt=row.created_at.isoformat(),
+                fulfilledAt=row.fulfilled_at.isoformat() if row.fulfilled_at else None,
                 fulfilledByAttemptId=str(row.fulfilled_by_attempt_id) if row.fulfilled_by_attempt_id else None)
 
 
@@ -82,7 +84,28 @@ def writable_child_release(conn, principal):
     return active_release(conn, principal.learner_id)
 
 
-def progress_for(conn, learner_id, active):
+def collection_progress(conn, learner_id, release_id, activity_ids):
+    if not activity_ids:
+        return {}
+    drafts = conn.execute(attempt_rows().where(
+        attempt.c.learner_id == learner_id, release_lesson.c.release_id == release_id,
+        attempt.c.activity_id.in_(activity_ids), OPEN_ATTEMPT,
+    ).distinct(attempt.c.activity_id).order_by(
+        attempt.c.activity_id, attempt.c.updated_at.desc(), attempt.c.id.desc(),
+    ))
+    progress = {}
+    for draft in drafts:
+        for index, step in enumerate(draft.definition["steps"]):
+            if step["rule"] != "collect" or index > draft.step_index:
+                continue
+            total = len(step["choices"])
+            found = total if index < draft.step_index else len(selected_choices(conn, draft.id, step))
+            progress[draft.activity_id] = dict(found=found, total=total)
+            break
+    return progress
+
+
+def progress_for(conn, learner_id, active, *, checkpoints=False):
     release_id = UUID(active["releaseId"])
     lessons = lesson_rows(conn, release_id)
     credits = set(conn.scalars(select(completion.c.activity_id).join(
@@ -91,18 +114,23 @@ def progress_for(conn, learner_id, active):
     started = set(conn.scalars(select(attempt.c.activity_id).join(
         release_lesson, release_lesson.c.revision_id == attempt.c.revision_id,
     ).where(attempt.c.learner_id == learner_id, release_lesson.c.release_id == release_id, OPEN_ATTEMPT)))
+    collected = collection_progress(conn, learner_id, release_id, started - credits) if checkpoints else {}
     units = []
     for lesson in lessons:
         activity_id = UUID(lesson["activityId"])
         status = "completed" if activity_id in credits else "started" if activity_id in started else "available"
-        units.append(dict(lesson=lesson, status=status))
+        units.append(dict(lesson=lesson, status=status, collection=collected.get(activity_id)))
     return dict(learnerId=str(learner_id), course=active, completedCount=len(credits), availableCount=len(lessons),
                 units=units, asOf=datetime.now(UTC))
 
 
-def active_assignments(conn, learner_id, release_id):
-    return conn.execute(assignment_rows().where(assignment.c.learner_id == learner_id,
-                                                release_lesson.c.release_id == release_id, OPEN_ASSIGNMENT)
+def active_assignments(conn, learner_id, device_id, release_id):
+    resume_id = select(attempt.c.id).where(
+        attempt.c.learner_id == learner_id, attempt.c.assignment_id == assignment.c.id, OPEN_ATTEMPT,
+    ).order_by(case((attempt.c.device_id == device_id, 0), else_=1),
+               attempt.c.updated_at.desc(), attempt.c.id.desc()).limit(1).scalar_subquery()
+    return conn.execute(assignment_rows().add_columns(resume_id.label("resume_attempt_id"))
+                        .where(assignment.c.learner_id == learner_id, release_lesson.c.release_id == release_id, OPEN_ASSIGNMENT)
                         .order_by(assignment.c.due_date.asc().nulls_last(), assignment.c.created_at, assignment.c.id)
                         .limit(100)).all()
 
@@ -349,7 +377,7 @@ class PostgresLessonLearning:
             row = conn.execute(course_rows().where(course.c.id == course_id)).one_or_none()
             if row is None:
                 raise missing()
-            return progress_for(conn, child_id, course_payload(row))
+            return progress_for(conn, child_id, course_payload(row), checkpoints=True)
 
     def entry(self, principal):
         check_mode(principal, "child")
@@ -358,10 +386,17 @@ class PostgresLessonLearning:
             selected = plan(conn, learner_id)
             active = selected["activeCourse"]
             if not active:
-                return dict(plan=selected, nextAction=None, progress=None, assignments=[])
+                return dict(plan=selected, nextAction=None, progress=None, assignments=[], assignmentHistory=[])
             release_id = UUID(active["releaseId"])
             progress = progress_for(conn, learner_id, active)
-            tasks = active_assignments(conn, learner_id, release_id)
+            tasks = active_assignments(conn, learner_id, principal.device_id, release_id)
             next_step = next_action(conn, learner_id, principal.device_id, release_id, tasks, progress["units"])
+            history = conn.execute(assignment_rows().where(
+                assignment.c.learner_id == learner_id, release_lesson.c.release_id == release_id,
+                assignment.c.status.in_(("fulfilled", "cancelled")),
+            ).order_by(assignment.c.created_at.desc(), assignment.c.id.desc()).limit(20))
             return dict(plan=selected, nextAction=next_step, progress=progress,
-                        assignments=[assignment_reply(row) for row in tasks])
+                        assignments=[assignment_reply(row) | {
+                            "resumeAttemptId": str(row.resume_attempt_id) if row.resume_attempt_id else None,
+                        } for row in tasks],
+                        assignmentHistory=[assignment_reply(row) for row in history])

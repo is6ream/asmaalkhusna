@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import type { Api } from './api';
+import { isEditionWithdrawn, type Api } from './api';
 import { AdultAudio } from './AdultAudio';
 import { AdultCalendar } from './AdultCalendar';
 import { AdultHeader, AdultNav, AdultPlate, AdultRow, AdultTitle, Ring, SectionRows, Speak,
   type AdultTab } from './AdultLayout';
 import { AdultReader, PassageBox } from './AdultReader';
+import { LibraryAudioShelf } from './LibraryAudio';
+import { LibraryAdultContext, LibraryAdultHeader, LibraryAdultResult, LibraryQuoteBanner, LibraryQuoteSource,
+  LibraryStudyProgress } from './LibraryAdult';
+import { PlatformTabs, type PlatformTab } from './PlatformTabs';
 import type { AdultEntry, AdultLesson, AdultProfile, Catalog, Favorite, NameItem, Quiz, QuizFeedback, QuizHistory,
   ReadingPosition, SavedPassage, SectionId } from './adult-types';
 import { Icon, Notice, useAction } from './ui';
@@ -14,16 +18,22 @@ import { useAdultDownload } from './offline/useAdultDownload';
 import './adult.css';
 
 type Page = AdultTab | 'setup' | 'profile' | 'edit-profile' | 'favorites' | 'progress' |
-  'card' | 'read' | 'audio' | 'audio-library' | 'pending' | 'result' | 'locked' | 'quiz';
+  'card' | 'read' | 'audio' | 'audio-library' | 'pending' | 'result' | 'locked' | 'quiz' | 'quote-source';
 type Reader = { id: SectionId; index: number; anchor?: string; backTo?: 'quotes' };
 const noteKey = (quote: SavedPassage) => quote.revisionId + '/' + quote.anchor;
 const part = (count: number, total: number) => total ? Math.round(count / total * 100) : 0;
 const isReading = (page: Page) => page === 'read';
+const isAccessible = (item: NameItem) => !!(item.revisionId || item.resumeRevisionId);
+function studyName(catalog: Catalog) {
+  return catalog.items.find(item => item.status === 'started' && isAccessible(item)) ??
+    catalog.items.find(item => item.status === 'available') ??
+    catalog.items.find(item => item.status === 'completed' && isAccessible(item));
+}
 
-export function Adult({ api: server, learnerId, initialSection, guest, logout, onError, openAccount, toParent, switchMode }: {
+export function Adult({ api: server, learnerId, initialSection, guest, logout, onError, openAccount, toParent, switchMode, library, openPlatformTab }: {
   api: Api; learnerId: string; logout: () => void; onError: (error: unknown) => void; toParent: () => void; switchMode: () => void;
   guest: boolean; openAccount: () => void;
-  initialSection?: AdultEntry;
+  initialSection?: AdultEntry; library?: boolean; openPlatformTab?: (tab: Exclude<PlatformTab, 'family'>) => void;
 }) {
   const offline = useAdultDownload(server, learnerId, onError);
   const landing = initialSection === 'audio' ? 'audio-library' : initialSection;
@@ -34,30 +44,42 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
   const [lesson, setLesson] = useState<AdultLesson>();
   const [locked, setLocked] = useState<NameItem>();
   const [reader, setReader] = useState<Reader>();
+  const [audioFromLibrary, setAudioFromLibrary] = useState(false);
   const [quotes, setQuotes] = useState<SavedPassage[]>([]);
+  const [savedCopy, setSavedCopy] = useState<SavedPassage>();
   const [favorites, setFavorites] = useState<Favorite[]>([]);
   const [quiz, setQuiz] = useState<Quiz>();
   const [feedback, setFeedback] = useState<QuizFeedback>();
   const [history, setHistory] = useState<QuizHistory[]>([]);
   const [reviewDay, setReviewDay] = useState<string>();
+  const [reviewName, setReviewName] = useState<string>();
+  const [selectedAnswer, setSelectedAnswer] = useState('');
   const [entryPoint, setEntryPoint] = useState<AdultTab>('map');
   const position = useRef<ReadingPosition | undefined>(undefined);
   const flushAudio = useRef<(() => Promise<boolean>) | null>(null);
   const action = useAction(onError);
   const downloaded = offline.record?.lesson.revisionId === lesson?.revisionId ? offline.record : undefined;
   const pending = pendingFinish(downloaded);
+  const needsShortAudio = !downloaded?.shortAudioCached && !!(lesson?.pronunciation || lesson?.definitionAudio);
   const preparing = lesson?.nameCode === 'ar-rahman' && offline.supported && offline.online &&
-    !action.busy && !downloaded && ['card', 'read', 'audio'].includes(page);
+    !action.busy && (!downloaded || needsShortAudio) && ['card', 'read', 'audio'].includes(page);
   useAutomaticDownload(preparing ? learnerId + '/' + lesson.revisionId : undefined, current => offline.download(lesson!, current));
 
   useEffect(() => {
     void action.run(async () => {
       const [catalog, profile, quotes] = await Promise.all([api.adultCatalog(), api.adultProfile(), api.adultQuotes()]);
-      const current = catalog.items.find(item => item.status === 'started') ??
-        catalog.items.find(item => item.status === 'available') ?? catalog.items.find(item => item.status === 'completed');
+      const current = studyName(catalog);
       const cached = await offline.read();
-      if (current) setLesson(await api.adultLesson(current.nameCode, current.resumeRevisionId ?? undefined));
-      setCatalog(catalog);
+      let available = catalog;
+      if (current) {
+        try {
+          setLesson(await api.adultLesson(current.nameCode, current.resumeRevisionId ?? undefined));
+        } catch (error) {
+          if (!isEditionWithdrawn(error)) throw error;
+          available = await server.adultCatalog();
+        }
+      }
+      setCatalog(available);
       setProfile(profile);
       setQuotes(quotes);
       if (profile.displayName === 'Взрослый' && !guest) setPage('setup');
@@ -73,7 +95,12 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
     const confirmed = offline.confirmed;
     if (!confirmed) return;
     setCatalog(confirmed.catalog);
-    setLesson(current => current?.revisionId === confirmed.lesson.revisionId ? confirmed.lesson : current);
+    if (confirmed.withdrawn && lesson?.revisionId === confirmed.lesson.revisionId) {
+      setLesson(undefined);
+      setPage(current => ['card', 'read', 'audio', 'quiz', 'pending', 'result'].includes(current) ? 'map' : current);
+    } else {
+      setLesson(current => current?.revisionId === confirmed.lesson.revisionId ? confirmed.lesson : current);
+    }
     setQuotes(confirmed.quotes);
   }, [offline.confirmed]);
 
@@ -88,21 +115,33 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
   async function leavePage() {
     if (page === 'audio' && flushAudio.current && !await flushAudio.current()) return false;
     if (isReading(page) && lesson && position.current) {
-      const readingPosition = await api.savePosition(lesson, position.current);
-      setLesson(current => current?.revisionId === lesson.revisionId ? { ...current, readingPosition } : current);
+      try {
+        const readingPosition = await api.savePosition(lesson, position.current);
+        setLesson(current => current?.revisionId === lesson.revisionId ? { ...current, readingPosition } : current);
+      } catch (error) {
+        if (!isEditionWithdrawn(error)) throw error;
+        setLesson(undefined);
+        setCatalog(await server.adultCatalog());
+      }
     }
     return true;
   }
-  function navigate(next: Page) {
+  function navigate(next: Page, planReview?: string) {
     if (next === page) return;
     void action.run(async () => {
       if (!await leavePage()) return;
       if (!offline.online && ['calendar', 'favorites', 'edit-profile'].includes(next)) {
         throw new Error('Для этого раздела подключитесь к интернету.');
       }
+      if (next === 'map' && offline.online) setCatalog(await api.adultCatalog());
       if (next === 'quotes') setQuotes(await api.adultQuotes());
       if (next === 'favorites') setFavorites(await api.adultFavorites());
-      if (next === 'progress' && offline.online) setHistory(await api.quizHistory());
+      if (next === 'progress' && offline.online) {
+        const [attempts, progress] = await Promise.all([api.quizHistory(), api.adultCatalog()]);
+        setHistory(attempts);
+        setCatalog(progress);
+      }
+      if (next === 'calendar') setReviewName(planReview);
       show(next);
     });
   }
@@ -111,9 +150,17 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
     void action.run(async () => {
       if (!await leavePage()) return;
       setEntryPoint(from);
-      if (item.status === 'locked') { setLocked(item); show('locked'); return; }
-      setLesson(await api.adultLesson(item.nameCode, item.resumeRevisionId ?? undefined));
-      show('card');
+      if (!isAccessible(item)) { setLocked(item); show('locked'); return; }
+      try {
+        setLesson(await api.adultLesson(item.nameCode, item.resumeRevisionId ?? undefined));
+        show('card');
+      } catch (error) {
+        if (!isEditionWithdrawn(error)) throw error;
+        const fresh = await server.adultCatalog();
+        setCatalog(fresh);
+        setLocked({ ...item, withdrawn: true });
+        show('locked');
+      }
     });
   }
   function openByCode(code: string, from: AdultTab = 'map') {
@@ -128,13 +175,27 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
       setReader({ id, index }); show('read');
     });
   }
-  function openQuote(quote: SavedPassage) {
+  function openQuote(quote: SavedPassage, location: ReadingPosition & { revisionId: string } = quote) {
     void action.run(async () => {
-      const exact = await api.adultLesson(quote.nameCode, quote.revisionId);
-      setLesson(exact);
-      setReader({ id: quote.sectionId, index: quote.paragraphIndex, anchor: quote.anchor, backTo: 'quotes' });
-      setEntryPoint('quotes');
-      show('read');
+      try {
+        if (quote.sourceAvailable === false && location.revisionId === quote.revisionId) {
+          setSavedCopy(quote);
+          show('quote-source');
+          return;
+        }
+        const exact = await api.adultLesson(quote.nameCode, location.revisionId);
+        setLesson(exact);
+        setReader({ id: location.sectionId, index: location.paragraphIndex, anchor: quote.anchor, backTo: 'quotes' });
+        setEntryPoint('quotes');
+        show('read');
+      } catch (error) {
+        if (!isEditionWithdrawn(error)) throw error;
+        const updated = await server.adultQuotes();
+        setQuotes(updated);
+        if (location.revisionId !== quote.revisionId) throw error;
+        setSavedCopy(updated.find(entry => noteKey(entry) === noteKey(quote)) ?? quote);
+        show('quote-source');
+      }
     });
   }
   function startQuiz(code: string, day?: string) {
@@ -142,10 +203,15 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
       if (!offline.online) throw new Error('Для самопроверки подключитесь к интернету.');
       const item = catalog?.items.find(entry => entry.nameCode === code);
       if (!item || !await leavePage()) return;
+      if (!isAccessible(item)) {
+        setLocked(item); setEntryPoint(day ? 'calendar' : 'map'); show('locked');
+        return;
+      }
       const selected = await api.adultLesson(code, item.resumeRevisionId ?? undefined);
       setQuiz(await api.quiz(selected));
       setLesson(selected);
       setReviewDay(day);
+      setSelectedAnswer('');
       setFeedback(undefined);
       show('quiz');
     });
@@ -160,12 +226,50 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
     });
   }
   function back() {
+    if (library && page === 'audio-library' && landing === 'audio-library') {
+      openPlatform('services');
+      return;
+    }
     const destinations: Partial<Record<Page, Page>> = {
-      card: entryPoint, locked: entryPoint, read: reader?.backTo ?? 'card', audio: 'card', pending: 'map', result: 'map',
-      favorites: 'profile', progress: 'profile', 'edit-profile': 'profile', 'audio-library': 'profile',
+      card: entryPoint, locked: entryPoint, read: reader?.backTo ?? 'card',
+      audio: audioFromLibrary ? 'audio-library' : 'card', pending: 'map',
+      result: library ? 'card' : 'map', calendar: library && reviewName ? 'result' : 'home',
+      favorites: 'profile', progress: 'profile', 'edit-profile': 'profile', 'audio-library': 'profile', 'quote-source': 'quotes',
       quiz: reviewDay ? 'calendar' : 'progress',
     };
     navigate(destinations[page] ?? 'home');
+  }
+  function openPlatform(tab: PlatformTab) {
+    void action.run(async () => {
+      if (!await leavePage()) return;
+      if (tab === 'family') toParent();
+      else openPlatformTab?.(tab);
+    });
+  }
+  function markRead() {
+    void action.run(async () => {
+      if (!lesson || !reader || !await leavePage()) return;
+      const read = await api.markSection(lesson, reader.id);
+      setLesson(read); setCatalog(await api.adultCatalog()); show('card');
+    });
+  }
+  function markPractice() {
+    if (!lesson) return;
+    void action.run(async () => {
+      const response = await api.markPractice(lesson);
+      setLesson({ ...lesson, practiceCompletedAt: response.completedAt });
+    });
+  }
+  function checkAnswer(choice: string) {
+    if (!lesson || !choice) return;
+    void action.run(async () => setFeedback(await api.answerAdult(lesson, choice, reviewDay ?? null)));
+  }
+  function resumeReading() {
+    const next = lesson?.sections.find(item => item.id === lesson.readingPosition?.sectionId && !item.read) ??
+      lesson?.sections.find(item => !item.read);
+    if (!next) return;
+    const saved = lesson?.readingPosition;
+    openReader(next.id, saved?.sectionId === next.id ? saved.paragraphIndex : 0);
   }
   function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -186,14 +290,15 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
 
   const total = catalog?.totalCount ?? 99;
   const count = catalog?.completedCount ?? 0;
-  const current = catalog?.items.find(item => item.status === 'started') ??
-    catalog?.items.find(item => item.status === 'available') ?? catalog?.items.find(item => item.status === 'completed');
+  const current = catalog && studyName(catalog);
   const completed = catalog?.items.filter(item => item.status === 'completed') ?? [];
   const active: AdultTab = page === 'home' ? 'home' : page === 'calendar' || (page === 'quiz' && reviewDay) ? 'calendar' :
-    page === 'quotes' || (page === 'read' && reader?.backTo === 'quotes') ? 'quotes' : 'map';
+    page === 'quotes' || page === 'quote-source' || (page === 'read' && reader?.backTo === 'quotes') ? 'quotes' : 'map';
   const showBack = ['setup', 'card', 'read', 'audio', 'audio-library', 'locked', 'pending', 'result', 'progress',
-    'edit-profile', 'favorites', 'quiz'].includes(page);
-  const syncStatus = offline.record && (offline.record.queue.length > 0 || !offline.online) &&
+    'edit-profile', 'favorites', 'quiz', 'quote-source'].includes(page);
+  const syncStatus = offline.record?.withdrawn ? (offline.record.discardedChanges && <p className="offline-status azure-offline-status" role="status">
+    Редакция снята. Ответы, которые оставались на устройстве, не засчитаны.</p>) :
+    offline.record && (offline.record.queue.length > 0 || !offline.online) &&
     <div className="offline-status azure-offline-status" role="status">
       {offline.error || (offline.syncing ? 'Синхронизируем занятия…' : offline.record.queue.length ?
         'Изменения сохранены на устройстве.' : 'Скачанный урок доступен без интернета.')}
@@ -227,10 +332,16 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
     body = <>
       <AdultTitle eyebrow="Личный маршрут">Мои занятия</AdultTitle>
       {lesson && current && lesson.nameCode === current.nameCode ?
-        <AdultPlate variant="cover" lesson={lesson} action={<button className="primary azure-cover-cta"
-          onClick={() => lesson.readingPosition && !lesson.completion
-            ? openReader(lesson.readingPosition.sectionId, lesson.readingPosition.paragraphIndex) : openName(current, 'home')}>
-          {lesson.completion ? 'Повторить' : 'Продолжить'}<Icon name="next" /></button>} /> :
+        <AdultPlate variant="cover" lesson={lesson} library={library} action={<button className="primary azure-cover-cta"
+          onClick={() => {
+            if (library && !lesson.readyToComplete && lesson.readingPosition) resumeReading();
+            else if (!library && lesson.readingPosition && !lesson.completion) {
+              openReader(lesson.readingPosition.sectionId, lesson.readingPosition.paragraphIndex);
+            } else openName(current, 'home');
+          }}>
+          {lesson.completion ? library ? 'Открыть изученное имя' : 'Повторить' :
+            library ? lesson.readingPosition && !lesson.readyToComplete ? 'Продолжить чтение' : 'Открыть урок' : 'Продолжить'}
+          <Icon name="next" /></button>} /> :
         current && <AdultRow icon="book" label={current.title} detail="Открыть доступное имя" onClick={() => openName(current, 'home')} />}
       <div className="azure-quick">
         <button type="button" onClick={() => navigate('calendar')}><img src="/art/adult-calendar.jpg" alt="" />
@@ -243,12 +354,17 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
         <NameRow key={item.nameCode} item={item} progress={lesson?.nameCode === item.nameCode ? part(lesson.readCount, lesson.sectionCount) : undefined}
           onClick={() => openName(item, 'home')} />)}</div>
       <button className="azure-inline" onClick={() => navigate('map')}>Все {total} имён <Icon name="next" /></button>
+      {library && <AdultRow icon="check" label="Мой прогресс" detail="История занятий" onClick={() => navigate('progress')} />}
     </>;
   } else if (page === 'map') {
     body = <>
       <AdultTitle eyebrow="Книга имён">Карта имён</AdultTitle>
-      <div className="azure-sheet azure-map-summary"><Ring count={count} total={total} /><div>
-        <strong>Ваш путь</strong><p>Изучайте имена по порядку.<br />К пройденным можно вернуться.</p></div></div>
+      {library ? <div className="library-adult-map">
+        <div><small>Изучено имён</small><strong>{count} <small>из {total}</small></strong>
+          <progress className="azure-progress-bar" value={count} max={total} aria-label="Изучено имён" /></div>
+        <img src="/art/platform/library-course-names.jpg" alt="" />
+      </div> : <div className="azure-sheet azure-map-summary"><Ring count={count} total={total} /><div>
+        <strong>Ваш путь</strong><p>Изучайте имена по порядку.<br />К пройденным можно вернуться.</p></div></div>}
       <div className="azure-line"><h2>Имена по порядку</h2><small>{total}</small></div>
       <div className="azure-rows">{catalog.items.map(item => <NameRow item={item} key={item.nameCode}
         progress={lesson?.nameCode === item.nameCode ? part(lesson.readCount, lesson.sectionCount) : undefined}
@@ -256,65 +372,80 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
     </>;
   } else if (page === 'locked') {
     body = <><AdultTitle eyebrow={'Карта имён · ' + locked?.ordinal + ' из ' + total}>{locked?.title}</AdultTitle>
-      <div className="azure-sheet"><Icon name="lock" /><p>Этот урок пока недоступен.</p></div></>;
-    dock = <button className="primary azure-full" onClick={back}>К карте имён</button>;
+      <div className="azure-sheet"><Icon name="lock" />
+        <p>{locked?.withdrawn ? 'Редакция урока снята с публикации.' : 'Этот урок пока недоступен.'}</p></div></>;
+    dock = <button className="primary azure-full" onClick={back}>{entryPoint === 'quotes' ? 'К цитатнику' : entryPoint === 'map' ? 'К карте имён' : 'Вернуться'}</button>;
   } else if (page === 'card' && lesson) {
     const audio = !!lesson.audioProgress?.complete;
-    const displayRead = audio ? lesson.sectionCount : lesson.readCount;
+    const displayRead = audio && !library ? lesson.sectionCount : lesson.readCount;
+    const canResume = library && !pending && !lesson.readyToComplete && !lesson.completion && !!lesson.readingPosition;
     body = <>
-      <p className="azure-eyebrow">Карта имён · {lesson.ordinal} из {total}</p>
-      <AdultPlate lesson={lesson} sound={profile.soundEnabled} favorite={!offline.online ? undefined : () => void action.run(async () => {
+      {!library && <p className="azure-eyebrow">Карта имён · {lesson.ordinal} из {total}</p>}
+      <AdultPlate lesson={lesson} library={library} sound={profile.soundEnabled} favorite={!offline.online ? undefined : () => void action.run(async () => {
         await api.favorite(lesson, !lesson.isFavorite);
         setLesson({ ...lesson, isFavorite: !lesson.isFavorite });
       })} />
       <p className="azure-meaning">{lesson.definition}</p>
-      {profile.soundEnabled && <Speak text={lesson.definition} label="Слушать значение" />}
+      {profile.soundEnabled && <Speak text={lesson.definition} src={lesson.definitionAudio?.url} label="Слушать значение" />}
       <div className="azure-name-progress">
         <Ring count={displayRead} total={lesson.sectionCount} />
-        <div><h2>Разделы имени</h2><p>{audio ? 'Аудиоурок прослушан' : 'Чтение или полная аудиозапись'}</p></div>
+        <div><h2>Разделы имени</h2><p>{audio ? 'Аудиоурок прослушан' : library ?
+          `Прочитано ${lesson.readCount} из ${lesson.sectionCount}` : 'Чтение или полная аудиозапись'}</p></div>
       </div>
-      <SectionRows lesson={lesson} open={id => id === 'audio' ? navigate('audio') : openReader(id,
-        lesson.readingPosition?.sectionId === id ? lesson.readingPosition.paragraphIndex : 0)} />
+      <SectionRows lesson={lesson} library={library} open={id => {
+        if (id === 'audio') {
+          setAudioFromLibrary(false);
+          navigate('audio');
+        } else openReader(id, lesson.readingPosition?.sectionId === id ? lesson.readingPosition.paragraphIndex : 0);
+      }} />
       {downloaded && offline.online && <small className="muted">Доступно без интернета</small>}
     </>;
     dock = <>
-      <button className="primary azure-full azure-continue" disabled={action.busy || (!lesson.readyToComplete && !lesson.completion)}
-        onClick={lesson.completion ? () => navigate('result') : pending ? () => navigate('pending') : finish}>
-        Далее <Icon name="next" /><span className="azure-segments" aria-hidden="true">
-          {lesson.sections.map((entry, index) => <i key={entry.id} className={index < displayRead ? 'filled' : ''} />)}
+      <button className="primary azure-full azure-continue" disabled={action.busy || (!canResume && !lesson.readyToComplete && !lesson.completion)}
+        onClick={lesson.completion ? () => navigate('result') : pending ? () => navigate('pending') : canResume ? resumeReading : finish}>
+        {library && lesson.completion ? 'Открыть итог' : canResume ? 'Продолжить чтение' : 'Далее'}
+        <Icon name="next" /><span className="azure-segments" aria-hidden="true">
+          {lesson.sections.map((entry, index) => <i key={entry.id} className={(library ? entry.read : index < displayRead) ? 'filled' : ''} />)}
         </span>
       </button>
       <small>{lesson.completion ? 'Имя изучено' : audio ? 'Аудиоурок прослушан' : lesson.readyToComplete ?
         'Все три раздела прочитаны' : 'Прочитайте три раздела или прослушайте весь урок'}</small>
     </>;
   } else if (page === 'read' && lesson && reader) {
-    body = <AdultReader lesson={lesson} sectionId={reader.id} initialIndex={reader.index} highlight={reader.anchor}
+    body = <AdultReader lesson={lesson} library={library} sectionId={reader.id} initialIndex={reader.index} highlight={reader.anchor}
       quotes={quotes} busy={action.busy} onPosition={value => { position.current = value; }}
+      onTopic={library ? value => void action.run(async () => {
+        const readingPosition = await api.savePosition(lesson, value);
+        setLesson(current => current?.revisionId === lesson.revisionId ? { ...current, readingPosition } : current);
+      }) : undefined}
       onSave={(passage, paragraphIndex) => void action.run(async () => {
         await api.savePosition(lesson, { sectionId: reader.id, paragraphIndex });
         const saved = await api.saveQuote(lesson, passage.anchor);
         setQuotes(entries => [saved, ...entries.filter(entry => noteKey(entry) !== noteKey(saved))]);
       })}
-      onRead={() => void action.run(async () => {
-        if (!await leavePage()) return;
-        const read = await api.markSection(lesson, reader.id);
-        setLesson(read); setCatalog(await api.adultCatalog()); show('card');
-      })}
-      onPractice={() => void action.run(async () => {
-        const response = await api.markPractice(lesson);
-        setLesson({ ...lesson, practiceCompletedAt: response.completedAt });
-      })} />;
+      onRead={markRead} onPractice={markPractice} />;
+    if (library) {
+      const read = lesson.sections.some(section => section.id === reader.id && section.read);
+      dock = <>
+        {reader.id === 'practice' && <button className="secondary azure-full" disabled={action.busy || !!lesson.practiceCompletedAt}
+          onClick={markPractice}><Icon name="check" />{lesson.practiceCompletedAt ? 'Действие отмечено' : 'Отметить действие в жизни'}</button>}
+        <button className="primary azure-full" disabled={action.busy} onClick={read ? back : markRead}>
+          <Icon name={read ? 'back' : 'check'} />{read ? reader.backTo === 'quotes' ? 'К цитатнику' : 'К карточке имени' : 'Отметить раздел прочитанным'}
+        </button>
+      </>;
+    }
   } else if (page === 'audio-library') {
-    body = <><AdultTitle eyebrow="Мои занятия">Аудиотека</AdultTitle>
+    body = library ? <LibraryAudioShelf lesson={lesson} online={offline.online} audioAvailable={offline.online || (!!downloaded && !downloaded.withdrawn)}
+      openFull={() => { setAudioFromLibrary(true); navigate('audio'); }} /> : <><AdultTitle eyebrow="Мои занятия">Аудиотека</AdultTitle>
       {lesson?.audio ? <AdultRow icon="headphones" label={lesson.title} detail="Полная запись урока" onClick={() => navigate('audio')} />
         : <p className="azure-sheet">Пока нет доступных записей.</p>}
     </>;
   } else if (page === 'audio' && lesson) {
-    body = <AdultAudio lesson={lesson} api={api} onError={onError} flushBeforeExit={flushAudio}
+    body = <AdultAudio lesson={lesson} library={library} api={api} onError={onError} flushBeforeExit={flushAudio}
       onProgress={audioProgress => setLesson(current => current ? {
         ...current, audioProgress, readyToComplete: current.readCount === current.sectionCount || audioProgress.complete,
       } : current)} finish={finish} openText={() => openReader('lesson')} />;
-    dock = <button className="primary azure-full" onClick={() => navigate('card')}>К карточке имени</button>;
+    dock = <button className="primary azure-full" onClick={back}>{audioFromLibrary ? 'К аудиотеке' : 'К карточке имени'}</button>;
   } else if (page === 'pending' && lesson) {
     body = <>
       <AdultTitle eyebrow="Итог урока">Урок пройден</AdultTitle><AdultPlate lesson={lesson} variant="compact" />
@@ -322,38 +453,80 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
     </>;
     dock = <button className="primary azure-full" onClick={() => navigate('map')}>На карту имён <Icon name="next" /></button>;
   } else if (page === 'result' && lesson) {
-    body = <>
+    body = library ? <LibraryAdultResult lesson={lesson} catalog={catalog} plan={() => navigate('calendar', lesson.nameCode)} /> : <>
       <AdultTitle eyebrow="Итог урока">Имя изучено</AdultTitle><AdultPlate lesson={lesson} variant="compact" />
       <div className="azure-sheet"><h2>{count} из {total} имён изучено</h2><p>Результат сохранён в вашем профиле.</p></div>
       <h2>Что дальше</h2>
       <AdultRow icon="calendar" label="Запланировать повторение" detail="Выбрать день в личном календаре" onClick={() => navigate('calendar')} />
     </>;
-    dock = <button className="primary azure-full" onClick={() => navigate('map')}>На карту имён <Icon name="next" /></button>;
+    dock = <button className={(library ? 'secondary' : 'primary') + ' azure-full'} onClick={() => navigate('map')}>
+      На карту имён <Icon name={library ? 'map' : 'next'} />
+    </button>;
   } else if (page === 'quotes') {
     body = <>
-      <AdultTitle eyebrow="Личная коллекция">Цитатник</AdultTitle><p className="azure-subtitle">Отрывки, которые вы сохранили во время чтения.</p>
+      {library ? <><h1>Мой цитатник</h1><LibraryQuoteBanner count={quotes.length} /></> :
+        <><AdultTitle eyebrow="Личная коллекция">Цитатник</AdultTitle>
+          <p className="azure-subtitle">Отрывки, которые вы сохранили во время чтения.</p></>}
       {!quotes.length && <div className="azure-sheet"><h2>Пока пусто</h2><p>В уроке нажмите «В цитатник» под выделенным абзацем.</p></div>}
       {Array.from(new Set(quotes.map(quote => quote.title))).map(title => <section key={title} className="azure-quote-group">
-        <h2>{title}</h2>
-        {quotes.filter(quote => quote.title === title).map(quote => <PassageBox key={noteKey(quote)} passage={quote}>
-          {!quote.isCurrent && <p>Сохранено из предыдущей редакции. В уроке вышла обновлённая версия.</p>}
+        {!library && <h2>{title}</h2>}
+        {quotes.filter(quote => quote.title === title).map(quote => <PassageBox key={noteKey(quote)} passage={quote}
+          heading={library ? quote.title : undefined}>
+          {quote.sourceAvailable === false ? <p>Редакция недоступна · отрывок сохранён</p> :
+            !quote.isCurrent && <p>Сохранено из предыдущей редакции.</p>}
+          {quote.replacement && <>
+            {library ? <div className="library-edition-update"><strong>Источник обновился</strong>
+              <p>Отрывок остался в той редакции, в которой вы его сохранили.</p></div> :
+              <p>Обновлённый источник · {quote.replacement.sourceTitle}</p>}
+            {offline.online && <button type="button" className="azure-inline" disabled={action.busy}
+              onClick={() => openQuote(quote, quote.replacement!)}>Открыть обновлённый источник<Icon name="next" /></button>}
+          </>}
           <button type="button" className="azure-inline" disabled={action.busy} onClick={() => openQuote(quote)}>
-            {quote.isCurrent ? 'Открыть в уроке' : 'Открыть исходный абзац'}<Icon name="next" /></button>
+            {quote.sourceAvailable === false ? 'Открыть сохранённую копию' :
+              library ? 'К абзацу в уроке' : quote.isCurrent ? 'Открыть в уроке' : 'Открыть исходный абзац'}<Icon name="next" /></button>
+          {library && quote.sourceAvailable !== false && <button type="button" className="azure-inline"
+            onClick={() => { setSavedCopy(quote); show('quote-source'); }}>Источник отрывка</button>}
           <button type="button" className="azure-inline azure-remove-quote" disabled={action.busy} onClick={() => void action.run(async () => {
             await api.removeQuote(quote); setQuotes(entries => entries.filter(item => noteKey(item) !== noteKey(quote)));
           })}>Убрать из цитатника</button>
         </PassageBox>)}
       </section>)}
     </>;
+  } else if (page === 'quote-source' && savedCopy) {
+    body = library && savedCopy.sourceAvailable !== false ? <>
+      <AdultTitle eyebrow={savedCopy.title}>Источник отрывка</AdultTitle>
+      <LibraryQuoteSource quote={savedCopy} />
+      {savedCopy.editorialStatus === 'editorial_review' && <p className="library-source-note">Атрибуция на редакционной сверке.</p>}
+      <PassageBox passage={savedCopy} heading="Сохранённый отрывок" />
+      <button type="button" className="primary azure-full" onClick={() => openQuote(savedCopy)}>Открыть абзац в уроке <Icon name="next" /></button>
+    </> : <>
+      <AdultTitle eyebrow={savedCopy.title}>Источник отрывка</AdultTitle>
+      <section className="azure-edition-notice">
+        <h2>Редакция недоступна</h2>
+        <p>Редакция урока снята с публикации. Этот отрывок остался в вашем цитатнике.</p>
+      </section>
+      <div className="azure-edition-copy">
+        <h2><Icon name="bookmark" />Сохранённая копия</h2>
+        {savedCopy.deviceOnly && <small className="azure-edition-device-note">Сохранено только на этом устройстве</small>}
+        <blockquote>{savedCopy.text}</blockquote>
+      </div>
+      <button type="button" className="primary azure-full" onClick={() => openByCode(savedCopy.nameCode, 'quotes')}>
+        <Icon name="book" />К карточке имени</button>
+      <button type="button" className="plain azure-full" onClick={() => navigate('quotes')}>
+        <Icon name="back" />Вернуться в цитатник</button>
+    </>;
   } else if (page === 'calendar') {
     body = <AdultCalendar api={api} onError={onError} profile={profile} catalog={catalog} startQuiz={startQuiz}
-      initialDate={reviewDay} openName={code => openByCode(code, 'calendar')} />;
+      initialDate={reviewDay} library={library} reviewName={reviewName} openName={code => openByCode(code, 'calendar')} />;
   } else if (page === 'favorites') {
     body = <><AdultTitle eyebrow="Личная коллекция">Избранные имена</AdultTitle>
       <p className="azure-subtitle">Имена, к которым вы хотите вернуться.</p>
       {!favorites.length && <div className="azure-sheet"><h2>Пока пусто</h2><p>Нажмите звезду на карточке имени.</p></div>}
       {favorites.map(item => <AdultRow key={item.nameCode} icon="star" label={item.title} detail="Открыть карточку"
         onClick={() => openByCode(item.nameCode)} />)}</>;
+  } else if (page === 'progress' && library) {
+    body = <LibraryStudyProgress catalog={catalog} lesson={lesson} history={history} profile={profile}
+      review={() => navigate('calendar')} />;
   } else if (page === 'profile' || page === 'progress') {
     body = <>
       <AdultTitle eyebrow="Взрослый режим">{page === 'profile' ? profile.displayName : 'Мой прогресс'}</AdultTitle>
@@ -381,35 +554,74 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
     </>;
   } else if (page === 'quiz' && lesson && quiz) {
     body = <>
-      <AdultTitle eyebrow="Самопроверка">{lesson.title}</AdultTitle><h2>{quiz.prompt}</h2>
+      {library ? <><h1>Самопроверка</h1><div className="library-quiz-prompt">
+        <span lang="ar" dir="rtl">{lesson.arabic}</span><h2>{quiz.prompt}</h2></div></> :
+        <><AdultTitle eyebrow="Самопроверка">{lesson.title}</AdultTitle><h2>{quiz.prompt}</h2></>}
       <div className="azure-rows">{quiz.choices.map(choice => <button key={choice.id} type="button"
-        className="azure-sheet azure-choice" disabled={action.busy || feedback?.correct} aria-pressed={feedback?.choiceId === choice.id}
-        onClick={() => void action.run(async () => setFeedback(await api.answerAdult(lesson, choice.id, reviewDay ?? null)))}>
+        className="azure-sheet azure-choice" disabled={action.busy || feedback?.correct}
+        aria-pressed={(library ? selectedAnswer : feedback?.choiceId) === choice.id}
+        data-answer={feedback?.choiceId === choice.id ? feedback.correct ? 'correct' : 'retry' : undefined}
+        onClick={() => {
+          if (library) {
+            setSelectedAnswer(choice.id);
+            if (feedback) setFeedback(undefined);
+          } else checkAnswer(choice.id);
+        }}>
+        {library && <i aria-hidden="true">{feedback?.correct && feedback.choiceId === choice.id && <Icon name="check" />}</i>}
         {choice.label}</button>)}</div>
-      {feedback && <p role="status" className="azure-sheet azure-feedback">{feedback.correct
-        ? 'Верно. ' + lesson.title + ' — ' + lesson.translation + '.'
+      {feedback && <p role="status" className="azure-sheet azure-feedback" data-correct={feedback.correct}>{feedback.correct
+        ? library ? 'Верно. ' + feedback.explanation : 'Верно. ' + lesson.title + ' — ' + lesson.translation + '.'
         : 'Попробуйте снова. Вспомните значение имени.'}</p>}
     </>;
-    dock = <button className="primary azure-full" onClick={back}>{reviewDay ? 'К календарю' : 'К прогрессу'}</button>;
+    dock = library && !feedback?.correct ? <button className="primary azure-full"
+      disabled={!selectedAnswer || action.busy} onClick={() => checkAnswer(selectedAnswer)}>Проверить ответ</button> :
+      <button className="primary azure-full" onClick={back}>{reviewDay ? 'К календарю' : 'К прогрессу'}</button>;
   }
   async function toParentAsync() { if (await leavePage()) toParent(); }
+  const contextLabels: Partial<Record<Page, string>> = {
+    home: 'К библиотеке', map: 'К моим занятиям', setup: 'К выбору режима', card: entryPoint === 'home' ? 'К моим занятиям' :
+      entryPoint === 'quotes' ? 'К цитатнику' : entryPoint === 'calendar' ? 'К календарю' : 'К карте имён',
+    locked: 'Назад', read: reader?.backTo === 'quotes' ? 'К цитатнику' : 'К имени', audio: audioFromLibrary ? 'К аудиотеке' : 'К имени',
+    'audio-library': landing === 'audio-library' ? 'К сервисам' : 'К профилю', result: 'К имени', pending: 'К карте имён', quotes: 'К моим занятиям',
+    'quote-source': 'К цитатнику', calendar: reviewName ? 'К итогу урока' : 'К моим занятиям',
+    quiz: reviewDay ? 'К календарю' : 'К прогрессу', profile: 'К моим занятиям',
+    'edit-profile': 'К профилю', progress: 'К профилю', favorites: 'К профилю',
+  };
+  const contexts: Partial<Record<Page, string>> = {
+    card: lesson ? `Имена Аллаха · Имя ${lesson.ordinal} из ${total}` : undefined,
+    read: lesson ? lesson.title + ' · ' + (reader?.id === 'root' ? 'Раздел 2 из 3' : reader?.id === 'practice' ? 'Раздел 3 из 3' : 'Урок') : undefined,
+    audio: lesson ? lesson.title + ' · Полная запись' : undefined,
+    result: 'Имена Аллаха · Итог урока', calendar: 'Личный календарь', quiz: 'Повторение имени', quotes: 'Личный профиль',
+  };
   return <main className={'phone azure-app text-' + (profile?.textScale ?? 'standard') +
-    (__PLATFORM__ ? ' platform platform-adult' : '')} aria-busy={action.busy}>
-    <AdultHeader back={showBack ? (page === 'setup' ? switchMode : back) : undefined}
-      profile={profile && page !== 'setup' ? () => navigate('profile') : undefined} />
-    <div className="azure-content">{body}{syncStatus}{action.error && catalog && <Notice message={action.error} />}</div>
+    (__PLATFORM__ ? ' platform platform-adult' : '') + (library ? ' library-adult' : '')}
+    data-adult-page={page} aria-busy={action.busy}>
+    {library ? <LibraryAdultHeader profile={profile} open={profile && page !== 'setup' ? () => navigate('profile') : undefined} /> :
+      <AdultHeader back={showBack ? (page === 'setup' ? switchMode : back) : undefined}
+        profile={profile && page !== 'setup' ? () => navigate('profile') : undefined} />}
+    <div className="azure-content">
+      {library && catalog && profile && <LibraryAdultContext label={contextLabels[page]} detail={contexts[page]} onBack={
+        page === 'home' ? () => openPlatform('home') : page === 'setup' ? switchMode : back
+      } />}
+      {body}{syncStatus}{action.error && catalog && <Notice message={action.error} />}
+    </div>
     <footer className="azure-footer">
       {dock && <div className="azure-dock">{dock}</div>}
-      {profile && page !== 'setup' && <AdultNav active={active} navigate={navigate} />}
+      {profile && page !== 'setup' && (library ? <PlatformTabs theme="library"
+        current={active === 'quotes' || active === 'calendar' || page === 'audio-library' ||
+          (page === 'audio' && audioFromLibrary) ? 'services' : 'courses'} select={openPlatform} /> :
+        <AdultNav active={active} navigate={navigate} />)}
     </footer>
   </main>;
 }
 
 function NameRow({ item, progress, onClick }: { item: NameItem; progress?: number; onClick: () => void }) {
-  const label = { locked: 'Закрыто', available: 'Доступно', started: 'В процессе', completed: 'Изучено' }[item.status];
+  const status = { locked: 'Закрыто', available: 'Доступно', started: 'В процессе', completed: 'Изучено' }[item.status];
+  const closed = item.withdrawn && !isAccessible(item);
+  const label = closed ? (item.status === 'completed' ? 'Изучено · редакция снята' : 'Редакция снята') : status;
   const visibleProgress = item.status === 'completed' || item.status === 'available' || (item.status === 'started' && progress !== undefined);
   const value = item.status === 'completed' ? 100 : progress ?? 0;
-  return <button className="azure-name-row" type="button" onClick={onClick}>
+  return <button className="azure-name-row" data-status={item.status} type="button" onClick={onClick}>
     <span className="azure-name-number">{String(item.ordinal).padStart(2, '0')}</span>
     <span className="azure-name-label"><strong>{item.title}</strong><small>{item.nameCode === 'ar-rahman' ? 'Милостивый · ' :
       item.nameCode === 'ar-rahim' ? 'Милосердный · ' : ''}{label}</small>

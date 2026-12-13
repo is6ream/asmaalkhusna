@@ -27,6 +27,7 @@ edition = Table(
     Column("translation", String(200), nullable=False),
     Column("definition", Text, nullable=False),
     Column("is_current", Boolean, nullable=False),
+    Column("withdrawn_at", DateTime(timezone=True)),
     UniqueConstraint("id", "name_code", name="uq_adult_edition_name"),
     CheckConstraint(
         "editorial_status <> 'approved' OR (approval_reference IS NOT NULL AND published_at IS NOT NULL)",

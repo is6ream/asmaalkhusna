@@ -7,17 +7,21 @@ from zungara.application import Rejection, check_mode, missing
 from zungara.family.infrastructure.learning_models import course, release_lesson, selection
 from zungara.family.infrastructure.models import Family, Learner
 from zungara.identity.infrastructure.models import membership
-from zungara.infrastructure.transactions import command, lock_learner, owned_child, require_family
+from zungara.infrastructure.transactions import command, lock_learner, owned_child, require_family, require_live_session
 
 
 def course_payload(row):
     return dict(courseId=str(row.id), code=row.code, title=row.title, releaseId=str(row.release_id),
-                track="child", unitCount=row.unit_count)
+                track="child", unitCount=row.unit_count, firstLessonTitle=row.first_lesson_title)
 
 
 def course_rows():
-    count = select(func.count()).where(release_lesson.c.release_id == course.c.release_id).scalar_subquery()
-    return select(course, count.label("unit_count"))
+    lessons = release_lesson.c.release_id == course.c.release_id
+    count = select(func.count()).where(lessons).scalar_subquery()
+    first = (
+        select(release_lesson.c.title).where(lessons).order_by(release_lesson.c.ordinal).limit(1).scalar_subquery()
+    )
+    return select(course, count.label("unit_count"), first.label("first_lesson_title"))
 
 
 def lesson_rows(conn, release_id):
@@ -28,15 +32,33 @@ def lesson_rows(conn, release_id):
 
 
 def plan(conn, learner_id):
-    record = conn.execute(select(selection.c.course_id, selection.c.version)
+    record = conn.execute(select(selection.c.course_id, selection.c.version, selection.c.chosen_by_child)
                           .where(selection.c.learner_id == learner_id)).one_or_none()
     criterion = course.c.id == record.course_id if record else course.c.code == "names"
     active = conn.execute(course_rows().where(criterion)).one_or_none()
+    source = "default"
+    if record:
+        source = "child" if record.chosen_by_child else "parent"
     return dict(
         learnerId=str(learner_id), version=record.version if record else 0,
-        selection=("parent" if record else "default") if active else "none",
+        selection=source if active else "none",
         activeCourse=course_payload(active) if active else None,
     )
+
+
+def change_plan(conn, learner_id, account_id, course_id, version, *, by_child):
+    current = plan(conn, learner_id)
+    if by_child and current["selection"] == "parent":
+        raise Rejection(409, "parent_course_selected", "A parent selected this learner's course")
+    if version != current["version"]:
+        raise Rejection(409, "version_conflict", "Learning plan changed", current_version=current["version"])
+    if conn.scalar(select(course.c.id).where(course.c.id == course_id)) is None:
+        raise missing()
+    values = dict(course_id=course_id, changed_by=account_id, version=version + 1,
+                  changed_at=func.now(), chosen_by_child=by_child)
+    conn.execute(upsert(selection).values(learner_id=learner_id, **values)
+                 .on_conflict_do_update(index_elements=[selection.c.learner_id], set_=values))
+    return plan(conn, learner_id)
 
 
 class PostgresFamilyLearning:
@@ -105,10 +127,11 @@ class PostgresFamilyLearning:
             return command(conn, principal, "family.edit_child", key, dict(childId=str(child_id), **profile), edit)
 
     def courses(self, principal):
-        with self.engine.connect() as conn:
+        with self.engine.connect().execution_options(isolation_level="REPEATABLE READ") as conn:
             if principal.mode == "child":
-                selected = plan(conn, principal.learner_id)["activeCourse"]
-                return [selected] if selected else []
+                current = plan(conn, principal.learner_id)
+                if current["selection"] == "parent":
+                    return [current["activeCourse"]]
             return [course_payload(row) for row in conn.execute(course_rows().order_by(course.c.code.desc()))]
 
     def lessons(self, principal, release_id):
@@ -134,17 +157,16 @@ class PostgresFamilyLearning:
             lock_learner(conn, child_id)
             owned_child(conn, principal.account_id, child_id)
 
-            def choose():
-                current_version = plan(conn, child_id)["version"]
-                if version != current_version:
-                    raise Rejection(409, "version_conflict", "Learning plan changed", current_version=current_version)
-                if conn.scalar(select(course.c.id).where(course.c.id == course_id)) is None:
-                    raise missing()
-                values = dict(course_id=course_id, changed_by=principal.account_id, version=version + 1,
-                              changed_at=func.now())
-                conn.execute(upsert(selection).values(learner_id=child_id, **values)
-                             .on_conflict_do_update(index_elements=[selection.c.learner_id], set_=values))
-                return plan(conn, child_id)
-
             return command(conn, principal, "child.course", key,
-                           dict(childId=str(child_id), courseId=str(course_id), expectedVersion=version), choose)
+                           dict(childId=str(child_id), courseId=str(course_id), expectedVersion=version),
+                           lambda: change_plan(conn, child_id, principal.account_id, course_id, version, by_child=False))
+
+    def select_own_course(self, principal, course_id, version, key):
+        check_mode(principal, "child")
+        learner_id = principal.learner_id
+        with self.engine.begin() as conn:
+            lock_learner(conn, learner_id)
+            require_live_session(conn, principal)
+            return command(conn, principal, "child.own_course", key,
+                           dict(learnerId=str(learner_id), courseId=str(course_id), expectedVersion=version),
+                           lambda: change_plan(conn, learner_id, principal.account_id, course_id, version, by_child=True))

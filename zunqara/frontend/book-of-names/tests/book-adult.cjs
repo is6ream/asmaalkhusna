@@ -53,6 +53,15 @@ async function finishName(p, expectedCount) {
     await role(p,'Разделы имени').waitFor();
     assert.equal(await button(p,'Далее').isDisabled(), true);
     await capture(p, '04-card.png');
+    for (const [label, expectedDuration] of [['Послушать произношение имени', 2], ['Слушать значение', 10]]) {
+      const loaded = p.waitForResponse(response => response.url().includes('/media/lessons/') &&
+        response.headers()['content-type'] === 'audio/wav');
+      await button(p,label).click();
+      assert.ok((await loaded).ok());
+      await p.waitForFunction(max => [...document.querySelectorAll('audio')]
+        .some(audio => !audio.paused && audio.currentTime > 0 && audio.duration > 0 && audio.duration < max), expectedDuration);
+      await button(p,'Остановить звук').click();
+    }
     const boxes = await p.evaluate(() => Object.fromEntries(
       ['.azure-header','.azure-plate','.azure-name-progress','.azure-part-list','.azure-continue','.azure-nav'].map(key=>{
         const {x,y,width,height}=document.querySelector(key).getBoundingClientRect();

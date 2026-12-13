@@ -1,10 +1,38 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ApiError, type Api } from '../api';
+import { ApiError, isEditionWithdrawn, type Api } from '../api';
 import type { AdultLesson } from '../adult-types';
-import { adultClient, loadAdult, saveAdult, uploadAdult, type AdultDownload } from './adult-download';
-import { cacheLessonFiles, canDownload } from './files';
+import { adultClient, loadAdult, saveAdult, uploadAdult, withDeviceCopies, type AdultDownload } from './adult-download';
+import { cacheLessonFiles, canDownload, discardLessonMedia } from './files';
 
 const supported = canDownload && !!navigator.locks;
+
+async function closeDownload(server: Api, key: string, saved: AdultDownload) {
+  const [catalog, quotes] = await Promise.all([server.adultCatalog(), server.adultQuotes()]);
+  const { audio, pronunciation, definitionAudio } = saved.lesson;
+  const urls = [audio, pronunciation, definitionAudio].flatMap(track => track ? [track.url] : []);
+  const closed = await saveAdult(key, latest => {
+    if (!latest) throw new Error('Скачанный урок недоступен.');
+    if (latest.lesson.revisionId !== saved.lesson.revisionId) return latest;
+    const queue = latest.queue.filter(operation => operation.kind === 'removeQuote');
+    const localQuotes = latest.quotes.map(quote =>
+      latest.queue.some(operation => operation.kind === 'saveQuote' && operation.quote.revisionId === quote.revisionId &&
+        operation.quote.anchor === quote.anchor)
+        ? { ...quote, sourceAvailable: false, isCurrent: false, deviceOnly: true }
+        : quote);
+    const visibleQuotes = quotes.filter(quote => !queue.some(operation =>
+      operation.kind === 'removeQuote' && operation.quote.revisionId === quote.revisionId && operation.quote.anchor === quote.anchor));
+    return {
+      ...latest, catalog, withdrawn: true, queue,
+      discardedChanges: !!latest.discardedChanges ||
+        latest.queue.some(operation => operation.kind !== 'removeQuote' && operation.kind !== 'saveQuote'),
+      quotes: withDeviceCopies(visibleQuotes, localQuotes),
+      lesson: { ...latest.lesson, sections: [], passages: [], definition: '', readingPosition: null,
+        audio: null, pronunciation: null, definitionAudio: null, audioProgress: null, readyToComplete: false },
+    };
+  });
+  await discardLessonMedia(urls).catch(() => undefined);
+  return closed;
+}
 
 export function useAdultDownload(server: Api, profile: string, onError: (error: unknown) => void) {
   const key = 'adult/' + profile;
@@ -19,7 +47,7 @@ export function useAdultDownload(server: Api, profile: string, onError: (error: 
   const timer = useRef<number | undefined>(undefined);
 
   const read = useCallback(async () => supported ? loadAdult(key).catch(() => undefined) : undefined, [key]);
-  const sync = useCallback(async function synchronize() {
+  const sync = useCallback(async function synchronize(checkEdition = false) {
     if (!supported || !active.current || !navigator.onLine || running.current) return;
     running.current = true;
     window.clearTimeout(timer.current);
@@ -28,18 +56,35 @@ export function useAdultDownload(server: Api, profile: string, onError: (error: 
       await navigator.locks.request(key, async () => {
         if (!active.current || !navigator.onLine) return;
         let saved = await read();
-        if (!saved?.queue.length) {
-          if (saved && active.current) setRecord(saved);
+        if (!saved) return;
+        if (checkEdition && !saved.withdrawn) {
+          try {
+            await server.adultLesson(saved.lesson.nameCode, saved.lesson.revisionId);
+          } catch (problem) {
+            if (isEditionWithdrawn(problem)) {
+              saved = await closeDownload(server, key, saved);
+              if (active.current) setConfirmed(saved);
+            } else if (!(problem instanceof ApiError && problem.status === 404)) throw problem;
+          }
+        }
+        if (!saved.queue.length) {
+          if (active.current) setRecord(saved);
           return;
         }
         setSyncing(true);
         setError('');
         while (active.current && navigator.onLine && saved.queue.length) {
-          saved = await uploadAdult(server, key, saved);
+          try {
+            saved = await uploadAdult(server, key, saved);
+          } catch (problem) {
+            if (!isEditionWithdrawn(problem) || saved.withdrawn) throw problem;
+            saved = await closeDownload(server, key, saved);
+          }
           if (active.current) setRecord(saved);
         }
         if (!saved.queue.length && active.current) {
           setConfirmed(saved);
+          if (saved.withdrawn) return;
           try {
             const [lesson, catalog, quotes, preferences] = await Promise.all([
               server.adultLesson(saved.lesson.nameCode, saved.lesson.revisionId), server.adultCatalog(),
@@ -49,11 +94,14 @@ export function useAdultDownload(server: Api, profile: string, onError: (error: 
             const current = await saveAdult(key, latest => {
               if (!latest) return saved!;
               return latest.queue.length || latest.lesson.revisionId !== revision ? latest :
-                { ...latest, lesson, catalog, quotes, profile: preferences };
+                { ...latest, lesson, catalog, quotes: withDeviceCopies(quotes, latest.quotes), profile: preferences };
             });
             if (active.current) { setRecord(current); if (!current.queue.length) setConfirmed(current); }
           } catch (problem) {
-            if (problem instanceof ApiError && problem.status === 401) onError(problem);
+            if (isEditionWithdrawn(problem)) {
+              const closed = await closeDownload(server, key, saved);
+              if (active.current) { setRecord(closed); setConfirmed(closed); }
+            } else if (problem instanceof ApiError && problem.status === 401) onError(problem);
           }
         }
       });
@@ -64,7 +112,7 @@ export function useAdultDownload(server: Api, profile: string, onError: (error: 
       const temporary = problem instanceof ApiError && (problem.status === 0 || problem.status >= 500 || problem.status === 429);
       setError(temporary ? 'Изменения сохранены. Повторим отправку, когда появится связь с сервером.' :
         'Сервер пока не принял изменения. Они сохранены на устройстве.');
-      if (temporary) timer.current = window.setTimeout(() => void synchronize(), 5000);
+      if (temporary) timer.current = window.setTimeout(() => void synchronize(checkEdition), 5000);
     } finally {
       running.current = false;
       if (active.current) setSyncing(false);
@@ -77,8 +125,12 @@ export function useAdultDownload(server: Api, profile: string, onError: (error: 
 
   useEffect(() => {
     active.current = true;
-    void read().then(saved => { if (active.current) setRecord(saved); });
-    function updateNetwork() { setOnline(navigator.onLine); if (navigator.onLine) void sync(); }
+    void read().then(saved => {
+      if (!active.current) return;
+      setRecord(saved);
+      if (saved && navigator.onLine) void sync(true);
+    });
+    function updateNetwork() { setOnline(navigator.onLine); if (navigator.onLine) void sync(true); }
     function onVisible() { if (document.visibilityState === 'visible') updateNetwork(); }
     window.addEventListener('online', updateNetwork);
     window.addEventListener('offline', updateNetwork);
@@ -106,11 +158,25 @@ export function useAdultDownload(server: Api, profile: string, onError: (error: 
   async function download(lesson: AdultLesson, currentView: () => boolean) {
     if (!supported || lesson.nameCode !== 'ar-rahman') throw new Error('Скачивание пока доступно для «Ар-Рахмана».');
     const previous = await read();
+    const shortMedia = [lesson.pronunciation, lesson.definitionAudio].flatMap(track => track ? [track.url] : []);
     if (previous?.lesson.revisionId === lesson.revisionId) {
-      if (currentView()) setRecord(previous);
+      if (!previous.shortAudioCached && shortMedia.length) {
+        await cacheLessonFiles(shortMedia, 'adult');
+        if (!currentView()) return;
+        const saved = await saveAdult(key, latest => {
+          if (!latest || latest.withdrawn || latest.lesson.revisionId !== lesson.revisionId) {
+            throw new Error('Открыт другой урок.');
+          }
+          return { ...latest, shortAudioCached: true, lesson: {
+            ...latest.lesson, pronunciation: lesson.pronunciation, definitionAudio: lesson.definitionAudio,
+          } };
+        });
+        if (currentView()) setRecord(saved);
+      } else if (currentView()) setRecord(previous);
       return;
     }
-    await cacheLessonFiles(lesson.audio ? [lesson.audio.url] : [], 'adult');
+    const media = lesson.audio ? [lesson.audio.url, ...shortMedia] : shortMedia;
+    await cacheLessonFiles(media, 'adult');
     if (!currentView()) return;
     const [downloaded, catalog, profile, quotes] = await Promise.all([
       server.adultLesson(lesson.nameCode, lesson.revisionId), server.adultCatalog(), server.adultProfile(), server.adultQuotes(),
@@ -120,7 +186,8 @@ export function useAdultDownload(server: Api, profile: string, onError: (error: 
       if (!currentView()) throw new Error('Открыт другой урок.');
       if (previous?.lesson.revisionId === downloaded.revisionId) return previous;
       if (previous?.queue.length) throw new Error('Сначала отправьте сохранённые изменения.');
-      return { lesson: downloaded, catalog, profile, quotes, queue: [] };
+      return { lesson: downloaded, catalog, profile, quotes: withDeviceCopies(quotes, previous?.quotes),
+        queue: [], shortAudioCached: shortMedia.length > 0 };
     });
     if (currentView()) setRecord(saved);
   }
