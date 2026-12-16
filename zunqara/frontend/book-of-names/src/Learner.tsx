@@ -489,6 +489,7 @@ function SproutCard() {
   </section>;
 }
 
+const objectLabels: Partial<Record<Gift, string>> = { hug: 'Тёплый плед', cat: 'Чистая вода' };
 const giftLabels: Record<Gift, string> = { rain: 'Дождь', apple: 'Яблоко', hug: 'Объятия', cat: 'Кошка', bed: 'Уютный сон' };
 
 function GiftScene({
@@ -503,7 +504,7 @@ function GiftScene({
       <p className="library-child-kicker">Ар-Рахман · Игра 1 из 2</p><h1>Найди пять благ</h1>
     </>}
     <div className="section-heading">
-      {library ? <h2>{giftLabels[gift]}</h2> : <h1>Найди пять благ</h1>}
+      {library ? <h2>{preference.people ? giftLabels[gift] : objectLabels[gift] ?? giftLabels[gift]}</h2> : <h1>Найди пять благ</h1>}
       <span className="count">{count} из 5</span>
     </div>
     <GiftBoard gift={gift} preference={preference} busy={busy} onFind={onFind} onMiss={onMiss} onSelect={onSelect} />

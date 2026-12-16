@@ -5,8 +5,10 @@ const name = '/me/adult/names/ar-rahman';
 const part = (page, title) => page.locator('.azure-part').getByText(title, { exact: true }).click();
 const menu = (page, title) => page.getByRole('navigation', { name: 'Разделы платформы' })
   .getByRole('button', { name: title, exact: true });
+const waitForSync = page => page.locator('.azure-offline-status').waitFor({ state: 'hidden' });
 const snap = async (page, file) => {
   await page.evaluate(() => document.fonts.ready);
+  await waitForSync(page);
   await page.screenshot({ path: path.join(process.env.BOOK_TEST_OUTPUT, file) });
 };
 async function setup(page, displayName) {
@@ -29,8 +31,12 @@ run(async makePage => {
   await heading(page, 'Библиотека');
   await menu(page, 'Курсы').click();
   await button(page, /Имена Аллаха/).click();
-  await click(page, 'Учиться самому');
+  await click(page, 'Начать урок');
   await setup(page, 'Мария');
+  await heading(page, 'Разделы имени');
+  await click(page, 'К карте имён');
+  await heading(page, 'Карта имён');
+  await click(page, 'К моим занятиям');
   await heading(page, 'Мои занятия');
   await click(page, 'Все 99 имён');
   await heading(page, 'Карта имён');
@@ -59,6 +65,7 @@ run(async makePage => {
   await text(page, 'Тема 3 из 3');
   await heading(page, 'Разница с Ар-Рахим');
   await page.locator('main[aria-busy=false]').waitFor();
+  await waitForSync(page);
   const topicPosition = (await get(page, name)).readingPosition;
   assert.equal(topicPosition.sectionId, 'lesson');
   assert.ok(topicPosition.paragraphIndex > 0);
@@ -70,7 +77,9 @@ run(async makePage => {
   await click(page, 'Цитатник');
   await heading(page, 'Мой цитатник');
   await text(page, 'Сохранён 1 отрывок');
+  await waitForSync(page);
   const [stored] = await get(page, '/me/adult/quotes');
+  assert.ok(stored, 'The saved passage should be on the server when synchronization finishes');
   assert.equal(await page.locator('.azure-quote blockquote').textContent(), stored.text);
   await snap(page, '09 Личный цитатник.png');
   await click(page, 'Источник отрывка');
@@ -89,6 +98,8 @@ run(async makePage => {
 
   await part(page, 'Корень');
   await heading(page, 'Корень имени');
+  assert.equal(await page.locator('.library-reading-root small').evaluate(el => getComputedStyle(el).color),
+    'rgb(54, 83, 65)', 'The root label must use dark ink on the pale green illustration');
   await snap(page, '10 Корень имени.png');
   await click(page, 'Отметить раздел прочитанным');
   await text(page, '2 из 3 прочитано');

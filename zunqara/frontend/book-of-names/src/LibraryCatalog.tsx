@@ -17,7 +17,7 @@ export function libraryBooks(courses: Course[], openCourse: (course: Course) => 
         code: course.code, title: course.title,
         image: course.code === 'letters' || course.code === 'names' ? libraryArt(course.code + '-cover.jpg') : '/art/platform/book.webp',
         searchable: [course.title, course.firstLessonTitle].filter(Boolean).join(' '),
-        detail: course.code === 'names' ? 'Детям и взрослым' : 'Детям',
+        detail: course.code === 'names' ? 'Детям и взрослым' : 'Детям · ' + course.unitCount + ' уроков',
         audience: course.code === 'letters' ? 'child' as const : 'all' as const,
         open: () => openCourse(course), progress: course.code === 'letters' ? lettersProgress : undefined,
       })),
@@ -52,7 +52,7 @@ export function LibraryHome({ books, childName, openCatalog, openServices, openA
   return <>
     <h1>Библиотека</h1>
     {main && <article className="library-feature">
-      <img alt="" src={libraryArt('letters-feature.jpg')} />
+      <img alt="" src={libraryArt('letters-banner.jpg')} />
       <div>
         <small>{childName ? childName + ' · Текущий курс' : 'Курс для детей'}</small>
         <h2>{main.title}</h2>
@@ -63,14 +63,16 @@ export function LibraryHome({ books, childName, openCatalog, openServices, openA
     <section className="library-home-section">
       <SectionTitle title="Книжная полка" link="В каталог" open={openCatalog} />
       <div className="library-books library-shelf-books">{books.filter(book => book.code !== 'letters').map(book =>
-        <LibraryBook key={book.code} book={book} shelf open={book.code === 'names' ? () => openAdult('home') :
-          book.code === 'stories' ? () => openAdult('audio') : undefined} />)}</div>
+        <LibraryBook key={book.code} book={book} shelf open={book.code === 'names' ? () => openAdult('home') : undefined} />)}</div>
     </section>
     <section className="library-home-section">
       <SectionTitle title="Сервисы" link="Все сервисы" open={openServices} />
-      <div className="platform-grid platform-links">
-        <button className="panel" onClick={() => openAdult('audio')}><Icon name="headphones" />Аудиотека</button>
-        <button className="panel" onClick={() => openAdult('quotes')}><Icon name="bookmark" />Цитатник</button>
+      <div className="platform-grid library-shortcuts">
+        {([['audio', 'Аудиотека'], ['quotes', 'Цитатник']] as const).map(([entry, title]) =>
+          <button type="button" key={entry} onClick={() => openAdult(entry)}>
+            <img src={libraryArt(entry + '-cover.jpg')} alt="" />
+            {title}<span aria-hidden="true">→</span>
+          </button>)}
       </div>
     </section>
   </>;
@@ -91,8 +93,7 @@ export function LibraryCatalogList({ books, loaded, error, retry, searchBox, mat
         <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(id)}>{title}</button>)}
     </div>
     {error ? <Notice message={error} retry={retry} /> : !loaded ? <p role="status">Загружаем курсы…</p> :
-      visible.length ? <section className="library-home-section library-course-grid">
-        <h2>Курсы платформы</h2>
+      visible.length ? <section className="library-course-grid" aria-label="Курсы платформы">
         <div className="library-books">{visible.map(book => <LibraryBook book={book} key={book.code} />)}</div>
       </section> : <div className="panel stack catalog-empty">
         <span className="mini-icon"><Icon name="search" /></span>

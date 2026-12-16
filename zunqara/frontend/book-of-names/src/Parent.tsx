@@ -173,7 +173,8 @@ function FamilyDashboard({ api, onError, family, courses, lessons, writing, setW
     {nav && !writing && nav.section !== 'diary' && <LibraryBack onClick={() => nav.open('diary')} />}
     {nav && !writing && nav.section === 'diary' && child && <h1>Дневник семьи</h1>}
     {showEmpty && <LibraryFamilyEmpty onConnect={() => setLinking(true)} onCreate={() => setAdding(true)} />}
-    {nav && !writing && nav.section === 'profile' && <><h1>Профили детей</h1>{childPicker}</>}
+    {nav && !writing && nav.section === 'profile' && <><h1>Профиль ребёнка</h1>{childPicker}</>}
+    {nav && !writing && nav.section === 'devices' && <><h1>Устройства ребёнка</h1>{childPicker}</>}
     {children.error && <Notice message={children.error} retry={children.refresh} />}
     {!children.result && !children.error && <p role="status">Загружаем профили…</p>}
     {!nav && children.result && !writing && <div className="pair family-tabs">
@@ -198,7 +199,12 @@ function FamilyDashboard({ api, onError, family, courses, lessons, writing, setW
       <button type="button" className="plain library-parent-link" aria-expanded={adding}
         onClick={() => setAdding(open => !open)}>{adding ? 'Закрыть форму' : 'Добавить ребёнка'}</button>
       {addForm}
-      <button type="button" className="plain library-parent-link" onClick={() => nav.open('profile')}>Профиль и устройства ребёнка</button>
+      <div className="library-diary-actions">
+        <button type="button" className="secondary" onClick={() => nav.open('profile')}>Профиль ребёнка</button>
+        <button type="button" className="secondary" onClick={() => nav.open('devices')}>Устройства</button>
+        <button type="button" className="secondary" onClick={() => nav.open('assignments')}>Все задания</button>
+        <button type="button" className="secondary" onClick={() => nav.open('report')}>Отчёт за неделю</button>
+      </div>
     </>}
   </>;
 }
@@ -326,7 +332,10 @@ function ChildDashboard({ child, courses, lessons, family, api, onError, refresh
   }, [writing, preset]);
 
   const librarySection = nav?.section;
-  useEffect(() => { if (librarySection) setNotice(''); }, [librarySection]);
+  useEffect(() => {
+    if (librarySection) setNotice('');
+    if (librarySection === 'diary') setReportTarget(undefined);
+  }, [librarySection]);
   useEffect(() => {
     if (writing || librarySection === 'diary' || librarySection === 'course' ||
         librarySection === 'assignments' || librarySection === 'report') refresh();
@@ -387,7 +396,9 @@ function ChildDashboard({ child, courses, lessons, family, api, onError, refresh
           {dueEnabled && <input aria-label="Срок задания" type="date" required min={dayIn(family.timeZone, new Date())}
             value={due} onChange={event => setDue(event.currentTarget.value)} />}
         </fieldset>}
-        {nav && lesson && <div className="library-parent-preview"><i><Icon name="mail" /></i>
+        {nav && lesson && <div className="library-parent-preview">
+          {course?.code === 'letters' || course?.code === 'names' ?
+            <img src={libraryArt(course.code + '-cover.jpg')} alt="" /> : <i><Icon name="mail" /></i>}
           <div><strong>Письмо · {child.displayName}</strong>
             <p>{actionKind === 'lesson' ? 'Пройти урок' : serviceNames[actionKind]} «{lesson.title}»{due && ' · до ' + dateLabel(due)}</p></div>
         </div>}
@@ -499,7 +510,8 @@ function ChildDashboard({ child, courses, lessons, family, api, onError, refresh
         })}>Показать ещё задания сервисов</button>}
       </LibraryAssignments>}
       {nav.section === 'report' && report}
-      {nav.section === 'profile' && <>{profile}{pairingPanel}{devices}</>}
+      {nav.section === 'profile' && profile}
+      {nav.section === 'devices' && <>{pairingPanel}{devices}</>}
       {notice && <p className="positive" role="status">{notice}</p>}
       {action.error && <Notice message={action.error} />}
     </div>;

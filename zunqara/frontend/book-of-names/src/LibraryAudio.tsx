@@ -1,3 +1,4 @@
+import { libraryArt } from './LibraryShell';
 import { useEffect, useRef, useState } from 'react';
 import type { AdultLesson, LessonAudio } from './adult-types';
 import { Icon, Notice } from './ui';
@@ -40,7 +41,7 @@ export function LibraryAudioShelf({ lesson, online, audioAvailable, openFull }: 
   return <>
     <h1>Аудиотека</h1>
     {audioAvailable && lesson?.audio && <article className="library-audio-hero">
-      <img src="/art/adult-folio.jpg" alt="" />
+      <img src={libraryArt('audio-cover.jpg')} alt="" />
       <div>
         <small>Полный аудиоурок</small>
         <h2>{lesson.title}</h2>

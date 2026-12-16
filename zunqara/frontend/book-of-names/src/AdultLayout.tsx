@@ -1,3 +1,4 @@
+import { libraryArt } from './LibraryShell';
 import { useEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
 import { Icon } from './ui';
 import { playbackTime } from './LibraryAudio';
@@ -57,7 +58,7 @@ export function AdultPlate({ lesson, favorite, sound = false, variant = 'card', 
   favorite?: () => void; openPronunciation?: () => void; sound?: boolean; variant?: 'card' | 'cover' | 'compact' | 'progress'; action?: ReactNode; library?: boolean;
 }) {
   return <div className={'azure-plate azure-plate-' + variant}>
-    <img src="/art/adult-folio.jpg" alt="" />
+    <img src={library ? libraryArt('names-banner.jpg') : '/art/adult-folio.jpg'} alt="" />
     <div className="azure-plate-copy">
       {variant === 'cover' && <p className="azure-eyebrow">Имя {String(lesson.ordinal).padStart(2, '0')} / 99</p>}
       <span className="azure-ar" lang="ar" dir="rtl">{lesson.arabic}</span>

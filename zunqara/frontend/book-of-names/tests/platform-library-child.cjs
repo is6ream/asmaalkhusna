@@ -154,6 +154,15 @@ run(async makePage => {
   await button(parent, /Ар-Рахман.*Назначено/).waitFor();
   await button(parent, /Ар-Рахман.*Выполнено/).waitFor();
   await screenshot(parent, '01 Дневник семьи.png');
+  await click(parent, 'Профиль ребёнка');
+  await heading(parent, 'Профиль ребёнка');
+  await click(parent, 'К дневнику семьи');
+  await click(parent, 'Все задания');
+  await heading(parent, 'Задания ребёнка');
+  await click(parent, 'К дневнику семьи');
+  await click(parent, 'Отчёт за неделю');
+  await heading(parent, 'Отчёт за неделю');
+  await click(parent, 'К дневнику семьи');
   await button(parent, /Ар-Рахман.*Назначено/).click();
   await screenshot(parent, '04 Задания ребёнка.png');
   await parent.locator('.library-parent-task').filter({ hasText: 'Практика дома' }).locator('summary').click();
@@ -226,6 +235,7 @@ run(async makePage => {
   await text(child, 'Найдено 2 из 5');
   await click(child, 'Продолжить игру');
   await child.locator('.play-board').getByRole('button', { name: 'Плед', exact: true }).waitFor();
+  await heading(child, 'Тёплый плед');
   await screenshot(child, 'Игра без изображений людей.png');
   await illustrationSwitch(false).click();
   await illustrationSwitch(true).waitFor();

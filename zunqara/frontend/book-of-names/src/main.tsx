@@ -212,7 +212,7 @@ function Access({ mode, form, expired, onMode, onSignedIn, onEnter, theme, onThe
           <span><strong>Детский режим</strong><small>Мои курсы, игры и награды</small></span><Icon name="next" />
         </button>
         <button className="library-mode-choice" type="button" aria-label="Взрослый режим" disabled={action.busy} onClick={() => enter('platform')}>
-          <img alt="" src={libraryArt('adult-mode.jpg')} />
+          <img alt="" src={libraryArt('names-cover.jpg')} />
           <span><strong>Взрослый режим</strong><small>Учиться самому и назначать задания детям</small></span><Icon name="next" />
         </button>
       </div>

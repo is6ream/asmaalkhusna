@@ -4,9 +4,10 @@ import { Icon } from './ui';
 import { serviceNames } from './family-types';
 import { dateLabel, dayIn } from './ParentReports';
 import { platformArt } from './platform-theme';
+import { libraryArt } from './LibraryShell';
 import './library-parent.css';
 
-export type LibrarySection = 'diary' | 'course' | 'assignments' | 'report' | 'profile' | 'inbox';
+export type LibrarySection = 'diary' | 'course' | 'assignments' | 'report' | 'profile' | 'devices' | 'inbox';
 export type LibraryNavigation = { section: LibrarySection; open: (section: LibrarySection) => void };
 type Status = 'Назначено' | 'В работе' | 'Выполнено' | 'Снято';
 export type LibraryTask = {
@@ -14,8 +15,8 @@ export type LibraryTask = {
   sortDate?: string | null; children?: ReactNode; onResult?: () => void;
 };
 
-const courseCover = (course: Course) => platformArt(course.code === 'names'
-  ? 'library-course-names.jpg' : course.code === 'letters' ? 'library-course-letters.jpg' : 'book.webp');
+const courseCover = (course: Course) => course.code === 'letters' || course.code === 'names'
+  ? libraryArt(course.code + '-cover.jpg') : platformArt('book.webp');
 
 export function LibraryBack({ onClick }: { onClick: () => void }) {
   return <button type="button" className="plain library-parent-back" onClick={onClick}><Icon name="back" />К дневнику семьи</button>;

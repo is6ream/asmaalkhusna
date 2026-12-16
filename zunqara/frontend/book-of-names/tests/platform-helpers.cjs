@@ -93,7 +93,7 @@ async function chooseLibraryCourse(parent, title) {
 }
 
 async function pairLibrary(parent, child) {
-  await click(parent, 'Профиль и устройства ребёнка');
+  await click(parent, 'Устройства');
   await pair(parent, child);
   await click(parent, 'К дневнику семьи');
 }

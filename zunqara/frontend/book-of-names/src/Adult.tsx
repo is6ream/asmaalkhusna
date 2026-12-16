@@ -9,7 +9,7 @@ import { LibraryAudioShelf } from './LibraryAudio';
 import { LibraryAdultContext, LibraryAdultResult, LibraryQuoteBanner, LibraryQuoteSource,
   LibraryStudyProgress, LibraryAdultSettings } from './LibraryAdult';
 import { PlatformTabs, type PlatformTab } from './PlatformTabs';
-import { LibraryHeader } from './LibraryShell';
+import { LibraryHeader, libraryArt } from './LibraryShell';
 import type { AdultEntry, AdultLesson, AdultProfile, Catalog, Favorite, NameItem, Quiz, QuizFeedback, QuizHistory,
   ReadingPosition, SavedPassage, SectionId } from './adult-types';
 import { Icon, Notice, useAction } from './ui';
@@ -331,7 +331,7 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
   } else if (page === 'setup' || page === 'edit-profile') {
     body = <>
       <AdultTitle eyebrow="Взрослый режим">{page === 'setup' ? 'Как к вам обращаться?' : 'Настройки профиля'}</AdultTitle>
-      {page === 'setup' && <img className="azure-setup-art" src="/art/adult-folio.jpg" alt="" />}
+      {page === 'setup' && <img className="azure-setup-art" src={library ? libraryArt('names-banner.jpg') : '/art/adult-folio.jpg'} alt="" />}
       <form className="azure-profile-form" id="adult-profile" onSubmit={saveProfile}>
         <label className="field">Имя или псевдоним<input name="name" required maxLength={60}
           defaultValue={page === 'setup' ? '' : profile.displayName} autoComplete="nickname" /></label>
@@ -363,7 +363,7 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
       <div className="azure-quick">
         <button type="button" onClick={() => navigate('calendar')}><img src="/art/adult-calendar.jpg" alt="" />
           <strong>Мой календарь</strong><span><Icon name="next" /></span></button>
-        <button type="button" onClick={() => navigate('quotes')}><img src="/art/adult-quotes.jpg" alt="" />
+        <button type="button" onClick={() => navigate('quotes')}><img src={library ? libraryArt('quotes-cover.jpg') : '/art/adult-quotes.jpg'} alt="" />
           <strong>Цитатник</strong><span><Icon name="next" /></span></button>
       </div>
       <div className="azure-line"><h2>Имена в работе</h2><small>{count} из {total} изучено</small></div>
@@ -379,7 +379,7 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
       {library ? <div className="library-adult-map">
         <div><small>Изучено имён</small><strong>{count} <small>из {total}</small></strong>
           <progress className="azure-progress-bar" value={count} max={total} aria-label="Изучено имён" /></div>
-        <img src="/art/platform/library-course-names.jpg" alt="" />
+        <img src={libraryArt('names-cover.jpg')} alt="" />
       </div> : <div className="azure-sheet azure-map-summary"><Ring count={count} total={total} /><div>
         <strong>Ваш путь</strong><p>Изучайте имена по порядку.<br />К пройденным можно вернуться.</p></div></div>}
       <div className="azure-line"><h2>Имена по порядку</h2><small>{total}</small></div>

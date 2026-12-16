@@ -1,3 +1,4 @@
+import { libraryArt } from './LibraryShell';
 import { useCallback, useState } from 'react';
 import type { Api } from './api';
 import { AdultPlate, AdultRow } from './AdultLayout';
@@ -40,7 +41,7 @@ export function LibraryQuoteBanner({ count }: { count: number }) {
   const endings: Record<string, string> = { one: 'отрывок', few: 'отрывка', many: 'отрывков' };
   const quantity = endings[new Intl.PluralRules('ru').select(count)] ?? 'отрывков';
   return <div className="library-quote-banner">
-    <img src="/art/adult-quotes.jpg" alt="" />
+    <img src={libraryArt('quotes-cover.jpg')} alt="" />
     <div><h2>Имена Аллаха</h2><p>{count === 1 ? 'Сохранён 1 отрывок' : count + ' ' + quantity + ' в цитатнике'}</p></div>
   </div>;
 }
@@ -49,7 +50,7 @@ export function LibraryQuoteSource({ quote }: { quote: SavedPassage }) {
   const source = /^https?:\/\//i.test(quote.sourceUrl)
     ? <a href={quote.sourceUrl} target="_blank" rel="noreferrer">{quote.sourceTitle}</a> : quote.sourceTitle;
   return <div className="library-source-banner">
-    <img src="/art/adult-folio.jpg" alt="" />
+    <img src={libraryArt('names-banner.jpg')} alt="" />
     <div><small>По методичке курса</small>
       <h2>{source}</h2><p>{quote.sourceEdition}</p>
     </div>

@@ -1,5 +1,22 @@
 const { assert, button, click, heading, label, text, login, addChild, chooseLibraryCourse, pairLibrary, get, screenshot, run } = require('./platform-helpers.cjs');
 
+async function checkDock(page, selector) {
+  const original = page.viewportSize();
+  for (const [width, height] of [[320, 568], [375, 667], [414, 784], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    const layout = await page.evaluate(async selector => {
+      await document.fonts.ready;
+      const nav = document.querySelector('.library-platform-nav').getBoundingClientRect();
+      const last = document.querySelector(selector).getBoundingClientRect();
+      return { overflow: document.documentElement.scrollWidth - innerWidth, bottom: nav.bottom, obscured: last.bottom - nav.top };
+    }, selector);
+    assert.equal(layout.overflow, 0);
+    assert.ok(layout.bottom <= height, 'The library navigation must stay on screen');
+    assert.ok(layout.obscured <= 0, selector + ' should fit above the dock on ' + width + '×' + height);
+  }
+  await page.setViewportSize(original);
+}
+
 async function phase(page, failFirst = false) {
   await button(page, 'К заданиям урока').waitFor();
   const entry = await get(page, '/me/learning-entry');
@@ -45,9 +62,15 @@ run(async makePage => {
   await click(parent, 'Библиотека');
   await click(parent, 'Готово');
   await heading(parent, 'Библиотека');
+  await button(parent, 'Выбрать урок').waitFor();
+  await parent.locator('.library-shortcuts img').evaluateAll(async images => Promise.all(images.map(image => image.decode())));
+  assert.equal(await parent.locator('.library-shortcuts img').count(), 2);
+  assert.equal(await button(parent, 'Истории и поступки').count(), 0, 'Unreleased stories must not open the audio library');
+  await checkDock(parent, '.library-shortcuts');
   await screenshot(parent, 'Библиотека — главная.png');
   await click(parent, 'Курсы');
   await heading(parent, 'Каталог курсов');
+  await button(parent, 'Имена Аллаха').waitFor();
   await screenshot(parent, 'Библиотека — каталог.png');
   await click(parent, 'Взрослым');
   await button(parent, 'Имена Аллаха').waitFor();
@@ -66,6 +89,9 @@ run(async makePage => {
   await button(parent, /Имена Аллаха/).click();
   await heading(parent, 'Имена Аллаха');
   await button(parent, /Ар-Рахман.*Милостивый/).waitFor();
+  assert.deepEqual(await parent.locator('.library-formats > span').allTextContents(), ['Чтение', 'Аудио', 'Практика']);
+  await button(parent, 'Выбрать курс для ребёнка').waitFor();
+  await checkDock(parent, '.library-assign');
   await screenshot(parent, 'Библиотека — курс имён.png');
   await click(parent, 'К каталогу');
   assert.equal(await search.inputValue(), '  АР — РАХМАН ');
@@ -82,6 +108,7 @@ run(async makePage => {
   await click(parent, 'Очистить поиск');
   await button(parent, /Арабские буквы/).click();
   await heading(parent, 'Арабские буквы');
+  await parent.locator('.library-program-row').first().waitFor();
   await screenshot(parent, 'Библиотека — курс букв.png');
   await click(parent, 'Все 14 уроков');
   await parent.locator('.library-program-row').nth(13).waitFor();
@@ -167,6 +194,8 @@ run(async makePage => {
   await click(library,/Начать задание · Алиф и ба/);
   assert.equal(await button(library,'Скачать урок для офлайна').count(),0);
   await text(library,'Урок скачан.');
+  assert.equal(await library.locator('.library-folio').count(), 2);
+  await screenshot(library, 'Библиотека — разворот букв.png');
   const entry = await get(library,'/me/learning-entry');
   const packet = await get(library,'/me/attempts/' + entry.nextAction.attemptId + '/offline');
   await library.waitForFunction(()=>!!navigator.serviceWorker.controller);
@@ -191,6 +220,8 @@ run(async makePage => {
   await text(parent,'За эту неделю занятий пока нет.');
   await library.context().setOffline(false);
   await heading(library,'Получилось!');
+  await library.locator('.library-bookmark').evaluate(image => image.decode());
+  await screenshot(library, 'Библиотека — награда.png');
   await click(library,'Посмотреть на полке');
   await heading(library,'Моя полка');
   await library.getByAltText('Новая закладка на полке').waitFor();

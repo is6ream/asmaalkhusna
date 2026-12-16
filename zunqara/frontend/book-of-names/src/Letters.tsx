@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Api, Attempt, Completed, Entry, Lesson } from './api';
 import { ExerciseStep, Bilingual, LessonMedia } from './ExerciseStep';
 import { ChildServices } from './ChildServices';
@@ -8,9 +8,12 @@ import { platformArt, type PlatformTheme } from './platform-theme';
 import { awaitingSync, localAnswersAvailable, wantsCompletion } from './offline/lesson';
 import { AutoDownloadSetting } from './offline/automatic';
 import { useOfflineLesson, usePrepareAttempt } from './offline/useOfflineLesson';
-import { Header, Icon, Notice, useAction } from './ui';
+import { Header, Icon, Notice, useAction, useResource } from './ui';
 import type { ServiceRun } from './family-types';
 import type { ProfileSection, ProfileStyle } from './account-types';
+import { LibraryChildHeader } from './LibraryChild';
+import { libraryArt } from './LibraryShell';
+import { readNamesAppearance } from './useNamesAppearance';
 import './platform.css';
 
 type Page = 'map' | 'study' | 'step' | 'finish' | 'waiting' | 'reward' | 'world' | 'view' | 'mail' | 'profile' | 'settings';
@@ -47,6 +50,11 @@ export function Letters({ api, profile, device, entry, refresh, onError, theme, 
   const isFirstReward = currentLesson?.ordinal === 1;
   const title = currentLesson?.title ?? lessonTitle;
   const campus = theme === 'campus';
+  const loadAccount = useCallback((signal: AbortSignal) => !campus && offline.online
+    ? api.account(signal) : Promise.resolve(undefined), [campus, offline.online, api]);
+  const account = useResource(loadAccount, onError);
+  const allowAnimals = account.result?.namesPeopleAllowed === true && readNamesAppearance(profile).people;
+  const shell = campus ? 'phone platform letters' : 'phone platform letters library-child';
 
   useEffect(() => {
     if (!local?.receipt || confirmed.current === local.attempt.id) return;
@@ -154,13 +162,15 @@ export function Letters({ api, profile, device, entry, refresh, onError, theme, 
   const closeSettings = () => { setPage(settingsFrom); requestAnimationFrame(() => window.scrollTo(0, settingsScroll.current)); };
   const back = page === 'settings' ? closeSettings : docked || familyPage ? undefined : () => show(page === 'view' ? 'world' : 'map');
 
-  if (familyPage) return <main className="phone platform letters">
-    <Header title={page === 'mail' ? 'Мои письма' : 'Мой профиль'} back={() => show('map')} />
+  if (familyPage) return <main className={shell}>
+    {campus ? <Header title={page === 'mail' ? 'Мои письма' : 'Мой профиль'} back={() => show('map')} /> :
+      <LibraryChildHeader name={account.result?.displayName} profile={() => openProfile('platform')} />}
     <div className="screen stack">
       {feedback && <p role="status">{feedback}</p>}
       {action.error && <Notice message={action.error} />}
       <ChildServices api={api} entry={entry} onError={onError} familyView={{
-        page: page === 'mail' ? 'tasks' : 'profile', lettersTheme: theme,
+        page: page === 'mail' ? 'tasks' : 'profile', lettersTheme: theme, library: !campus,
+        online: offline.online, offlineAssignmentId: local?.attempt.assignmentId,
         onPage: target => show(target === 'tasks' ? 'mail' : 'profile'),
         account: section => openProfile('platform', section), map: () => show('map'), collection: () => show('world'),
         lesson: (lesson, assignment) => pickLesson(lesson, assignment.id),
@@ -168,13 +178,21 @@ export function Letters({ api, profile, device, entry, refresh, onError, theme, 
     </div>
   </main>;
 
-  return <main className="phone platform letters">
+  return <main className={shell}>
+    {!campus ? <LibraryChildHeader name={account.result?.displayName} profile={() => show('profile')}
+      settings={page === 'settings' ? undefined : openSettings} /> :
     <Header title={page === 'settings' ? 'Настройки' : 'Арабские буквы'} back={back}
       end={page !== 'settings' && <div className="account-header-actions">
         <button className="icon-button" aria-label="Мой профиль" onClick={() => show('profile')}><Icon name="person" /></button>
         <button className="icon-button" aria-label="Настройки" onClick={openSettings}><Icon name="settings" /></button>
-      </div>} />
+      </div>} />}
     <div className={'screen stack letters-content' + (page === 'step' ? ' letters-exercise' : '')}>
+      {!campus && back && <div className="library-course-context">
+        <button type="button" className="plain library-child-link" onClick={back}><Icon name="back" />
+          {page === 'settings' ? 'Назад' : page === 'view' ? 'К коллекции' : 'К буквам'}
+        </button>
+        <small>{currentLesson && page !== 'settings' ? 'Урок ' + currentLesson.ordinal + ' из ' + units.length : 'Арабские буквы'}</small>
+      </div>}
       {page === 'map' && <>
         <header className="page-title"><h1>{campus ? 'Путь по буквам' : 'Полка арабских букв'}</h1>
           <p>Арабские буквы · {progress} из {units.length} изучено</p></header>
@@ -205,14 +223,14 @@ export function Letters({ api, profile, device, entry, refresh, onError, theme, 
       </>}
       {page === 'study' && attempt && <>
         <div className="page-title"><h1>{title}</h1><p>Послушай и рассмотри буквы.</p></div>
-        {attempt.cards.map((card, index) => <section key={index} className="panel stack">
+        {campus ? attempt.cards.map((card, index) => <section key={index} className="panel stack">
           <h2><Bilingual text={card.title} /></h2><p><Bilingual text={card.text} /></p>
           {card.media.map(media => <LessonMedia key={media.url} media={media} />)}
-        </section>)}
+        </section>) : <LibraryLetterPages cards={attempt.cards} />}
         {offlineStatus}
         <button className="primary bottom" onClick={() => show(attempt.state === 'ready' ? 'finish' : 'step')}>К заданиям урока</button>
       </>}
-      {page === 'step' && attempt && <><h1>{title}</h1><ExerciseStep attempt={attempt} letter picked={picked} choose={setPicked}
+      {page === 'step' && attempt && <><h1>{title}</h1><ExerciseStep attempt={attempt} letter libraryLetters={!campus} allowAnimals={allowAnimals} picked={picked} choose={setPicked}
         send={() => record(picked)} reveal={() => record()} busy={action.busy} feedback={feedback} error={action.error} /></>}
       {page === 'finish' && <>
         <h1>Задания выполнены</h1><p>{title}</p>
@@ -222,7 +240,10 @@ export function Letters({ api, profile, device, entry, refresh, onError, theme, 
         <button className="primary bottom" onClick={() => show('map')}>На карту</button></>}
       {page === 'reward' && <>
         <h1>Получилось!</h1><p>Пара «{title}» изучена.</p>
-        <div className="letter-card">{isFirstReward ? <img src={platformArt(campus ? 'key.webp' : 'bookmark.webp')} alt="" /> :
+        <div className="letter-card">{!campus ? <>
+          <img className="library-bookmark" src={libraryArt('bookmark.webp')} alt="" />
+          <strong>Закладка за урок {currentLesson?.ordinal} · {title}</strong>
+        </> : isFirstReward ? <img src={platformArt('key.webp')} alt="" /> :
           <strong>{String(currentLesson?.ordinal ?? 0).padStart(2, '0')} · {title}</strong>}</div>
         <h2>{isFirstReward ? campus ? 'Ключ от сада' : 'Новая закладка' : 'Новая пара в коллекции'}</h2>
         {receipt?.assignmentFulfilled && <p className="positive">Задание выполнено. Родитель увидит результат в отчёте.</p>}
@@ -250,7 +271,22 @@ export function Letters({ api, profile, device, entry, refresh, onError, theme, 
         <AutoDownloadSetting /><button className="primary" onClick={closeSettings}>Готово</button></>}
       {action.error && page !== 'step' && <Notice message={action.error} />}
     </div>
-    {docked && <ChildTabs current={page === 'map' ? 'map' : 'collection'}
+    {(docked || (!campus && page !== 'settings')) && <ChildTabs shelf={!campus}
+      current={page === 'world' || page === 'view' ? 'collection' : 'map'}
       onMap={() => show('map')} onMail={() => show('mail')} onCollection={() => show('world')} />}
   </main>;
+}
+
+function LibraryLetterPages({ cards }: { cards: Attempt['cards'] }) {
+  return <div className="library-letter-pages">
+    {cards.map(({ title, text, media }, index) => {
+      const match = /^([\u0600-\u06ff]+) · (.+)$/u.exec(text);
+      return <section key={index} className={match ? 'library-folio' : 'panel stack'}>
+        {match && <bdi lang="ar" dir="rtl">{match[1]}</bdi>}
+        <h2><Bilingual text={title} /></h2>
+        <p><Bilingual text={match?.[2] ?? text} /></p>
+        {media.map(item => <LessonMedia key={item.url} media={item} />)}
+      </section>;
+    })}
+  </div>;
 }

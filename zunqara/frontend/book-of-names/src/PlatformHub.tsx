@@ -128,17 +128,17 @@ export function PlatformHub({ api, theme, onTheme, onError, openAdult, openFamil
 }
 
 const libraryServices = [
-  { entry: 'audio', title: 'Аудиотека', detail: 'Произношение и уроки', image: '/art/platform/library-service-audio.jpg', icon: 'headphones' },
-  { entry: 'home', title: 'Мои занятия', detail: 'Продолжить изучение', image: '/art/adult-folio.jpg', icon: 'book' },
-  { entry: 'calendar', title: 'Календарь', detail: 'План повторений', image: '/art/adult-calendar.jpg', icon: 'calendar' },
-  { entry: 'quotes', title: 'Цитатник', detail: 'Сохранённые отрывки', image: '/art/adult-quotes.jpg', icon: 'bookmark' },
+  { entry: 'audio', title: 'Аудиотека', detail: 'Произношение и уроки', image: libraryArt('audio-cover.jpg') },
+  { entry: 'home', title: 'Мои занятия', detail: 'Продолжить изучение', image: libraryArt('names-banner.jpg') },
+  { entry: 'calendar', title: 'Календарь', detail: 'План повторений', image: '/art/adult-calendar.jpg' },
+  { entry: 'quotes', title: 'Цитатник', detail: 'Сохранённые отрывки', image: libraryArt('quotes-cover.jpg') },
 ] as const;
 
 function ServiceLinks({ openAdult, illustrated }: Pick<Props, 'openAdult'> & { illustrated?: boolean }) {
   if (illustrated) return <div className="platform-grid library-service-grid">
     {libraryServices.map(item => <button key={item.entry} type="button" className="library-service-tile"
       aria-label={item.title} aria-describedby={'service-description-' + item.entry} onClick={() => openAdult(item.entry)}>
-      <span className="library-service-art"><img alt="" src={item.image} /><i><Icon name={item.icon} /></i></span>
+      <img className="library-service-art" alt="" src={item.image} />
       <span className="library-service-copy"><span><strong>{item.title}</strong><small id={'service-description-' + item.entry}>{item.detail}</small></span><Icon name="next" /></span>
     </button>)}
   </div>;
@@ -203,8 +203,8 @@ function CourseDetail({ api, course, onError, openAdult, openFamily, library, ba
     {!letters && <h1>{course.title}</h1>}
     <article className={'library-course-cover' + (letters ? ' library-letters-cover' : '')}>
       <div>{letters ? <><small>Курс для детей</small><h1>{course.title}</h1><p>28 букв · {course.unitCount} уроков</p></> :
-        <><strong>Для детей и взрослых</strong><p>Изучайте имена через объяснения, истории и задания.</p></>}</div>
-      <img alt="" src={libraryArt(letters ? 'letters-cover.jpg' : 'names-cover.jpg')} />
+        <><strong>Для детей<br />и взрослых</strong><p>Изучайте имена через объяснения, истории и задания.</p></>}</div>
+      <img alt="" src={libraryArt(letters ? 'letters-banner.jpg' : 'names-banner.jpg')} />
     </article>
     {letters && <>
       <p className="library-course-intro">В каждом уроке ребёнок слушает две буквы и находит их в словах.</p>
@@ -217,18 +217,23 @@ function CourseDetail({ api, course, onError, openAdult, openFamily, library, ba
       </section>}
     </>}
     <section className="library-program stack">
-      <h2>{letters ? 'Уроки курса' : 'Программа'}</h2>
+      <h2>{letters ? 'Уроки курса' : 'Программа курса'}</h2>
       {!data.result && !data.error && <p role="status">Загружаем программу…</p>}
       {(letters && !allLessons ? lessons.slice(0, 3) : lessons).map(lesson => {
         const unit = units.find(item => item.lesson.activityId === lesson.activityId);
         const done = unit?.status === 'completed';
         const upcoming = next?.activityId === lesson.activityId;
         const locked = letters && ((child && progress.result && !unit) || (!child && lesson.ordinal > 1));
-        const subtitle = letters ? done ? 'Пройдено' : upcoming ? 'Следующий урок' : locked ? 'Пока закрыто' : 'Доступен' : 'Милостивый · доступен';
+        const subtitle = letters ? done ? 'Пройдено' : upcoming ? 'Следующий урок' : locked ? 'Пока закрыто' : 'Доступен' : 'Милостивый';
         return <button type="button" key={lesson.activityId} className="library-program-row" data-state={done ? 'done' : upcoming ? 'next' : undefined}
           disabled={Boolean(locked)} onClick={() => letters ? assignLesson(lesson) : openAdult('first')}>
           <span>{String(lesson.ordinal).padStart(2, '0')}</span><span><strong>{lesson.title}</strong><small>{subtitle}</small></span>
           <Icon name={done ? 'check' : locked ? 'lock' : 'next'} />
+          {course.code === 'names' && <span className="library-formats">
+            <span><Icon name="book" />Чтение</span>
+            <span><Icon name="headphones" />Аудио</span>
+            <span><Icon name="sun" />Практика</span>
+          </span>}
         </button>;
       })}
       {letters && lessons.length > 3 && <button className="plain library-program-more" aria-expanded={allLessons}
@@ -236,8 +241,12 @@ function CourseDetail({ api, course, onError, openAdult, openFamily, library, ba
     </section>
     {letters ? <button className="primary" onClick={() => assignLesson(next ?? lessons[0])}>
       Назначить урок{next && ' ' + next.ordinal} <Icon name="next" /></button> : <>
-      <button className="primary" onClick={() => openAdult('home')}>Учиться самому <Icon name="next" /></button>
-      <button className="secondary" disabled={!data.result} onClick={chooseForChild}>Выбрать для ребёнка</button>
+      <button className="primary library-start" disabled={!lessons.length} onClick={() => openAdult('first')}>
+        Начать урок <Icon name="next" />
+      </button>
+      <button className="secondary library-assign" disabled={!data.result} onClick={chooseForChild}>
+        <img src={libraryArt('family.svg')} alt="" />Выбрать курс для ребёнка
+      </button>
     </>}
     {choosing && <section className="panel stack">
       <h2>Курс для ребёнка</h2>

@@ -3,10 +3,24 @@
   --soft: #e7eee0; --accent: #205744; --on-accent: #fff; --radius: 16px;
   min-height: 100dvh;
 }
-[data-platform-theme="library"] .platform {
-  --page: #202127; --surface: #2b2a34; --ink: #f7f3fa; --muted: #c1b6cb; --edge: #484353;
-  --soft: #373140; --accent: #d8c3ee; --on-accent: #262031;
+[data-platform-theme="library"] {
+  background: #17181e;
+  color-scheme: dark;
 }
+[data-platform-theme="library"] .phone.platform {
+  --page: #1d1e25;
+  --surface: #2b2a34;
+  --ink: #faf9fc;
+  --muted: #d0cad6;
+  --edge: #4c4655;
+  --soft: #373140;
+  --accent: #dcc3f2;
+  --on-accent: #291f34;
+  --radius: 14px;
+}
+[data-platform-theme="library"] .platform :focus-visible { outline-color: #b888e4; }
+[data-platform-theme="library"] .platform :is(.primary, .secondary, .field input, .field select) { border-radius: 12px; }
+[data-platform-theme="library"] .platform :is(.panel, .platform-card, .child-course-card) { border-radius: var(--radius); }
 .platform h1, .platform h2 { font-family: Georgia, serif; font-weight: 650; letter-spacing: -.035em; }
 [data-platform-theme="library"] .platform h1, [data-platform-theme="library"] .platform h2 { font-family: Inter, sans-serif; font-weight: 760; }
 .platform .field { color: var(--ink); }

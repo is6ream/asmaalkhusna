@@ -1,45 +1,41 @@
+.platform .library-service-grid { gap: 18px 12px; }
 .platform .library-service-tile {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
-  overflow: hidden;
   padding: 0;
-  border: 1px solid #625468;
-  border-radius: 12px;
-  background: #312b38;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
   color: var(--ink);
   text-align: start;
 }
-.library-service-art { display: block; position: relative; }
-.library-service-art img { display: block; width: 100%; aspect-ratio: 1.12; object-fit: cover; }
-.library-service-art i {
-  position: absolute;
-  inset: auto auto 7px 7px;
-  display: grid;
-  place-items: center;
-  width: 33px;
-  height: 33px;
-  border-radius: 7px;
-  background: #eadbf0;
-  color: #473455;
+.library-service-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.12;
+  border-radius: 16px;
+  object-fit: cover;
+  object-position: right center;
 }
-.library-service-art i svg { width: 18px; height: 18px; }
-.library-service-copy { display: flex; align-items: center; justify-content: space-between; gap: 5px; padding: 10px 8px; }
+.library-service-copy { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 4px; padding: 10px 1px 0; }
 .library-service-copy strong, .library-service-copy small { display: block; }
-.library-service-copy small { margin-top: 3px; font-size: 11px; }
-.library-service-copy > svg { width: 14px; height: 14px; flex: none; }
+.library-service-copy strong { font-weight: 650; letter-spacing: -.02em; }
+.library-service-copy small { margin-top: 4px; font-size: 12px; line-height: 1.35; }
+.library-service-copy > svg { width: 14px; height: 14px; flex: none; color: var(--muted); }
 
 .library-audio-hero {
   isolation: isolate;
   position: relative;
   min-height: 151px;
   overflow: hidden;
-  border-radius: 12px;
-  border: 1px solid #aec1a6;
+  border-radius: 18px;
   background: #e1eadc;
   color: #203d31;
 }
 .library-audio-hero img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .library-audio-hero::before { content: ''; position: absolute; z-index: -1; inset: 0;
-  background: linear-gradient(90deg, #e1eadc 35%, #e1eaddd9 48%, #e1eadd00 71%); }
+  background: linear-gradient(90deg, #e2ebd9 39%, #e2ebd9ee 48%, transparent 68%); }
 .library-audio-hero > div { max-width: 70%; padding: 15px 12px; }
 .azure-app.library-adult .library-audio-hero small { color: #3a5549; font-size: 10px; text-transform: uppercase; }
 .azure-app.library-adult .library-audio-hero h2 { margin: 4px 0 7px; color: #203d31; font-size: clamp(24px, 6vw, 29px); }
