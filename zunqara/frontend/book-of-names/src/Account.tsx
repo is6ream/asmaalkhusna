@@ -91,7 +91,7 @@ export function Account({ api, mode, appearance, section: initialSection, initia
     const displayName = String(values.get('name') ?? '').trim();
     if (!profile || !displayName) return;
     void action.run(async () => {
-      setSaved(await api.editOwnChild({ displayName, ageBand: values.get('age') === '3-5' ? '3-5' : '6-8',
+      setSaved(await api.editOwnChild({ displayName, ageBand: values.get('age') === '9-11' ? '9-11' : values.get('age') === '3-5' ? '3-5' : '6-8',
         avatarKey: profile.avatarKey }));
       setEdit(false);
       setNotice('Профиль обновлён.');
@@ -134,7 +134,7 @@ export function Account({ api, mode, appearance, section: initialSection, initia
   const heading = view === 'register' ? 'Создать аккаунт' : view === 'login' ? 'Вход в аккаунт' :
     section === 'family' ? 'Моя семья' : section === 'account' ? 'Для взрослых' : 'Мой профиль';
   return <main className={library ? 'phone platform account-screen library-account' + (child ? ' library-child' : '') +
-    (guardian ? ' account-guardian' : '') : `phone account-screen ${appearance ?? (__PLATFORM__ ? 'platform' : '')}${guardian ? ' account-guardian' : ''}`}>
+    (guardian ? ' account-guardian' : '') : `phone account-screen ${__ISLANDS__ && child ? 'isles-account' : appearance ?? (__PLATFORM__ ? 'platform' : '')}${guardian ? ' account-guardian' : ''}`}>
     {library ? <LibraryHeader name={profile?.displayName} child={child} profile={familyCode && profile ? back : undefined} /> :
       <Header title={__PLATFORM__ ? 'Zungara' : 'Книга имён'} back={back} />}
     <div className="screen stack">
@@ -223,7 +223,7 @@ export function Account({ api, mode, appearance, section: initialSection, initia
               {guardian && <div className="mini-icon"><Icon name="person" /></div>}
               <div>
                 <h2>{child ? profile.displayName : profile.registered ? 'Аккаунт' : 'Гостевой профиль'}</h2>
-                <p className="muted">{guardian && profile.ageBand ? (profile.ageBand === '3-5' ? '3–5 лет · ' : '6–8 лет · ') : ''}
+                <p className="muted">{guardian && profile.ageBand ? profile.ageBand.replace('-', '–') + ' лет · ' : ''}
                   {guardian ? profile.registered ? 'Есть аккаунт' : 'Гостевой профиль' :
                     profile.registered ? profile.email : child ? 'Гостевой профиль' :
                       'Создайте аккаунт, чтобы открыть свой прогресс на другом устройстве.'}</p>
@@ -234,7 +234,7 @@ export function Account({ api, mode, appearance, section: initialSection, initia
             {edit && <form className="stack" onSubmit={updateChild}>
               <label className="field">Имя ребёнка<input name="name" required maxLength={60} defaultValue={profile.displayName} /></label>
               <label className="field">Возраст<select aria-label="Возраст" name="age" defaultValue={profile.ageBand ?? '6-8'}>
-                <option value="3-5">3–5 лет</option><option value="6-8">6–8 лет</option>
+                <option value="3-5">3–5 лет</option><option value="6-8">6–8 лет</option><option value="9-11">9–11 лет</option>
               </select></label>
               <button className="primary" disabled={action.busy}>Сохранить профиль</button>
             </form>}

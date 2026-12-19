@@ -31,6 +31,8 @@ services:
   migrate:
     <<: *worker
     command: [alembic, upgrade, head]
+    volumes:
+      - ../assets/family:/lesson-media:ro
     secrets: [zungara_migrator_password]
     depends_on:
       postgres: {condition: service_healthy}
@@ -41,6 +43,8 @@ services:
     secrets: [zungara_app_password, zungara_report_cursor_key]
     environment:
       ZUNGARA_MEDIA_DIR: /lesson-media
+      ZUNGARA_ISLANDS: "${ZUNGARA_ISLANDS:-}"
+      ZUNGARA_ISLANDS_PROFILES: "${ZUNGARA_ISLANDS_PROFILES:-}"
     volumes:
       - ../assets/family:/lesson-media:ro
     ports:

@@ -4,7 +4,7 @@ import argparse
 from datetime import UTC, datetime
 from uuid import UUID, uuid5
 
-from sqlalchemy import func, insert, select
+from sqlalchemy import func, insert, select, text
 
 from zungara.family.infrastructure.learning_models import course, release_lesson, selection
 from zungara.learning.infrastructure.models import attempt, completion
@@ -48,6 +48,18 @@ def probe(phase, family_id, learner_id):
                 conn.execute(insert(completion).values(learner_id=learner_id, activity_id=lesson.activity_id,
                              attempt_id=attempt_id, award_key="letters.alif-ba", completed_at=finished_at))
                 print("PASS: committed a lesson completion on the previous schema")
+            elif phase == "seed-islands":
+                first = conn.execute(select(release_lesson.c.activity_id, release_lesson.c.revision_id)
+                                     .where(release_lesson.c.code == "ar-rahman")).one()
+                previous_id = uuid5(learner_id, "legacy-rahman")
+                conn.execute(insert(attempt).values(
+                    id=previous_id, learner_id=learner_id, activity_id=first.activity_id, revision_id=first.revision_id,
+                    device_id=learner_id, state="completed", version=8, step_index=6, finished_at=func.now()))
+                conn.execute(insert(completion).values(learner_id=learner_id, activity_id=first.activity_id,
+                             attempt_id=previous_id, award_key="names.ar-rahman.card", completed_at=func.now()))
+                conn.execute(insert(attempt).values(
+                    id=uuid5(learner_id, "open-legacy"), learner_id=learner_id, activity_id=first.activity_id,
+                    revision_id=first.revision_id, device_id=learner_id, state="active", version=2, step_index=1))
             else:
                 actual = conn.execute(
                     select(Family.time_zone, Learner.display_name, Learner.age_band, Learner.avatar_key)
@@ -68,6 +80,13 @@ def probe(phase, family_id, learner_id):
                     .join(completion, completion.c.attempt_id == attempt.c.id)
                     .where(attempt.c.id == attempt_id, attempt.c.learner_id == learner_id)).one()
                 assert previous == ("completed", "letters.alif-ba", datetime(2026, 1, 1, tzinfo=UTC))
+                if phase == "check":
+                    active = conn.execute(select(attempt.c.state, attempt.c.version, attempt.c.step_index)
+                                          .where(attempt.c.id == uuid5(learner_id, "open-legacy"))).one()
+                    assert active == ("active", 2, 1)
+                    assert conn.execute(text("""SELECT i.balance, e.amount, e.source FROM zungara.island i
+                        JOIN zungara.wallet_entry e USING (learner_id) WHERE learner_id=:child"""),
+                        {"child": learner_id}).one() == (10, 10, "ar-rahman")
                 print("PASS: same family, child, course and lesson completion")
     finally:
         engine.dispose()
@@ -75,7 +94,7 @@ def probe(phase, family_id, learner_id):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phase", choices=["seed", "seed-learning", "seed-attempt", "check", "check-history"])
+    parser.add_argument("phase", choices=["seed", "seed-learning", "seed-attempt", "seed-islands", "check", "check-history"])
     parser.add_argument("family_id", type=UUID)
     parser.add_argument("learner_id", type=UUID)
     args = parser.parse_args()

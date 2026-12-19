@@ -3,6 +3,8 @@ services:
     restart: unless-stopped
   api:
     restart: unless-stopped
+    environment:
+      ZUNGARA_ISLANDS: "${ZUNGARA_ISLANDS-route,economy,family,friends}"
     command:
       - python
       - -m

@@ -14,6 +14,7 @@ from zungara.learning.infrastructure.media import audio_reply
 from zungara.application import Rejection, check_mode, missing
 from zungara.identity.application import Principal
 from zungara.infrastructure.transactions import lock_adult_name, lock_learner
+from zungara.islands.economy import reward
 
 
 DEMO_REVISION = uuid5(NAMESPACE_URL, "https://zungara.local/catalog/names/adult/ar-rahman/ru-draft-01")
@@ -239,6 +240,7 @@ class PostgresAdultLearning:
         learner = principal.learner_id
         with self.engine.begin() as conn:
             load_edition(conn, learner, code, revision_id, archive="continue", writing=True)
+            lock_learner(conn, learner)
             previous = credit_for(conn, learner, code)
             if previous:
                 return credit_reply(previous)
@@ -250,8 +252,11 @@ class PostgresAdultLearning:
                 if audio is None or not audio["complete"]:
                     raise Rejection(409, "adult_lesson_not_ready", "Read all sections or finish the full recording")
                 method = "audio"
-            conn.execute(insert(credit).values(learner_id=learner, name_code=code, revision_id=revision_id, method=method)
-                         .on_conflict_do_nothing())
+            earned = conn.scalar(insert(credit).values(
+                learner_id=learner, name_code=code, revision_id=revision_id, method=method,
+            ).on_conflict_do_nothing().returning(credit.c.name_code))
+            if earned:
+                reward(conn, learner, "lesson", code, adult=True)
             return credit_reply(credit_for(conn, learner, code))
 
     def quotes(self, principal: Principal) -> list[dict]:

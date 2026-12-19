@@ -297,6 +297,7 @@ export function apiFor(session: Session) {
   const put = <T>(path: string, body?: object) => request<T>(path, { token, method: 'PUT', body });
   const remove = (path: string) => request<void>(path, { token, method: 'DELETE' });
   return {
+    game: {get, write, remove, sync:<T>(path:string, body:object, key:string) => request<T>(path,{method:'POST',token,body,key})},
     account: (signal?: AbortSignal) => get<AccountProfile>('/me/account', signal),
     register: (credentials: Credentials) => put<AccountProfile>('/me/account', credentials),
     setNamesTheme: (theme: import('./lesson-scenes').Theme) => put<AccountProfile>('/me/names-theme', { theme }),

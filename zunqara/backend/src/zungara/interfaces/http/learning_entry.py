@@ -7,6 +7,13 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from zungara.adult.application import AdultLearning
 from zungara.application import FamilyLearning, Rejection
+from zungara.interfaces.http.islands import attach_islands
+from zungara.interfaces.http.voyages import attach_voyages
+from zungara.interfaces.http.energy import attach_energy
+from zungara.interfaces.http.economy import attach_economy
+from zungara.interfaces.http.letters import attach_letters
+from zungara.interfaces.http.praise import attach_praise
+from zungara.interfaces.http.friends import attach_friends
 from zungara.identity.application import Identity, IssuedSession, Principal
 from zungara.interfaces.http.accounts import attach_account_routes
 from zungara.interfaces.http.adult import attach_adult_routes
@@ -30,7 +37,7 @@ def session_response(issued: IssuedSession):
 
 def learning_routes(
     identity: Identity, family: FamilyLearning, learning: LessonLearning, reporting: WeeklyReporting,
-    adult: AdultLearning, adult_study, services, inbox, linking,
+    adult: AdultLearning, adult_study, services, inbox, linking, islands,
 ) -> APIRouter:
     router = APIRouter(prefix="/api/v1")
     bearer = HTTPBearer(auto_error=False)
@@ -123,4 +130,11 @@ def learning_routes(
     attach_inbox_routes(router, auth, inbox)
     attach_account_routes(router, auth, identity, linking, session_response)
 
+    attach_islands(router, auth, command_key, islands)
+    attach_voyages(router, auth, command_key, islands)
+    attach_energy(router, auth, command_key, islands)
+    attach_economy(router, auth, command_key, islands)
+    attach_letters(router, auth, command_key, islands)
+    attach_praise(router, auth, command_key, islands)
+    attach_friends(router, auth, command_key, islands)
     return router

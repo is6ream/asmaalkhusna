@@ -10,6 +10,7 @@ from zungara.application import Rejection, check_mode, missing
 from zungara.family.infrastructure.learning_models import course, release_lesson
 from zungara.family.infrastructure.models import Family
 from zungara.family.infrastructure.service_models import service_run
+from zungara.islands.db import one as fetch_one
 from zungara.infrastructure.transactions import command, lock_learner, owned_child
 from zungara.learning.application import require_version
 from zungara.learning.infrastructure.media import audio_reply
@@ -177,6 +178,8 @@ class PostgresFamilyServices:
                     raise Rejection(409, "service_inactive", "The service is no longer active")
                 evidence = body["attemptId"]
                 if row.kind == "review":
+                    if fetch_one(conn, "SELECT id FROM zungara.family_letter WHERE service_id=:id", id=row.id):
+                        raise Rejection(409, "short_review", "Finish this review from the letter")
                     self._review_evidence(conn, row, evidence)
                 elif evidence is not None:
                     raise Rejection(422, "unexpected_attempt", "Only reviews accept a lesson attempt")
@@ -289,6 +292,8 @@ class PostgresFamilyServices:
             completion.c.activity_id == attempt.c.activity_id, completion.c.learner_id == attempt.c.learner_id,
         )).where(attempt.c.id == attempt_id, attempt.c.learner_id == row.learner_id, attempt.c.revision_id == row.revision_id,
                  attempt.c.state == "completed", attempt.c.id != completion.c.attempt_id, attempt.c.started_at >= row.started_at))
+        if fetch_one(conn, "SELECT id FROM zungara.voyage WHERE attempt_id=:id AND kind='review'", id=attempt_id):
+            raise Rejection(409, "review_evidence_required", "A short review is not a full lesson")
         if valid is None or conn.scalar(select(S.id).where(S.source_attempt_id == attempt_id)) is not None:
             raise Rejection(409, "review_evidence_required", "Complete a new repetition of the lesson")
 

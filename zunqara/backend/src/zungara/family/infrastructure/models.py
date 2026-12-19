@@ -27,7 +27,7 @@ class Learner(Base):
     __table_args__ = (
         CheckConstraint("btrim(display_name) <> ''", name="ck_learner_display_name_nonempty"),
         CheckConstraint("names_theme IN ('paper', 'garden')", name="ck_learner_names_theme"),
-        CheckConstraint("age_band IN ('3-5', '6-8')", name="ck_learner_age_band"),
+        CheckConstraint("age_band IN ('3-5', '6-8', '9-11')", name="ck_learner_age_band"),
         CheckConstraint("avatar_key ~ '^[a-z][a-z0-9._-]{0,63}$'", name="ck_learner_avatar_key"),
         CheckConstraint(
             "(adult_account_id IS NULL AND age_band IS NOT NULL AND (family_id IS NOT NULL OR child_account_id IS NOT NULL)) OR "
@@ -53,6 +53,6 @@ class Learner(Base):
     names_theme: Mapped[str | None] = mapped_column(String(6))
     names_people_allowed: Mapped[bool] = mapped_column(server_default=true())
     book_of_names_allowed: Mapped[bool] = mapped_column(server_default=false())
-    age_band: Mapped[str | None] = mapped_column(String(3))
+    age_band: Mapped[str | None] = mapped_column(String(4))
     avatar_key: Mapped[str] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

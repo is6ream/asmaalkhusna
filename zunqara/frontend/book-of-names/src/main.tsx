@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { openTelegramMiniApp } from './telegram';
 import { ApiError, apiFor, forgetGuest, readGuest, readSession, saveGuest, saveSession, signIn, startGuest,
@@ -32,6 +32,8 @@ type Destination = Mode | 'parent' | 'platform';
 const initialMode = requested === 'adult' || requested === 'child' || requested === 'parent' || (__PLATFORM__ && requested === 'platform') ? requested : null;
 const authMode = (mode: Destination): Mode => mode === 'child' ? 'child' : 'adult';
 type AccessForm = 'login' | 'pair' | null;
+
+const Islands = __ISLANDS__ ? lazy(() => import('./isles/Islands')) : () => null;
 
 function App() {
   const [session, setSession] = useState<Session | null>(() => {
@@ -158,6 +160,8 @@ function App() {
       openProfile={__PLATFORM__ && theme === 'library' ? () => chooseMode('adult', 'profile') : profileButton}
       library={__PLATFORM__ && theme === 'library'} openPlatformTab={tab => { setPlatformTab(tab); chooseMode('platform'); window.scrollTo(0, 0); }}
       back={__PLATFORM__ ? () => chooseMode('platform') : () => chooseMode('adult')} /> :
+    __ISLANDS__ ? <Suspense fallback={<div role="status">Открываем карту…</div>}><Islands key={session.learnerId} api={api} session={session} onError={checkSession}
+      openAccount={section => showAccount(undefined, section)} accountOpen={Boolean(accountOpen)} leave={() => {setShowModePicker(true);leave();}} /></Suspense> :
     <ChildApp key={session.learnerId + '/' + session.deviceId} api={api} profile={session.learnerId} device={session.deviceId}
       initialAppearance={startingAppearance?.profile === session.learnerId ? startingAppearance.value : undefined}
       onError={checkSession} logout={exit} theme={theme} onTheme={chooseTheme}
@@ -229,7 +233,7 @@ function Access({ mode, form, expired, onMode, onSignedIn, onEnter, theme, onThe
       </footer>
     </>}
   </main>;
-  if (!mode && choosingMode) return <main className={`phone ${__PLATFORM__ ? 'platform' : ''}`}>
+  if (!mode && choosingMode && !__ISLANDS__) return <main className={`phone ${__PLATFORM__ ? 'platform' : ''}`}>
     <Header title={__PLATFORM__ ? 'Zungara' : 'Книга имён'} back={action.busy ? undefined : () => {
       action.clear(); setChoosingMode(false);
     }} />
@@ -239,7 +243,7 @@ function Access({ mode, form, expired, onMode, onSignedIn, onEnter, theme, onThe
       </header>
       <button className="panel mode-option" aria-labelledby="guest-child-mode" aria-describedby="guest-child-details"
         disabled={action.busy} onClick={() => {
-          if (__PLATFORM__) enter('child');
+          if (__PLATFORM__ || __ISLANDS__) enter('child');
           else setChildAppearance(readNamesAppearance(readGuest('child')?.learnerId));
         }}>
         <span className="mini-icon"><Icon name="map" /></span>
@@ -271,12 +275,16 @@ function Access({ mode, form, expired, onMode, onSignedIn, onEnter, theme, onThe
       <AdultTitle eyebrow="99 имён Аллаха">Книга имён</AdultTitle>
       <blockquote className="azure-hadith">
         «У Аллаха — девяносто девять имён, сто без одного. Кто постигнет их — войдёт в Рай».
-        <cite>Сахих аль-Бухари, 6410 · фрагмент</cite>
+        <cite>{__ISLANDS__ ? 'Аль-Бухари, 6410 · фрагмент в редакции проекта' : 'Сахих аль-Бухари, 6410 · фрагмент'}</cite>
       </blockquote>
       <img className="azure-setup-art" src="/art/adult-folio.jpg" alt="" />
     </div>
     <footer className="azure-footer azure-access-options">
-      <button className="primary" onClick={() => setChoosingMode(true)}>Продолжить без аккаунта <Icon name="next" /></button>
+      {__ISLANDS__ ? <>
+        {action.error && <Notice message={action.error} />}
+        <button className="secondary" disabled={action.busy} onClick={() => enter('child')}>Детский режим <Icon name="next" /></button>
+        <button className="primary" disabled={action.busy} onClick={() => enter('adult')}>Взрослый режим <Icon name="next" /></button>
+      </> : <button className="primary" onClick={() => setChoosingMode(true)}>Продолжить без аккаунта <Icon name="next" /></button>}
     </footer>
   </main>;
 

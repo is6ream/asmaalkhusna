@@ -2,7 +2,7 @@ import type { Course } from './api';
 
 export type LearningPlan = { activeCourse: Course | null; version: number; selection: 'default' | 'child' | 'parent' | 'none' };
 export type Device = { deviceId: string; expiresAt: string };
-export type ChildInput = { displayName: string; ageBand: '3-5' | '6-8'; avatarKey: string };
+export type ChildInput = { displayName: string; ageBand: '3-5' | '6-8' | '9-11'; avatarKey: string };
 export type ServiceKind = 'review' | 'audio' | 'world' | 'home';
 export type LessonRef = { activityId: string; revisionId: string };
 export type PlaybackInput = { sha256: string; expectedVersion: number; positionMs: number;

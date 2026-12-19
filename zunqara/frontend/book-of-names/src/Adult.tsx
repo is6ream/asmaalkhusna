@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { lazy,Suspense,useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { isEditionWithdrawn, type Api } from './api';
 import { AdultAudio } from './AdultAudio';
 import { AdultCalendar } from './AdultCalendar';
@@ -31,6 +31,7 @@ function studyName(catalog: Catalog) {
     catalog.items.find(item => item.status === 'completed' && isAccessible(item));
 }
 
+const AdultIsland = __ISLANDS__ ? lazy(() => import('./isles/AdultIsland')) : () => null;
 export function Adult({ api: server, learnerId, initialSection, guest, logout, onError, openAccount, toParent, switchMode, chooseRole, library, openPlatformTab, openNotifications }: {
   api: Api; learnerId: string; logout: () => void; onError: (error: unknown) => void; toParent: () => void; switchMode: () => void;
   guest: boolean; openAccount: (view?: 'register' | 'login') => void; chooseRole?: () => void;
@@ -40,7 +41,15 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
   const offline = useAdultDownload(server, learnerId, onError);
   const landing = initialSection === 'audio' ? 'audio-library' : initialSection === 'first' ? 'card' : initialSection;
   const api = offline.api;
+  const [island, setIsland] = useState<'home'|'diary'>();
   const [page, setPage] = useState<Page>('map');
+  const [missingName, setMissingName] = useState(false);
+  const [lockNotice, notifyLocked] = useState<NameItem>();
+  useEffect(() => {
+    if (!lockNotice) return;
+    const timeout = window.setTimeout(() => notifyLocked(undefined), 4000);
+    return () => window.clearTimeout(timeout);
+  }, [lockNotice]);
   const [catalog, setCatalog] = useState<Catalog>();
   const [profile, setProfile] = useState<AdultProfile>();
   const [lesson, setLesson] = useState<AdultLesson>();
@@ -87,7 +96,7 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
       setCatalog(available);
       setProfile(profile);
       setQuotes(quotes);
-      if (profile.displayName === 'Взрослый' && !guest) setPage('setup');
+      if (profile.displayName === 'Взрослый' && (!guest || __ISLANDS__)) setPage('setup');
       else if (pendingFinish(cached)) setPage('pending');
       else if (landing) setPage(landing === 'card' && !current ? 'map' : landing);
       else if (current && current.status !== 'available') {
@@ -114,6 +123,7 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
   }, [page, lesson?.completion]);
 
   function show(next: Page) {
+    notifyLocked(undefined);
     setPage(next);
     window.scrollTo(0, 0);
   }
@@ -155,6 +165,10 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
   }
 
   function openName(item: NameItem, from: AdultTab = 'map') {
+    if (__ISLANDS__ && page === 'map' && !item.withdrawn && !isAccessible(item)) {
+      notifyLocked({ ...item });
+      return;
+    }
     void action.run(async () => {
       if (!await leavePage()) return;
       setEntryPoint(from);
@@ -285,7 +299,12 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
     if (!profile) return;
     const data = new FormData(event.currentTarget);
     const displayName = String(data.get('name') ?? '').trim();
-    if (!displayName) return;
+    if (!displayName) {
+      setMissingName(true);
+      event.currentTarget.querySelector('input')?.focus();
+      return;
+    }
+    setMissingName(false);
     const timeZone = page === 'setup'
       ? Intl.DateTimeFormat().resolvedOptions().timeZone || profile.timeZone
       : String(data.get('timeZone') ?? profile.timeZone).trim();
@@ -334,7 +353,10 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
       {page === 'setup' && <img className="azure-setup-art" src={library ? libraryArt('names-banner.jpg') : '/art/adult-folio.jpg'} alt="" />}
       <form className="azure-profile-form" id="adult-profile" onSubmit={saveProfile}>
         <label className="field">Имя или псевдоним<input name="name" required maxLength={60}
+          placeholder="Введите имя" aria-invalid={missingName} onInvalid={() => setMissingName(true)}
+          onInput={() => setMissingName(false)}
           defaultValue={page === 'setup' ? '' : profile.displayName} autoComplete="nickname" /></label>
+        {missingName && <p role="alert">Введите имя или псевдоним.</p>}
         {page === 'edit-profile' && <>{!library && <label className="field">Размер текста<select name="textScale" defaultValue={profile.textScale}>
           <option value="standard">Стандартный</option><option value="large">Крупный</option><option value="extra-large">Очень крупный</option>
         </select></label>}
@@ -501,7 +523,16 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
       onProgress={audioProgress => setLesson(current => current ? {
         ...current, audioProgress, readyToComplete: current.readCount === current.sectionCount || audioProgress.complete,
       } : current)} finish={finish} openText={() => openReader('lesson')} />;
-    dock = <button className="primary azure-full" onClick={back}>{audioFromLibrary ? 'К аудиотеке' : audioReturn === 'pronunciation' ? 'К имени и значению' : 'К карточке имени'}</button>;
+    dock = __ISLANDS__ && lesson.audioProgress?.complete ? <>
+      <button className="primary azure-full azure-continue" disabled={action.busy}
+        onClick={lesson.completion ? () => navigate('result') : pending ? () => navigate('pending') : finish}>
+        Далее <Icon name="next" />
+        <span className="azure-segments" aria-hidden="true">
+          {lesson.sections.map(section => <i key={section.id} className="filled" />)}
+        </span>
+      </button>
+      <small role="status">Аудиоурок прослушан целиком</small>
+    </> : <button className="primary azure-full" onClick={back}>{audioFromLibrary ? 'К аудиотеке' : audioReturn === 'pronunciation' ? 'К имени и значению' : 'К карточке имени'}</button>;
   } else if (page === 'pending' && lesson) {
     body = <>
       <AdultTitle eyebrow="Итог урока">Урок пройден</AdultTitle><AdultPlate lesson={lesson} variant="compact" />
@@ -575,6 +606,7 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
     body = <AdultCalendar api={api} onError={onError} profile={profile} catalog={catalog} startQuiz={startQuiz}
       initialDate={reviewDay} library={library} reviewName={reviewName} openName={code => openByCode(code, 'calendar')} />;
   } else if (page === 'favorites') {
+    if (__ISLANDS__ && !favorites.length) dock = <button className="primary azure-full" onClick={() => navigate('map')}>К карте имён</button>;
     body = <><AdultTitle eyebrow="Личная коллекция">Избранные имена</AdultTitle>
       <p className="azure-subtitle">Имена, к которым вы хотите вернуться.</p>
       {!favorites.length && <div className="azure-sheet"><h2>Пока пусто</h2><p>Нажмите звезду на карточке имени.</p></div>}
@@ -605,7 +637,19 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
       <AdultTitle eyebrow="Взрослый режим">{page === 'profile' ? profile.displayName : 'Мой прогресс'}</AdultTitle>
       <div className="azure-line"><h2>Изучено имён</h2><small>{count} из {total}</small></div>
       <progress className="azure-progress-bar" value={count} max={total} aria-label="Изучено имён" />
-      {page === 'profile' ? <>
+      {page === 'profile' && __ISLANDS__ ? <>
+        <AdultRow icon="home" label="Сменить режим" detail="Детский или взрослый" onClick={() => void action.run(async () => { switchMode(); })} />
+        <AdultRow icon="book" label="История" detail="Пройденные уроки и повторение" onClick={() => navigate('progress')} />
+        <AdultRow icon="star" label="Избранные имена" onClick={() => navigate('favorites')} />
+        <AdultRow icon="person" label="Моя семья" detail="Задания и отчёты детей" onClick={() => setIsland('diary')} />
+        <AdultRow icon="home" label="Мой остров" detail="Заниматься вместе с ребёнком" onClick={() => setIsland('home')} />
+        <details><summary style={{cursor:'pointer',paddingBlock:12}}>Аккаунт и настройки</summary>
+          <AdultRow icon="person" label="Аккаунт" detail="Вход и регистрация" onClick={() => openAccount()} />
+          <AdultRow icon="settings" label="Настройки профиля" detail="Имя и размер текста" onClick={() => navigate('edit-profile')} />
+          <AdultRow icon="headphones" label="Аудиотека" onClick={() => navigate('audio-library')} />
+          <button className="azure-inline" onClick={logout}>Выйти</button>
+        </details>
+      </> : page === 'profile' ? <>
         <AdultRow icon="person" label="Аккаунт" detail="Вход и регистрация" onClick={() => openAccount()} />
         <AdultRow icon="settings" label="Настройки профиля" detail="Имя и размер текста" onClick={() => navigate('edit-profile')} />
         <AdultRow icon="book" label="История" detail="Пройденные уроки и повторение" onClick={() => navigate('progress')} />
@@ -666,9 +710,13 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
     audio: lesson ? lesson.title + ' · Полная запись' : undefined,
     result: 'Имена Аллаха · Итог урока', calendar: 'Личный календарь', quiz: 'Повторение имени', quotes: 'Личный профиль',
   };
+  if (__ISLANDS__ && island) return <Suspense fallback={<p>Открываем остров…</p>}><AdultIsland api={server} entry={island} parentName={profile?.displayName || 'Родитель'}
+    firstLesson={catalog?.items[0] && isAccessible(catalog.items[0]) && catalog.items[0].status !== 'completed'
+      ? () => { setIsland(undefined); openName(catalog.items[0]); } : undefined}
+    back={() => setIsland(undefined)} manage={() => void action.run(toParentAsync)} /></Suspense>;
   return <main className={'phone azure-app text-' + (profile?.textScale ?? 'standard') +
     (__PLATFORM__ ? ' platform platform-adult' : '') + (library ? ' library-adult' : '')}
-    data-adult-page={page} aria-busy={action.busy}>
+    data-adult-page={page} data-islands={__ISLANDS__ || undefined} aria-busy={action.busy}>
     {library ? <LibraryHeader name={profile?.displayName} profileLabel="Личный профиль"
       notifications={openNotifications && page !== 'setup' ? () => void action.run(async () => {
         if (await leavePage()) openNotifications();
@@ -683,6 +731,7 @@ export function Adult({ api: server, learnerId, initialSection, guest, logout, o
       {body}{syncStatus}{action.error && catalog && <Notice message={action.error} />}
     </div>
     <footer className="azure-footer">
+      {lockNotice && <div className="azure-lock-notice" role="status">Этот урок пока недоступен.</div>}
       {dock && <div className="azure-dock">{dock}</div>}
       {profile && page !== 'setup' && (!library || !['profile', 'settings', 'edit-profile'].includes(page)) && (library ? <PlatformTabs theme="library"
         current={active === 'quotes' || active === 'calendar' || page === 'audio-library' ||

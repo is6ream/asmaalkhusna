@@ -61,6 +61,19 @@ def owned_child(conn, account_id: UUID, child_id: UUID) -> UUID:
     return family_id
 
 
+def learning_guardian(conn, account_id: UUID, child_id: UUID) -> UUID:
+    """Extra guardians may study with one child, never administer the household."""
+    from zungara.islands.rollout import enabled, enrolled
+    if not enabled("family") or not enrolled(child_id):
+        return owned_child(conn, account_id, child_id)
+    family = conn.scalar(text("""
+        SELECT g.family_id FROM zungara.guardian_access g JOIN zungara.membership m
+          ON m.family_id=g.family_id AND m.account_id=g.issuer_id
+        WHERE g.child_id=:child AND g.adult_id=:adult AND g.state='active' AND m.revoked_at IS NULL
+    """), dict(child=child_id, adult=account_id))
+    return family or owned_child(conn, account_id, child_id)
+
+
 def command(conn, principal, operation, key, payload, perform):
     identity = dict(account_id=principal.account_id, device_id=principal.device_id, operation=operation, key=key)
     payload_digest = sha256(json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()

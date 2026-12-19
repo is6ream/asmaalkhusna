@@ -36,7 +36,7 @@ class NewFamily(StrictBody):
 
 class NewChild(StrictBody):
     displayName: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
-    ageBand: Literal["3-5", "6-8"]
+    ageBand: Literal["3-5", "6-8", "9-11"]
     avatarKey: str = Field(pattern=r"^[a-z][a-z0-9._-]{0,63}$")
 
     @field_validator("displayName")

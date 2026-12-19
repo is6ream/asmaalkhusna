@@ -37,7 +37,7 @@ class Profile(BaseModel):
     learnerId: UUID
     mode: Literal["adult", "child"]
     displayName: str
-    ageBand: Literal["3-5", "6-8"] | None
+    ageBand: Literal["3-5", "6-8", "9-11"] | None
     avatarKey: str
     publicId: UUID | None
     linked: bool

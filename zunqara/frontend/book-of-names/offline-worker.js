@@ -10,7 +10,7 @@ self.addEventListener('install', event => {
       const groups = new Set();
       for (const name of old) {
         const cache = await caches.open(name);
-        for (const [group, sample] of [['names','/art/paper-on-map.jpg'], ['adult','/art/adult-folio.jpg'], ['letters','/art/platform/letters.jpg']]) {
+        for (const [group, sample] of [['names','/art/paper-on-map.jpg'], ['names','/art/isles/1.jpg'], ['adult','/art/adult-folio.jpg'], ['letters','/art/platform/letters.jpg']]) {
           if (await cache.match(sample)) groups.add(group);
         }
       }
@@ -30,7 +30,7 @@ self.addEventListener('activate', event => {
 
 async function saveApp(groups) {
   const wanted = appAssets.filter(path => {
-    if (/^\/art\/(play\/|rewards\/|paper-|garden-)/.test(path)) return groups.includes('names');
+    if (/^\/art\/(play\/|rewards\/|isles\/|paper-|garden-)/.test(path)) return groups.includes('names');
     if (path.startsWith('/art/adult-')) return groups.includes('adult');
     return true;
   });

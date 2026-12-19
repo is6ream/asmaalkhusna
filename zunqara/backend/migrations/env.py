@@ -1,4 +1,5 @@
 from alembic import context
+from zungara.islands import models as island_models  # Register game tables for drift checks.
 
 from zungara.adult.infrastructure import models as adult_models  # Registers adult learning tables.
 

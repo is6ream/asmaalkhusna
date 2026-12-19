@@ -2,15 +2,16 @@ from collections import defaultdict
 from datetime import UTC, date
 from uuid import UUID
 
-from sqlalchemy import and_, case, exists, func, literal, null, select, tuple_, union_all
+from sqlalchemy import text, and_, case, exists, func, literal, null, select, tuple_, union_all
 from sqlalchemy.engine import Connection, Engine
 
 from zungara.application import check_mode
+from zungara.islands.db import rows as evidence_rows
 from zungara.family.infrastructure.learning_models import release_lesson
 from zungara.family.infrastructure.models import Family
 from zungara.family.infrastructure.service_models import service_run
 from zungara.identity.application import Principal
-from zungara.infrastructure.transactions import lock_learner, owned_child
+from zungara.infrastructure.transactions import lock_learner, learning_guardian
 from zungara.learning.infrastructure.media import audio_reply
 from zungara.learning.infrastructure.models import action, attempt, completion, content
 from zungara.reporting.application import WeekCursor, invalid_cursor, week_window
@@ -22,6 +23,9 @@ def answer_evidence(conn: Connection, rows: list) -> dict:
     if not by_id:
         return evidence
 
+    for run in evidence_rows(conn, """SELECT attempt_id,state FROM zungara.voyage
+        WHERE attempt_id=ANY(:ids) AND finished_at IS NOT NULL""", ids=list(by_id)):
+        evidence[run.attempt_id] = run.state["proofs"]
     previous = action.alias("previous")
     earlier = select(previous.c.sequence).where(
         previous.c.attempt_id == action.c.attempt_id,
@@ -51,11 +55,11 @@ class PostgresWeeklyReporting:
     ) -> dict:
         check_mode(principal, "adult")
         with self.engine.begin() as conn:
-            family_id = owned_child(conn, principal.account_id, child_id)
+            family_id = learning_guardian(conn, principal.account_id, child_id)
             if cursor is None:
                 # Set the cutoff only after earlier completion transactions have committed.
                 lock_learner(conn, child_id)
-                family_id = owned_child(conn, principal.account_id, child_id)
+                family_id = learning_guardian(conn, principal.account_id, child_id)
             zone = conn.execute(select(Family.time_zone).where(Family.id == family_id)).scalar_one()
             now = conn.execute(select(func.clock_timestamp())).scalar_one().astimezone(UTC)
             page = WeekCursor.decode(cursor, self.signing_key) if cursor is not None else None
@@ -65,7 +69,8 @@ class PostgresWeeklyReporting:
             as_of = page.as_of if page else now
             window = week_window(as_of, zone, page.through_date if page else through_date)
 
-            match = (attempt.c.learner_id == child_id, attempt.c.finished_at >= window.starts_at,
+            match = (text("NOT EXISTS (SELECT 1 FROM zungara.voyage v WHERE v.attempt_id=zungara.attempt.id AND v.kind='review')"),
+                     attempt.c.learner_id == child_id, attempt.c.finished_at >= window.starts_at,
                      attempt.c.finished_at < window.ends_at, attempt.c.finished_at <= as_of)
             with_credit = attempt.outerjoin(completion, and_(
                 completion.c.learner_id == attempt.c.learner_id, completion.c.activity_id == attempt.c.activity_id,

@@ -107,10 +107,11 @@ export function AdultAudio({ api, lesson, flushBeforeExit, finish, openText, onE
   return <>
     <AdultTitle eyebrow={lesson.title}>Аудиоурок</AdultTitle>
     <AdultPlate lesson={lesson} variant="compact" library={library} />
-    {track ? <section className="azure-player">
+    {track ? <section hidden={__ISLANDS__ && fileError} className="azure-player">
       <strong>{library ? 'Полная запись урока' : 'Полная запись'}</strong><p>Урок, корень и практика</p>
       <audio aria-label={'Полная запись · ' + lesson.title} controls crossOrigin="anonymous" ref={clip} preload="metadata" src={track.url}
         onLoadedMetadata={event => {
+          setFileError(false);
           const position = state.current?.positionMs;
           if (position && position < track.durationMs) event.currentTarget.currentTime = position / 1000;
         }}
@@ -123,14 +124,14 @@ export function AdultAudio({ api, lesson, flushBeforeExit, finish, openText, onE
         }}
         onPause={() => void flush()}
         onEnded={() => { void (async () => { if (saving.current) await saving.current; await flush(); })(); }} />
-      {done && <p role="status">Аудиоурок прослушан</p>}
+      {done && !__ISLANDS__ && <p role="status">Аудиоурок прослушан</p>}
     </section> : <p className="azure-sheet">Полная запись пока недоступна.</p>}
-    {fileError && <Notice message="Не удалось загрузить запись. Можно открыть текст урока." retry={() => clip.current?.load()} />}
+    {fileError && (__ISLANDS__ ? <section role="alert" className="azure-sheet"><h2>Запись не загрузилась</h2><p>Проверьте соединение и попробуйте ещё раз. Можно открыть текст урока.</p><button type="button" className="primary azure-full" onClick={() => clip.current?.load()}>Повторить загрузку</button></section> : <Notice message="Не удалось загрузить запись. Можно открыть текст урока." retry={() => clip.current?.load()} />)}
     {sendError && <Notice message={sendError} retry={() => void flush()} />}
     {library && <div className="library-audio-sections"><h2>В этой записи</h2>
       <p>Смысл имени · Корень · Практика</p></div>}
-    <p className="azure-subtitle">Вы можете поставить запись на паузу и вернуться к этому месту.</p>
+    {!fileError && <p className="azure-subtitle">{__ISLANDS__ && done ? 'Запись прослушана целиком.' : 'Вы можете поставить запись на паузу и вернуться к этому месту.'}</p>}
     <AdultRow icon="book" label={library ? 'Открыть текст урока' : 'Открыть текст'} detail="Читать урок" onClick={openText} />
-    {done && <button className="primary azure-full" onClick={finish}>Далее</button>}
+    {done && !__ISLANDS__ && <button className="primary azure-full" onClick={finish}>Далее</button>}
   </>;
 }

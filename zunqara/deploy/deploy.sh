@@ -28,7 +28,7 @@ deploy() {
         (
             cd "$frontend"
             pnpm install --frozen-lockfile
-            pnpm build
+            pnpm build:islands
             pnpm build:platform
         )
         stage="$(mktemp -d "/srv/zungara/releases/.$commit.XXXXXXXX")"
@@ -45,13 +45,24 @@ deploy() {
     export ZUNGARA_PORT=8087
     export ZUNGARA_STORAGE_SUBNET=10.243.84.0/28 ZUNGARA_EDGE_SUBNET=10.243.84.16/28
     python3 "$backend/tools/init_secrets.py" --directory "$ZUNGARA_SECRETS_DIR"
+    # Never publish a different bundle, or reactivate a withdrawn edition.
+    local expected="40dc51ba00e8d1c45a15d6effa755cccd0d37a677a511e39461fe8a4428a2b5a"
+    local -a publisher=("${compose[@]}" run --rm --no-deps -T migrate python -m zungara.bootstrap.publish_islands)
+    "${compose[@]}" build migrate api
+    "${publisher[@]}" check | python3 -c '
+import json, sys
+bundle = json.load(sys.stdin)
+if bundle["edition"] != "ar-rahman.islands.1" or bundle["digest"] != sys.argv[1]:
+    sys.exit("Unexpected lesson package. Verify the new edition before deploying.")
+' "$expected"
+    caddy validate --config "$repo/zunqara/deploy/Caddyfile" --adapter caddyfile
     "${compose[@]}" stop migrate
-    "${compose[@]}" up -d --build --wait --wait-timeout 240 api
+    "${compose[@]}" up -d --no-build --wait --wait-timeout 240 api
+    "${publisher[@]}" publish-pilot --expect-digest "$expected"
     curl -fsS --max-time 10 http://127.0.0.1:8087/health/ready >/dev/null
 
     ln -sfn "$release" /srv/zungara/.next
     mv -Tf /srv/zungara/.next /srv/zungara/current
-    caddy validate --config "$repo/zunqara/deploy/Caddyfile" --adapter caddyfile
     if ! cmp -s "$repo/zunqara/deploy/Caddyfile" /etc/caddy/Caddyfile; then
         install -m 644 "$repo/zunqara/deploy/Caddyfile" /etc/caddy/Caddyfile
     fi

@@ -1,0 +1,556 @@
+@font-face {
+  font-family: Isle;
+  src: url('/art/isles/Nunito.ttf');
+  font-weight: 200 1000;
+  font-display: swap;
+}
+.is-world {
+  --line: #fff4;
+  --gold: #ffdf86;
+  --navy: #121235;
+  --soft: #d9dbff;
+  position: relative;
+  container-type: size;
+  margin: auto;
+  width: min(100%, 460px);
+  height: 100vh;
+  height: 100dvh;
+  background: #101131;
+  color: #fffae6;
+  font:
+    800 16px/1.26 Isle,
+    sans-serif;
+  text-align: center;
+  overflow: hidden;
+}
+.is-world :where(button) {
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: inherit;
+  padding: 0;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition:
+    transform 0.14s,
+    filter 0.14s;
+}
+.is-world button:active {
+  filter: brightness(0.91);
+}
+.is-world :focus-visible {
+  outline: 3px solid #ffdc78;
+  outline-offset: -3px;
+}
+.is-world :where(h1, h2, h3, strong) {
+  margin: 0;
+  font-weight: 1000;
+  line-height: 1.13;
+}
+.is-world h1 {
+  font-size: clamp(28px, 9.5cqw, 39px);
+  letter-spacing: -0.7px;
+}
+.is-world h2 {
+  font-size: 26px;
+}
+.is-world h3 {
+  font-size: 20px;
+  margin: 14px 0 9px;
+}
+.is-world p {
+  font-weight: 700;
+  color: var(--soft);
+  line-height: 1.4;
+}
+.is-world .gold,
+.is-pin.is-play {
+  background: linear-gradient(#ffeb98, #ffc04d);
+  color: #602904;
+  border: 2px solid #ffe192;
+  box-shadow:
+    0 4px #c47425,
+    0 9px 23px #12092933;
+  font-weight: 1000;
+  font-size: 17px;
+  border-radius: 18px;
+  min-height: 52px;
+  padding: 8px 12px;
+  width: 100%;
+}
+.is-world .gold:active {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+.is-world .gold svg,
+.is-play svg {
+  fill: currentColor;
+}
+.is-top,
+.is-bar {
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 11px;
+  min-height: clamp(64px, 9.95cqh, 84px);
+  padding-top: env(safe-area-inset-top);
+}
+.is-top {
+  justify-content: space-between;
+  font-size: 21px;
+  position: relative;
+  z-index: 2;
+}
+.is-top > i {
+  width: 44px;
+}
+.is-world .bubble,
+.is-world .is-lock {
+  border-radius: 100px;
+  border: 1px solid #fff5;
+  background: #14123c80;
+  min-width: 44px;
+  backdrop-filter: blur(6px);
+  color: white;
+  gap: 6px;
+}
+.is-world .bubble[aria-pressed='false'] svg {
+  opacity: 0.55;
+}
+.is-world .bubble[aria-pressed='false']:after {
+  content: '';
+  position: absolute;
+  width: 24px;
+  border-top: 2px solid white;
+  transform: rotate(-45deg);
+}
+.is-stage,
+.is-scroll {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  background-size: 100% max(100cqh, 510px);
+  background-repeat: no-repeat;
+  background-color: #13133c;
+}
+.is-stage {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.is-scroll {
+  overflow-anchor: none;
+  background-image: url(/art/isles/47.jpg);
+  background-size: cover;
+  background-position: center;
+}
+.is-first {
+  height: 100cqh;
+  position: relative;
+  background-size: 100% 100%;
+}
+.is-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.is-pin.is-play {
+  width: 60px;
+  height: 60px;
+  left: 45.13%;
+  top: 64.1%;
+  border: 3px solid #fffee7;
+  border-radius: 50%;
+  box-shadow: 0 0 19px #ffcf52;
+}
+.is-play svg {
+  width: 25px;
+  height: 25px;
+}
+.is-world .is-lock {
+  min-height: 32px;
+  min-width: 48px;
+  gap: 3px;
+  background: #1a164cd9;
+  font-size: 15px;
+}
+.is-lock:after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+.is-lock svg {
+  width: 15px;
+}
+.pin2 {
+  left: 76.67%;
+  top: 38.39%;
+}
+.pin3 {
+  left: 37.18%;
+  top: 28.2%;
+}
+.is-world .is-avatar {
+  background: #ffde85;
+  border: 2px solid white;
+  min-height: 36px;
+  width: 36px;
+  border-radius: 50%;
+}
+.is-high {
+  position: relative;
+}
+.is-high-pin {
+  position: absolute;
+  width: 158px;
+  height: 178px;
+  transform: translateX(-50%);
+}
+.is-high-pin .is-lock {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.is-high-pin:not(:last-child):before {
+  content: '';
+  position: absolute;
+  top: 80%;
+  left: 0;
+  width: 42cqw;
+  height: 71px;
+  border-top: 3px dotted #ffe89e;
+  transform-origin: top left;
+  transform: rotate(46deg);
+  border-radius: 50%;
+}
+.is-high-pin:nth-child(even):before {
+  transform: rotate(132deg);
+}
+.is-sky,
+.is-dock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+.is-sky {
+  top: 0;
+  background: linear-gradient(#15145066, transparent);
+}
+.is-world :is(.is-dock, .is-sky) button {
+  pointer-events: auto;
+}
+.is-play:has(img) svg {
+  position: absolute;
+  bottom: -3px;
+  right: -3px;
+  background: #16664c;
+  border-radius: 20px;
+  fill: none;
+  border: 2px solid white;
+  padding: 2px;
+  color: white;
+}
+.is-bar .bubble {
+  flex-shrink: 0;
+}
+.is-bar .bubble:first-child,
+.is-bar .bubble:last-child {
+  padding: 0 10px;
+  font-size: 15px;
+  font-weight: 900;
+  min-height: 40px;
+}
+.is-bar .bubble:last-child {
+  font-size: 20px;
+  margin-left: 4px;
+}
+.is-sky .is-link {
+  font-size: 15.5px;
+  margin-top: 3px;
+  min-height: 36px;
+}
+.is-sky .is-link svg {
+  transform: rotate(90deg);
+  width: 16px;
+}
+.is-dock {
+  bottom: 0;
+  background: linear-gradient(transparent, #13143def 47%, #121333 100%);
+  padding: 9cqh 15px env(safe-area-inset-bottom);
+}
+.is-dock > div,
+.is-dock nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.is-dock > div {
+  padding: 0 6px 21px;
+  text-align: left;
+  gap: 6px;
+}
+.is-dock strong {
+  font-size: clamp(21px, 7cqw, 28px);
+}
+.is-dock small {
+  display: block;
+  color: var(--gold);
+  font-size: 14px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+.is-world .is-dock .gold {
+  width: 42%;
+  flex-shrink: 0;
+}
+.is-dock nav {
+  border-top: 1px solid #fff3;
+  min-height: clamp(56px, 8.3cqh, 70px);
+  font-size: clamp(12px, 3.55cqw, 15px);
+  padding: 0 2px 6px;
+  color: white;
+}
+.is-dock nav svg {
+  width: 18px;
+}
+.is-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  background: #08082999;
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: flex-end;
+}
+.is-sheet {
+  width: 100%;
+  position: relative;
+  background: linear-gradient(#373678, #121237);
+  border-radius: 33px 33px 0 0;
+  max-height: 80%;
+  padding: 27px 19px max(34px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.is-sheet .x {
+  position: absolute;
+  top: 13px;
+  right: 14px;
+}
+.is-chapters {
+  overflow: auto;
+  scrollbar-width: none;
+  margin-top: 8px;
+}
+.is-world .is-row {
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  min-height: 60px;
+  font-size: 16px;
+  font-weight: 900;
+  gap: 14px;
+  padding: 7px 0;
+}
+.is-row + .is-row {
+  border-top: 1px solid #fff3;
+}
+.is-row span {
+  flex: 1;
+}
+.is-row small {
+  display: block;
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 4px;
+}
+.is-row svg:first-child {
+  color: var(--gold);
+}
+.is-row svg:last-child {
+  color: var(--soft);
+  width: 17px;
+}
+.is-chapters .is-row {
+  min-height: 67px;
+  padding-inline: 15px;
+  font-size: 17px;
+}
+.is-row b {
+  background: #ffffff14;
+  border-radius: 50%;
+  width: 38px;
+  line-height: 38px;
+  text-align: center;
+  font-size: 15px;
+}
+.is-row[aria-current='true'] {
+  border-radius: 16px;
+  background: #ffffff12;
+}
+.is-row[aria-current='true'] b {
+  color: #53270e;
+  background: var(--gold);
+}
+.is-hearts {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin: 18px 0 0;
+}
+.is-profile-body {
+  margin-top: max(24cqh, calc(41cqh - 85px));
+  padding: 5px 19px 24px;
+  text-align: left;
+  background: linear-gradient(transparent, #15153d 12%, #101133);
+}
+.is-profile-body h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 30px;
+  margin: 0 3px 11px;
+  overflow-wrap: anywhere;
+}
+.is-box,
+.is-card {
+  border: 1px solid #ffffff38;
+  background: linear-gradient(#ffffff25, #777ce52b);
+  border-radius: 22px;
+  padding: 0 14px;
+}
+.is-switch {
+  background: #ffffff40;
+  width: 48px;
+  height: 29px;
+  padding: 5px;
+  border-radius: 30px;
+}
+.is-switch:after {
+  display: block;
+  content: '';
+  background: white;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+}
+[aria-checked='true'] .is-switch {
+  background: var(--gold);
+}
+[aria-checked='true'] .is-switch:after {
+  margin-left: auto;
+  background: #412445;
+}
+.is-profile-body > .is-link {
+  width: 100%;
+  margin-top: 20px;
+}
+.is-sprout {
+  position: absolute;
+  width: 40%;
+  height: 24%;
+  object-fit: contain;
+  left: 30%;
+  top: 26%;
+  filter: drop-shadow(0 10px 24px #fff3);
+}
+.is-foot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 1.8cqh, 16px);
+  padding: 38px 18px max(23px, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, #121238 24%);
+}
+.is-foot p:first-child {
+  color: var(--gold);
+}
+.is-error {
+  position: absolute;
+  z-index: 12;
+  left: 12px;
+  right: 12px;
+  bottom: 18px;
+  background: #471f46;
+  color: #fff4f4;
+  border-radius: 15px;
+  box-shadow: 0 2px 18px #0005;
+  padding: 12px;
+}
+@container (height < 670px) {
+  .is-dock > div {
+    padding-bottom: 10px;
+  }
+  .is-sky h1 {
+    font-size: 28px;
+  }
+  .is-sky .is-link {
+    min-height: 28px;
+    font-size: 14px;
+  }
+  .is-pin.is-play {
+    width: 51px;
+    height: 51px;
+  }
+  .is-dock {
+    padding-top: 6cqh;
+  }
+}
+@container (height < 520px) {
+  .is-sky h1 {
+    display: none;
+  }
+  .is-bar,
+  .is-dock nav {
+    min-height: 46px;
+  }
+  .is-dock > div {
+    padding-bottom: 6px;
+  }
+  .is-dock small {
+    display: none;
+  }
+}
+@container (width < 355px) {
+  .is-dock nav button {
+    gap: 3px;
+  }
+  .is-world .is-dock .gold {
+    font-size: 15px;
+    padding-inline: 5px;
+  }
+}
+.phone.isles-account {
+  --page: #101234;
+  --surface: #202455;
+  --soft: #303674;
+  --edge: #565e98;
+  --muted: #d2d7fe;
+  --ink: #fffae6;
+  --accent: #ffda75;
+  --on-accent: #562a00;
+  max-width: 460px;
+  color-scheme: dark;
+  font:
+    750 16px/1.35 Isle,
+    sans-serif;
+  background: linear-gradient(#191e73, #101234 55%);
+}
+.isles-account .primary {
+  background: linear-gradient(#ffeb98, #ffc04d);
+  box-shadow: 0 3px #c47425;
+}
+.isles-account .account-copy input {
+  font-size: 11px;
+}

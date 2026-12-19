@@ -15,6 +15,7 @@ from sqlalchemy.exc import DBAPIError, TimeoutError as DatabaseTimeout
 from zungara.adult.infrastructure.store import DEMO_AUDIO_IDS, PostgresAdultLearning, demo_audio_available
 from zungara.adult.infrastructure.study_tools import PostgresAdultStudy
 from zungara.application import Rejection
+from zungara.islands.service import Islands
 from zungara.family.infrastructure.learning_store import PostgresFamilyLearning
 from zungara.family.infrastructure.linking import PostgresFamilyLinking
 from zungara.family.infrastructure.services import PostgresFamilyServices
@@ -58,6 +59,7 @@ def create_app() -> FastAPI:
         identity, PostgresFamilyLearning(engine), PostgresLessonLearning(engine, cursor_key),
         PostgresWeeklyReporting(engine, cursor_key), PostgresAdultLearning(engine), PostgresAdultStudy(engine),
         PostgresFamilyServices(engine), PostgresGuardianInbox(engine), PostgresFamilyLinking(engine, identity.limit),
+        Islands(engine),
     ))
 
     @app.middleware("http")

@@ -1,0 +1,243 @@
+.is-grown .is-adult-wallet > * {
+  flex-shrink: 0;
+}
+.is-grown .is-adult-wallet h1 {
+  margin-bottom: 15px;
+}
+.is-world .is-total {
+  background: linear-gradient(115deg, #183f65, #306fa8);
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: white;
+  padding: 13px 15px 13px 22px;
+}
+.is-world .is-total h2 {
+  color: white;
+  font-size: 30px;
+  margin: 6px 0;
+}
+.is-world .is-adult-wallet h3 {
+  margin: 18px 0 11px;
+}
+.is-world .is-adult-wallet .gold {
+  margin-top: auto;
+}
+.is-grown .is-adult-wallet > p {
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+.is-grown .spent {
+  color: #964518;
+}
+.is-grown .earned {
+  color: #14644a;
+}
+.is-grown .is-estate.previewing .is-landscape {
+  height: clamp(195px, 33cqh, 299px);
+}
+.is-grown .is-estate.previewing .is-landscape .is-plot {
+  width: clamp(222px, 37cqh, 320px);
+}
+.is-grown .is-estate .is-start-name {
+  margin: 0 0 16px;
+}
+.is-world .is-manual {
+  display: grid;
+  gap: 12px;
+}
+.is-world .is-manual .is-box {
+  padding: 18px 18px 0;
+  margin: 0;
+}
+.is-world .is-manual h2 {
+  margin: 8px 0;
+}
+.is-world .is-manual .is-row {
+  padding: 0;
+  min-height: 44px;
+}
+.is-world .is-manual .is-alt {
+  margin: 0;
+}
+.is-daily {
+  width: 100%;
+  padding: 0 12px;
+}
+.is-daily h2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 22px;
+  padding: 12px 4px;
+}
+.is-world .is-daily .is-row {
+  padding: 0 4px;
+}
+.is-kin .is-card {
+  padding: 14px;
+  max-width: 100%;
+  width: 100%;
+}
+.is-estate .is-top strong {
+  font-size: clamp(16px, 4.6cqw, 20px);
+}
+.is-grown .is-estate > .is-line h1 {
+  font-size: clamp(21px, 6.6cqw, 29px);
+}
+@container (max-height:700px) {
+  .is-world:not(.is-grown) .is-estate.previewing .is-landscape {
+    height: clamp(182px, calc(100cqh - 340px), 292px);
+    flex: none;
+  }
+  .is-world:not(.is-grown) .is-estate.previewing .is-plot {
+    width: min(85cqw, 42cqh);
+  }
+  .is-world .is-estate .is-building {
+    padding: 9px 14px;
+    gap: 6px;
+  }
+  .is-world .is-mail .is-love {
+    height: 32cqh;
+    margin: 2cqh auto 0;
+  }
+  .is-world .is-stage.is-mail .is-foot {
+    padding-top: 5px;
+    gap: 6px;
+  }
+  .is-world .is-stage.is-mail:not(:has(.is-love)) .is-foot {
+    margin-top: calc(48cqh - 25px);
+  }
+  .is-world .is-stage.is-mail .is-foot h2 {
+    font-size: 23px;
+  }
+  .is-world .is-stage.is-mail .is-foot h3 {
+    font-size: 18px;
+  }
+  .is-world .is-stage.is-pair-game .is-foot {
+    gap: 6px;
+    padding: 8px 14px 12px;
+  }
+  .is-world .is-stage.is-pair-game .is-foot h3 {
+    font-size: 18px;
+  }
+  .is-world .is-stage.is-pair-game .is-foot p {
+    font-size: 14px;
+  }
+  .is-world .is-stage.is-pair-game .is-foot textarea {
+    height: 72px;
+  }
+  .is-world .is-stage.is-pair-game .is-mystery {
+    height: 24cqh;
+    min-height: 110px;
+    margin-top: 8px;
+  }
+}
+.is-world .is-after {
+  font-size: 15px;
+  color: #ffe9b0;
+}
+.is-world .is-building .is-tabs {
+  background: none;
+  border: none;
+  gap: 6px;
+  max-width: 354px;
+  padding: 3px;
+  margin: 6px auto;
+}
+.is-world .is-building .is-tabs button {
+  background: #ffffff18;
+  border: 1px solid #fff4;
+  border-radius: 50%;
+  max-width: 45px;
+  padding: 0;
+  min-height: 40px;
+  font-size: 17px;
+}
+.is-world .is-building .is-tabs button[aria-pressed='true'] {
+  background: linear-gradient(#ffeb98, #ffc04d);
+  color: #542503;
+}
+.is-grown .is-diary .is-visit-art {
+  margin: 0;
+  flex: none;
+  height: clamp(210px, 32cqh, 292px);
+}
+.is-grown .is-diary .is-visit-art .is-plot {
+  width: min(90cqw, 38cqh);
+  margin: 0;
+}
+.is-grown .is-diary:has(.is-visit-art) {
+  gap: 12px;
+}
+.is-grown .is-diary:has(.is-visit-art) > h1 {
+  margin: 0;
+}
+.is-world .is-guest-benefit {
+  margin-bottom: 12px;
+}
+.is-grown .is-diary .is-praise-preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #ddecfc;
+  border-radius: 20px;
+  padding: 18px;
+}
+.is-grown .is-praise-preview h3 {
+  margin: 5px 0;
+}
+.is-world .is-pair-game.step-3 > .is-foot {
+  background: linear-gradient(transparent, #101134 13%);
+  padding-top: 48px;
+}
+.is-world .is-pair-game.step-3 h2 {
+  margin: 5px 0;
+}
+.is-world .is-pair-game.step-3 .is-foot h3 {
+  font-size: 21px;
+}
+.is-world .is-pair-game .is-mystery strong {
+  align-self: end;
+  margin-bottom: 8%;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  border-radius: 12px;
+  padding: 8px 11px;
+  background: linear-gradient(transparent, #101134de);
+  text-shadow: 0 1px 5px #100c2d;
+  font-size: clamp(16px, 2.4cqh, 22px);
+}
+.is-world .is-pair-game .is-mystery {
+  width: min(24cqh, 62cqw);
+}
+.is-world .is-estate .is-ledger > div > span:first-child {
+  margin-right: auto;
+}
+.is-world .is-guest-benefit h3 {
+  margin: 6px 0;
+}
+.is-grown .is-diary .is-praise-preview {
+  margin: 12px 0;
+}
+.is-grown .is-diary .is-guest-benefit + .gold {
+  width: 100%;
+}
+.is-world .is-pair-game .is-front-art {
+  background-size: cover;
+}
+@container (max-height:700px) {
+  .is-world .is-pair-game.step-3 .is-foot {
+    padding-top: 32px;
+  }
+  .is-world .is-pair-game.step-3 h2 {
+    margin-top: 5px;
+  }
+  .is-world .is-pair-game.step-3 > .is-foot button {
+    min-height: 42px;
+  }
+}

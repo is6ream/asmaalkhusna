@@ -44,6 +44,9 @@ def test_family_services_are_separate_from_course_credit(platform):
 
     key = uuid4()
     assigned = assign("review", key=key)
+    # A legacy platform service has no island letter and cannot be cancelled as one.
+    assert call("PUT", f"/children/{learner}/reviews/{assigned['id']}/cancel",
+                {"expectedVersion": 1}, parent, uuid4(), 409)["code"] == "assignment_closed"
     assert assign("review", key=key) == assigned
     assert assign("review", 409)["code"] == "service_active"
     assert call("GET", child_url, token=child)[0]["id"] == assigned["id"]

@@ -8,6 +8,7 @@ from sqlalchemy.dialects.postgresql import insert as upsert
 from zungara.application import Rejection, check_mode, missing
 from zungara.family.infrastructure.learning_models import course, release_lesson
 from zungara.family.infrastructure.learning_store import child_plan, course_payload, course_rows, lesson_rows
+from zungara.islands.economy import reward
 from zungara.infrastructure.transactions import command, lock_learner, owned_child, require_live_session
 from zungara.learning.application import decide, require_version
 from zungara.learning.offline import encode_lease, require_lease
@@ -327,6 +328,10 @@ class PostgresLessonLearning:
             .values(status="fulfilled", version=assignment.c.version + 1, fulfilled_by_attempt_id=row.id)
             .returning(assignment.c.id),
         ) is not None
+        if credit == "names.ar-rahman.card":
+            reward(conn, learner_id, "lesson", "ar-rahman")
+        if fulfilled and row.definition["awardKey"] == "names.ar-rahman.card":
+            reward(conn, learner_id, "assignment", row.assignment_id)
         current_course = conn.execute(course_rows().where(course.c.release_id == row.release_id)).one()
         units = progress_for(conn, learner_id, course_payload(current_course))["units"]
         remaining = [unit["lesson"] for unit in units if unit["status"] != "completed"]

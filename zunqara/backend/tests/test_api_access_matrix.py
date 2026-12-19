@@ -26,6 +26,20 @@ setNamesTheme editOwnChildProfile receivedFamilyLinks decideFamilyLink selectOwn
 """.split()
 BOTH = ["endSession", "catalogCourses", "catalogLessons", "myAccount", "registerGuestAccount"]
 PUBLIC = ["adultLogin", "redeemPairing", "startGuest", "childLogin"]
+CHILD += ["islandMap","islandSettings","saveIslandSettings","approveGuardian"]
+ADULT += ["inviteGuardian","claimGuardian","revokeGuardian"]
+BOTH += ["islandRelatives"]
+CHILD += ["voyagePackage","startVoyage","resumeVoyage","playShell","voyageGesture"]
+CHILD += ["islandEnergy","islandCollection","finishVoyage","reserveVoyage","releaseVoyage","syncVoyage"]
+BOTH += ["myIsland","buyUpgrade","coinHistory"]
+ADULT += ["autoBuild"]
+ADULT += ["sendShortReview","childDiary","letterResult","cancelShortReview"]
+CHILD += ["childLetters","readLetter","beginShortReview"]
+BOTH += ["familyVisit","coinsToday"]
+CHILD += ["thankGuardian"]
+ADULT += ["dailyPraise","sendPraise","pairCards"]
+ADULT += ["socialPermission"]
+CHILD += ["inviteFriend","requestFriend","acceptFriend","friendList","friendFeed","friendProfile","removeFriend","islandRanking"]
 OPERATIONS = ADULT + CHILD + BOTH
 
 
@@ -37,6 +51,17 @@ EXPECT = {"expectedVersion": 1}
 PLAY = EXPECT | {"sha256": "0" * 64, "positionMs": 0}
 HOME = LESSON | {"assignmentId": None}
 PAYLOAD = {
+    "socialPermission": dict(enabled=False, nickname="Алия"), "requestFriend": {"code":"X"*32},
+    "acceptFriend": {"accept":True},
+    "sendPraise": dict(template="effort", context="pair"),
+    "sendShortReview": {}, "cancelShortReview": EXPECT,
+    "autoBuild": dict(expectedVersion=0, autoBuild=False),
+    "buyUpgrade": dict(expectedVersion=0, priceVersion=1, branch="house", level=1),
+    "finishVoyage": EXPECT, "syncVoyage": dict(ticket=IDENTIFIER, actions=[], finish=False),
+    "startVoyage": {"ordinal": 1},
+    "voyageGesture": dict(actionId=IDENTIFIER, scene="intro", kind="advance", expectedVersion=1),
+    "saveIslandSettings": dict(expectedVersion=0, people=True, sound=True, downloads=True, avatars=True, timeZone="UTC"),
+    "inviteGuardian": {"relation": "Папа"}, "claimGuardian": {"code": "X"*32}, "approveGuardian": {"accept": True},
     "assignLesson": ASSIGN, "cancelAssignment": EXPECT, "startAttempt": HOME,
     "recordAction": EXPECT | {"kind": "answer", "stepId": "step", "choiceId": "choice"},
     "completeAttempt": EXPECT, "syncOfflineLesson": {"lease": "sample", "actions": []},
@@ -73,7 +98,7 @@ def principals():
 
 
 def path_for(operation, route):
-    variables = {"nameCode": "ar-rahman", "sectionId": "lesson", "anchor": "ar-rahman.distinction.1",
+    variables = {"side": "left", "nameCode": "ar-rahman", "sectionId": "lesson", "anchor": "ar-rahman.distinction.1",
                  "day": "2035-09-11", "category": "lesson"}
     path = re.sub(r"\{([^}]+)}", lambda match: variables.get(match[1], IDENTIFIER), route)
     return path + "?year=2035&month=9" if operation == "adultCalendar" else path

@@ -20,6 +20,8 @@ def verify(directory: Path) -> None:
     env = os.environ | {
         "ZUNGARA_SECRETS_DIR": str(directory.resolve()),
         "ZUNGARA_PORT": "0",
+        "ZUNGARA_ISLANDS_PROFILES": "",
+        "ZUNGARA_ISLANDS": "route,economy,family,friends",
         "ZUNGARA_STORAGE_SUBNET": os.getenv("ZUNGARA_TEST_STORAGE_SUBNET", "10.243.84.32/28"),
         "ZUNGARA_EDGE_SUBNET": os.getenv("ZUNGARA_TEST_EDGE_SUBNET", "10.243.84.48/28"),
         "B1_TEST_PASSWORD": secrets.token_urlsafe(27),
@@ -94,12 +96,23 @@ def verify(directory: Path) -> None:
         check_health(url, "ready", 503, "not_ready")
         compose("run", "--rm", "--no-deps", "tests", "python",
                 "tests/persistence_probe.py", "seed-attempt", *synthetic_ids)
+        compose("run", "--rm", "--no-deps", "migrate", "alembic", "upgrade", "0016_child_book_access")
+        compose("run", "--rm", "--no-deps", "tests", "python",
+                "tests/persistence_probe.py", "seed-islands", *synthetic_ids)
         compose("run", "--rm", "--no-deps", "migrate")
         check_health(url, "ready", 200, "ready")
         compose("run", "--rm", "--no-deps", "migrate", "alembic", "check")
         compose("run", "--rm", "--no-deps", "tests", "python",
                 "tests/persistence_probe.py", "check", *synthetic_ids)
         print("PASS: family and course history survived upgrade; readiness and schema agree", flush=True)
+
+        islands_editor = ("run", "--rm", "--no-deps", "migrate", "python", "-m", "zungara.bootstrap.publish_islands")
+        bundle = json.loads(compose(*islands_editor, "check", capture=True))
+        assert bundle["editorialStatus"] == "pilot" and bundle["pending"]
+        activate = (*islands_editor, "publish-pilot", "--expect-digest", bundle["digest"])
+        compose(*activate)
+        compose(*activate)
+        print("PASS: verified pilot tracks and audio files, repeated publication is safe", flush=True)
 
         compose("stop", "postgres")
         check_health(url, "live", 200, "alive")
@@ -124,6 +137,18 @@ def verify(directory: Path) -> None:
         compose("run", "--rm", "--no-deps", "-e", "B1_TEST_PASSWORD", "tests",
                 "python", "-m", "pytest")
 
+        probe_child = ("run", "--rm", "--no-deps", "-T", "tests", "python", "tests/withdraw_islands_probe.py")
+        child_token = compose(*probe_child, "before", capture=True)
+        groups = env["ZUNGARA_ISLANDS"]
+        env["ZUNGARA_ISLANDS"] = ""
+        compose("up", "--wait", "--wait-timeout", "90", "--no-deps", "api")
+        compose(*probe_child, "disabled", input_text=child_token)
+        env["ZUNGARA_ISLANDS"] = groups
+        compose("up", "--wait", "--wait-timeout", "90", "--no-deps", "api")
+        print("PASS: feature rollback preserves the legacy client and session", flush=True)
+        compose(*islands_editor, "withdraw", "--expect-digest", bundle["digest"])
+        compose(*probe_child, "after", input_text=child_token)
+        print("PASS: withdrawn voyage hidden and progress preserved", flush=True)
         probe = ("run", "--rm", "--no-deps", "-e", "B1_TEST_PASSWORD", "tests", "python", "tests/publication_probe.py")
         draft = json.loads(compose(*probe, "before", capture=True))
         payload = json.dumps(draft["package"])
@@ -157,10 +182,15 @@ def verify(directory: Path) -> None:
 SELECT version_num FROM zungara_migrations.alembic_version;
 SELECT count(*) FROM zungara.course_completion;
 SELECT count(*) FROM zungara.adult_saved_passage;
+SELECT count(*) FROM zungara.island i
+ WHERE balance <> coalesce((SELECT sum(amount) FROM zungara.wallet_entry e WHERE e.learner_id=i.learner_id),0);
+SELECT count(*) FROM zungara.voyage WHERE finished_at IS NOT NULL;
+SELECT count(*) FROM zungara.family_praise;
 SQL
         """, capture=True)
-        schema, completions, quotes = restore.splitlines()
-        assert schema == "0016_child_book_access" and int(completions) > 0 and int(quotes) > 0
+        schema, completions, quotes, drift, voyages, praise = restore.splitlines()
+        assert drift == "0" and int(voyages) > 0 and int(praise) > 0
+        assert schema == "0024_island_publication" and int(completions) > 0 and int(quotes) > 0
         print("PASS: restore an independent backup of the acceptance database", flush=True)
     except Exception:
         compose("ps", "--all", check=False)

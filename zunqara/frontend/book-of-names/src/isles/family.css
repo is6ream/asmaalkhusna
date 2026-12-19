@@ -1,0 +1,561 @@
+.is-friend-card .is-medal {
+  display: grid;
+  place-items: center;
+  margin: auto;
+  width: 94px;
+  height: 94px;
+  border: 2px solid white;
+  border-radius: 100%;
+  background: linear-gradient(#fff4d5, #ff9d8a);
+}
+.is-friend-card .bubble:not(header *) {
+  margin: 0 auto;
+  padding-inline: 16px;
+  color: #ffe089;
+}
+.is-friend-card > h3 {
+  text-align: left;
+}
+.is-friend-card .is-foot {
+  width: 100%;
+  padding-inline: 0;
+  margin-top: auto;
+}
+.is-friend-card .is-row progress {
+  accent-color: #ffdf86;
+  width: 100%;
+  height: 10px;
+}
+.is-world.is-grown .bubble {
+  color: #17456f;
+  border: 1px solid #c9daeb;
+  background: white;
+  backdrop-filter: none;
+}
+.is-world.is-grown .is-top {
+  font-size: 15px;
+  min-height: 66px;
+}
+.is-world.is-grown .is-wallet {
+  min-height: 39px;
+}
+.is-social {
+  padding: 0 19px 24px;
+  gap: 15px;
+}
+.is-social > * {
+  flex-shrink: 0;
+}
+.is-social .is-top {
+  margin-inline: -19px;
+}
+.is-social .is-tabs {
+  margin: 0 auto 10px;
+}
+.is-social .is-tabs button {
+  min-width: 80px;
+}
+.is-social summary {
+  padding: 13px;
+  font-size: 17px;
+  cursor: pointer;
+}
+.is-friends {
+  background: linear-gradient(#303064eb, #171745eb);
+}
+.is-friends .is-row {
+  min-height: 71px;
+  font-size: 18px;
+  gap: 10px;
+}
+.is-friends .is-row strong {
+  font-size: 15px;
+}
+.is-friends .is-row > i {
+  width: 43px;
+  height: 43px;
+  background: #ffe396;
+  border: 2px solid white;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.is-friends .is-row[aria-current='true'] {
+  background: #ffd47e19;
+  color: #ffdc7f;
+}
+.is-friends .is-row b {
+  width: 30px;
+  line-height: 30px;
+}
+.is-friends button:first-child b {
+  background: #ffdf86;
+  color: #6b3705;
+}
+.is-kin .is-foot {
+  width: 100%;
+  padding-top: 55px;
+}
+.is-kin .is-list {
+  width: 100%;
+}
+.is-kin .is-foot > svg {
+  width: 148px;
+  height: 148px;
+  border-radius: 20px;
+}
+.is-kin .is-card {
+  padding: 10px 16px;
+}
+.is-kin .is-card .gold {
+  margin-top: 16px;
+}
+.is-kin .is-foot small {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.is-mail > h2 {
+  margin-top: 20px;
+}
+.is-love {
+  width: 240px;
+  height: 290px;
+  position: relative;
+  margin: 4cqh auto 12px;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.is-mail .is-foot {
+  padding-bottom: 20px;
+  background: none;
+}
+.is-mail .is-foot h3,
+.is-pair-game .is-foot h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.is-mail .is-list {
+  width: 100%;
+  background: #191940;
+}
+.is-mail .is-list .is-row {
+  text-align: left;
+}
+.is-grown .is-diary {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.is-diary .is-top {
+  margin-bottom: 8px;
+}
+.is-diary .is-box .is-row {
+  min-height: 56px;
+}
+.is-diary .is-box .is-row small {
+  font-weight: 550;
+}
+.is-diary .is-top .bubble:last-child svg {
+  color: #164d7b;
+}
+.is-world .is-mail .is-foot {
+  margin-top: max(0px, calc(53cqh - 12px));
+}
+.is-world .is-mail:has(.is-love) .is-foot {
+  margin-top: 0;
+}
+.is-world .is-mail .is-list {
+  margin-top: 20px;
+}
+.is-grown .is-diary > * {
+  flex-shrink: 0;
+}
+.is-diary .is-notice {
+  background: #dff5e8;
+  color: #175945;
+  padding: 12px;
+  border-radius: 14px;
+}
+.is-grown .is-diary .is-tabs {
+  border-radius: 14px;
+  padding: 4px;
+  background: #e1ebf5;
+}
+.is-diary .is-tabs button {
+  min-height: 39px !important;
+  flex: 1;
+  font-size: 14px !important;
+  border-radius: 11px !important;
+}
+.is-children {
+  display: flex;
+  overflow: auto;
+  gap: 12px;
+  scrollbar-width: none;
+}
+.is-children button,
+.is-grown .is-radio {
+  background: white;
+  border: 1px solid #c5d6e7;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  border-radius: 17px;
+  font-size: 15px;
+  gap: 10px;
+  font-weight: 720;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.is-children button {
+  min-height: 52px;
+  min-width: 45%;
+  flex: 1 0 auto;
+}
+.is-children button b {
+  width: 30px;
+  text-align: center;
+  line-height: 30px;
+  border-radius: 20px;
+  background: #e4ecf7;
+}
+.is-children button[aria-pressed='true'],
+.is-grown .is-radio[aria-pressed='true'] {
+  background: #e2effc;
+  border-color: #1a6497;
+}
+.is-children button[aria-pressed='true'] b {
+  color: white;
+  background: #194673;
+}
+.is-diary h3 {
+  margin: 9px 0 0;
+}
+.is-diary p,
+.is-connect {
+  font-size: 14px;
+}
+.is-connect summary,
+.is-diary summary {
+  font-weight: 680;
+  cursor: pointer;
+  line-height: 34px;
+}
+.is-grown .is-diary .is-box {
+  margin-bottom: 0;
+}
+.is-diary .is-box > p {
+  margin-top: 10px;
+}
+.is-diary .is-folio {
+  background:
+    linear-gradient(90deg, #e1f1ff 0%, #e0efff 35%, transparent 68%),
+    url('/art/adult-folio.jpg') right center/auto 128% no-repeat;
+  border-radius: 21px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  color: #194676;
+}
+.is-folio h2 {
+  margin: 11px 0 3px;
+  font-size: 24px;
+}
+.is-folio b {
+  margin-top: 13px;
+  font-size: 13px;
+  padding: 5px 10px;
+  background: #f3fbff;
+  color: #185e49;
+  border-radius: 14px;
+}
+.is-report > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+  font-weight: 700;
+}
+.is-report small {
+  display: block;
+  color: #546881;
+  margin-top: 3px;
+}
+.is-diary label {
+  font-size: 15px;
+  font-weight: 720;
+}
+.is-diary input:not([type='checkbox']),
+.is-world textarea,
+.is-diary code,
+.is-world .is-code {
+  font:
+    500 16px/1.45 Inter,
+    sans-serif;
+  resize: vertical;
+  display: block;
+  padding: 13px;
+  border-radius: 15px;
+  width: 100%;
+  color: #18314d;
+  border: 1px solid #cbdbec;
+  background: white;
+  overflow-wrap: anywhere;
+  margin-top: 7px;
+}
+.is-diary textarea {
+  height: 121px;
+}
+.is-reward {
+  background: #fff4db;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-radius: 17px;
+  font-size: 14px;
+  font-weight: 730;
+  padding: 17px 13px;
+}
+.is-reward.blue {
+  background: #dfedfc;
+  min-height: 152px;
+}
+.is-reward.blue h3 {
+  margin: 0;
+  line-height: 1.26;
+}
+.is-reward p {
+  margin-top: 6px;
+}
+.is-grown .is-radio {
+  padding: 17px;
+  min-height: 70px;
+  font-weight: 520;
+  line-height: 1.45;
+}
+.is-radio:before {
+  content: '';
+  border-radius: 22px;
+  width: 20px;
+  height: 20px;
+  box-shadow: 0 0 0 1px #abc2dd;
+  background: white;
+  flex: none;
+}
+.is-radio[aria-pressed='true']:before {
+  box-shadow: inset 0 0 0 6px #165587;
+}
+.is-pair-game {
+  text-align: center;
+}
+.is-pair-game > * {
+  flex-shrink: 0;
+}
+.is-grown .is-diary .is-pair-intro {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  background: linear-gradient(160deg, #fff, #eaf5fe);
+  border: 1px solid #bbd2e8;
+}
+.is-diary .is-pair-intro img {
+  float: right;
+  width: 30%;
+  margin-left: 10px;
+}
+.is-diary .is-pair-intro > div:first-child {
+  border-bottom: 1px solid #d5e0ec;
+  padding-bottom: 12px;
+}
+.is-diary .is-pair-intro h2 {
+  margin: 9px 0;
+  font-size: 24px;
+  text-align: left;
+}
+.is-diary .is-pair-intro .is-children button {
+  justify-content: center;
+  min-height: 44px;
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.is-pair-game h2 {
+  margin: 13px 0 10px;
+  font-size: 28px;
+}
+.is-pair-game textarea {
+  background: #fff8e4;
+  color: #292347;
+  font:
+    700 17px/1.36 Isle,
+    sans-serif;
+  height: 115px;
+  margin: 0;
+}
+.is-mystery {
+  height: 33cqh;
+  min-height: 170px;
+  max-height: 300px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: 15px auto 0;
+}
+.is-mystery img {
+  height: 100%;
+  position: absolute;
+}
+.is-front-art {
+  position: absolute;
+  height: 92%;
+  aspect-ratio: 0.71;
+  background-size: cover;
+  background-position: center;
+  border-radius: 20px;
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+.is-mystery strong {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 17cqh;
+  height: 17cqh;
+  min-width: 115px;
+  min-height: 115px;
+  font-size: 20px;
+  background: radial-gradient(#493683, #21134d);
+  box-shadow: 0 0 0 2px var(--gold);
+}
+.is-pair-game .is-foot {
+  gap: 11px;
+  padding-top: 12px;
+  width: 100%;
+  margin-inline: auto;
+}
+@container (max-height:700px) {
+  .is-pair-game .is-foot {
+    gap: 6px;
+  }
+  .is-mystery {
+    height: 26cqh;
+    min-height: 135px;
+  }
+  .is-mystery strong {
+    min-width: 100px;
+    min-height: 100px;
+    font-size: 16px;
+  }
+  .is-pair-game textarea {
+    height: 83px;
+  }
+}
+.is-diary select,
+.is-purpose b {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 13px;
+  border: 1px solid #cbdbec;
+  border-radius: 14px;
+  background: white;
+  color: #18314d;
+  font:
+    500 16px/1.35 Inter,
+    sans-serif;
+}
+.is-purpose {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 720;
+}
+.is-diary .is-due {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #cbd9ea;
+}
+.is-diary .is-due input[type='date'] {
+  margin: 0 0 0 auto;
+  min-width: 0;
+  width: 145px;
+  font-size: 14px;
+  padding: 9px;
+}
+.is-diary label small {
+  font-weight: 500;
+  color: #526984;
+}
+.is-diary .is-draft {
+  height: 80px;
+}
+.is-post-preview {
+  padding: 15px 16px;
+  border-radius: 17px;
+  background: #e1effa;
+  display: grid;
+  gap: 9px;
+  overflow-wrap: anywhere;
+}
+.is-post-preview small {
+  display: flex;
+  gap: 7px;
+  color: #245681;
+  align-items: center;
+  font-weight: 700;
+}
+.is-pay {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #ccdbea;
+}
+.is-pay strong {
+  margin-left: auto;
+  color: #16446f;
+}
+.is-grown .is-summary {
+  background: white;
+  border: 1px solid #ccdbec;
+  border-radius: 17px;
+  padding: 4px 16px 15px;
+}
+.is-grown .is-summary .is-report {
+  padding: 0;
+  border: 0;
+}
+.is-diary .is-report svg {
+  color: #087652;
+}
+.is-diary .is-report > div + div {
+  border-top: 1px solid #d6e0ea;
+}
+.is-grown .is-diary .is-to-bottom {
+  margin-top: auto;
+}
+.is-diary .is-to-bottom + button {
+  font-size: 14px;
+  min-height: 32px;
+  color: #16446f;
+}
+@container (max-width:350px) {
+  .is-diary .is-due input[type='date'] {
+    width: 118px;
+    padding: 4px;
+  }
+  .is-diary .is-due {
+    font-size: 13px;
+  }
+  .is-purpose b {
+    padding-inline: 7px;
+    font-size: 14px;
+  }
+}

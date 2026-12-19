@@ -8,19 +8,28 @@ function artworkFiles(directory, prefix = '') {
       entry.isFile() ? [prefix + entry.name] : []);
 }
 
-function offlineWorker(platform, identity) {
+function offlineWorker(platform, identity, islands) {
   const root = new URL('./', import.meta.url);
   return {
     name: 'book-of-names-offline',
     apply: 'build',
     generateBundle(_options, bundle) {
-      const artwork = readdirSync(new URL('public/art/', root))
+      let artwork = readdirSync(new URL('public/art/', root))
         .filter(name => /^(?:(?:paper|garden)-(?:on|off)-|adult-).+\.jpg$/.test(name) ||
           /^theme-(?:paper|garden)-(?:on|off)-\d+\.webp$/.test(name) || name.endsWith('.ttf'))
         .sort();
       artwork.push('garden-sunny-trail.webp', 'paper-bookmarks.webp');
       artwork.push(...readdirSync(new URL('public/art/play/', root)).sort().map(file => 'play/' + file));
       artwork.push(...readdirSync(new URL('public/art/rewards/', root)).sort().map(file => 'rewards/' + file));
+      if (islands) {
+        // Precache the route and lesson only. Online-only pages such as the shop
+        // and friends don't need a second set of illustrations on the device.
+        artwork = artwork.filter(name => name.startsWith('adult-') || name.endsWith('.ttf'));
+        const lessonArt = /^(?:(?:1|6|7|8|9|10|14|15|18|19|20|21|25|28|47|51)\.jpg|(?:lost|ruby)\.webp|Nunito\.ttf|(?:a[3-7]|isles|pins|sprout)\.webp)$/;
+        artwork.push('play/apple.webp', 'play/thanks-spinning-top.webp', 'play/thanks-sun.webp');
+        artwork.push(...artworkFiles(new URL('public/art/isles/', root)).filter(name => lessonArt.test(name))
+          .sort().map(name => 'isles/' + name));
+      }
       if (platform) {
         artwork.push(...artworkFiles(new URL('public/art/platform/', root), 'platform/').sort());
       }
@@ -70,9 +79,9 @@ export default defineConfig(({ mode }) => {
           ];
         },
       },
-      offlineWorker(platform, identity),
+      offlineWorker(platform, identity, mode === 'islands'),
     ],
-    define: { __PLATFORM__: JSON.stringify(platform) },
+    define: { __PLATFORM__: JSON.stringify(platform), __ISLANDS__: JSON.stringify(mode === 'islands') },
     build: { outDir: platform ? 'dist-platform' : 'dist' },
     server: { port, strictPort: true, proxy },
     preview: { port, strictPort: true, proxy },

@@ -128,7 +128,7 @@ function FamilyDashboard({ api, onError, family, courses, lessons, writing, setW
     event.preventDefault();
     const values = new FormData(event.currentTarget);
     const name = String(values.get('name') ?? '').trim();
-    const age: Child['ageBand'] = values.get('age') === '3-5' ? '3-5' : '6-8';
+    const age: Child['ageBand'] = values.get('age') === '3-5' ? '3-5' : values.get('age') === '9-11' ? '9-11' : '6-8';
     if (!name) return;
     void action.run(async () => {
       const newChild = await api.addChild(family.id, name, age, String(values.get('avatar') ?? 'bird'));
@@ -162,7 +162,7 @@ function FamilyDashboard({ api, onError, family, courses, lessons, writing, setW
   const addForm = adding && !inbox && !writing && <form className="panel stack" onSubmit={add}>
     <label className="field">Имя ребёнка<input name="name" required maxLength={60} /></label>
     <label className="field">Возраст<select aria-label="Возраст" name="age" defaultValue="6-8"><option value="3-5">3–5 лет</option>
-      <option value="6-8">6–8 лет</option></select></label>
+      <option value="6-8">6–8 лет</option>{__ISLANDS__ && <option value="9-11">9–11 лет</option>}</select></label>
     <label className="field">Аватар<select aria-label="Аватар" name="avatar"><option value="bird">Птичка</option>
       <option value="flower">Цветок</option><option value="book">Книга</option></select></label>
     <button className="primary" disabled={action.busy}>Сохранить профиль</button>
