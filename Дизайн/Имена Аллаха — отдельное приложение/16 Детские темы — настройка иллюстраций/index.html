@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ар-Рахман · Детские темы</title>
+  <style>
+    @font-face { font-family: Inter; src: url(assets/InterVariable.ttf); font-weight: 100 900; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f2efe9; color: #24292c; font: 15px/1.5 Inter, system-ui, sans-serif; }
+    main { max-width: 1540px; margin: auto; padding: 38px clamp(18px, 4vw, 68px) 60px; }
+    h1 { font-size: clamp(32px, 5vw, 58px); margin: 0; letter-spacing: -.05em; }
+    h2 { font-size: 30px; letter-spacing: -.04em; margin: 0 0 12px; }
+    p { margin: 0; }
+    section { padding: clamp(18px, 3vw, 35px); margin-top: 30px; border-radius: 26px; }
+    section.paper { background: #ebdfef; }
+    section.garden { background: #e6ecd9; }
+    .group { margin-top: 20px; }
+    .group-header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 12px; }
+    h3 { margin: 0; font-size: 16px; }
+    .group-header a { color: inherit; margin-left: auto; }
+    .screens { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 11px; }
+    figure { margin: 0; }
+    figure img { width: 100%; border-radius: 16px; box-shadow: 0 4px 15px #38352d15; display: block; }
+    figcaption { margin-top: 6px; font-size: 13px; font-weight: 720; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Ар-Рахман</h1>
+    <p>Два оформления детского урока. Люди и животные видны по умолчанию, их можно скрыть в настройках.</p>
+    <div id="gallery"></div>
+  </main>
+  <script src="layout.js"></script>
+  <script>
+    const gallery = document.querySelector('#gallery');
+    const screens = { ...Kids.labels, 'settings-map': 'Настройки' };
+    gallery.innerHTML = Object.entries(Kids.themes).map(([theme, { title }]) => `
+      <section class="${theme}">
+        <h2>${title}</h2>
+        ${Object.entries(Kids.visibility).map(([view, title]) => `
+          <div class="group">
+            <div class="group-header"><h3>${title}</h3><a href="Экран.html?theme=${theme}&view=${view}&screen=map">Открыть прототип</a></div>
+            <div class="screens">${Object.entries(screens).map(([screen, title]) => `
+              <figure><a href="PNG/${theme}-${view}-${screen}.png"><img src="PNG/${theme}-${view}-${screen}.png" alt="${title}" width="390" height="844" loading="lazy"></a><figcaption>${title}</figcaption></figure>
+            `).join('')}</div>
+          </div>
+        `).join('')}
+      </section>
+    `).join('');
+  </script>
+</body>
+</html>

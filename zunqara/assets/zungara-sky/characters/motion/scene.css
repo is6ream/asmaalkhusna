@@ -1,0 +1,46 @@
+.character-stage[data-motion-slot] {
+  grid-template: minmax(0,1fr) / minmax(0,1fr);
+  contain: layout paint;
+}
+.character-stage[data-motion-slot] :is(.full-character, canvas) { grid-area: 1/1; }
+.character-stage[data-motion-slot] :is(.full-character, canvas) {
+  display: block; width: 100%; height: 100%; min-height: 0;
+  object-fit: contain; object-position: center bottom;
+  pointer-events: none;
+}
+.character-stage[data-motion-slot][data-character="bird"] :is(.full-character, canvas) {
+  height: 84%; object-position: center;
+}
+.character-stage[data-motion-slot] canvas { visibility: hidden; }
+.character-stage[data-motion-slot][data-sprite-ready] canvas { visibility: visible; }
+.character-stage[data-sprite-ready] .full-character { opacity: 0; }
+.motion-companion {
+  display: grid; grid-template-columns: clamp(57px,21%,83px) minmax(0,1fr);
+  align-items: start; gap: 9px; --character-height: 94px;
+}
+.motion-companion .character-stage { position: sticky; top: 4px; }
+.motion-companion .audio-group { min-width: 0; }
+.reading-voice { --character-height: 72px; margin-block: 5px; align-items: center; }
+.reading-voice .kchips { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; }
+.reading-voice .kchip { min-height: 44px; padding-inline: 6px; }
+.mercy-scene .mercy-statements li { display: block; padding: 0; }
+.mercy-statements button {
+  display: grid; width: 100%; min-height: 44px; align-items: center;
+  grid-template-columns: 31px minmax(0,1fr); gap: 6px; padding: 6px;
+  text-align: left; border: 1px solid transparent; border-radius: inherit;
+}
+.mercy-scene .mercy-statements .mercy-copy {
+  color: var(--ink); text-align: left; font-size: 12px; font-weight: 630;
+}
+.care-gallery button {
+  display: block; width: 100%; border: 1px solid transparent;
+  border-radius: 12px; text-align: left; color: inherit;
+}
+.care-gallery button[aria-pressed="true"], .mercy-statements button[aria-pressed="true"] {
+  border-color: var(--action);
+}
+.care-caption { display: block; padding: 4px; font-size: 12px; font-weight: 700; }
+
+[data-motion-focus] { outline: 2px solid var(--action); outline-offset: 2px; border-radius: 6px; }
+button[data-motion-focus] { outline-offset: -3px; }
+button[data-motion-focus]:focus-visible { outline-offset: 2px; }

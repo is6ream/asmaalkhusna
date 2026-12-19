@@ -1,0 +1,2050 @@
+{
+  "units": [
+    {
+      "activityId": "d81e1d1c-35ed-5ab3-9798-3fd7814b74b5",
+      "revisionId": "fb793483-1540-5d79-848d-99ff6a4372cc",
+      "code": "jim-ha",
+      "title": "Джим и ха (гортанная)",
+      "ordinal": 3,
+      "definition": {
+        "awardKey": "letters.jim-ha",
+        "cards": [
+          {
+            "title": "Джим",
+            "text": "ج · Одна точка внутри изгиба. جَمَل — верблюд.",
+            "media": [
+              {
+                "url": "/media/lessons/45308509067a023b754974105eeed46bde3da5550ff9b3a28b656586ec2d9802",
+                "mimeType": "audio/mpeg",
+                "sha256": "45308509067a023b754974105eeed46bde3da5550ff9b3a28b656586ec2d9802",
+                "alt": "Джим",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "title": "Ха (гортанная)",
+            "text": "ح · Изгиб как у джим, но без точки. حَلِيب — молоко.",
+            "media": [
+              {
+                "url": "/media/lessons/69407591c63c68befdc33495f83030e3dc308d3a23a9dce1d08bdfd6a789679e",
+                "mimeType": "audio/mpeg",
+                "sha256": "69407591c63c68befdc33495f83030e3dc308d3a23a9dce1d08bdfd6a789679e",
+                "alt": "Ха (гортанная)",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "id": "letter-05",
+            "rule": "correct",
+            "prompt": "Найди букву «джим».",
+            "choices": [
+              {
+                "id": "abc-05",
+                "label": "ج"
+              },
+              {
+                "id": "abc-06",
+                "label": "ح"
+              }
+            ],
+            "correct": "abc-05",
+            "hint": "Одна точка внутри изгиба.",
+            "media": [
+              {
+                "url": "/media/lessons/45308509067a023b754974105eeed46bde3da5550ff9b3a28b656586ec2d9802",
+                "mimeType": "audio/mpeg",
+                "sha256": "45308509067a023b754974105eeed46bde3da5550ff9b3a28b656586ec2d9802",
+                "alt": "Джим",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "id": "letter-06",
+            "rule": "correct",
+            "prompt": "Найди букву «ха (гортанная)».",
+            "choices": [
+              {
+                "id": "abc-05",
+                "label": "ج"
+              },
+              {
+                "id": "abc-06",
+                "label": "ح"
+              }
+            ],
+            "correct": "abc-06",
+            "hint": "Изгиб как у джим, но без точки.",
+            "media": [
+              {
+                "url": "/media/lessons/69407591c63c68befdc33495f83030e3dc308d3a23a9dce1d08bdfd6a789679e",
+                "mimeType": "audio/mpeg",
+                "sha256": "69407591c63c68befdc33495f83030e3dc308d3a23a9dce1d08bdfd6a789679e",
+                "alt": "Ха (гортанная)",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "id": "word-05",
+            "rule": "correct",
+            "prompt": "Какое слово начинается с буквы «джим»?",
+            "choices": [
+              {
+                "id": "abc-05",
+                "label": "جَمَل · верблюд"
+              },
+              {
+                "id": "abc-06",
+                "label": "حَلِيب · молоко"
+              }
+            ],
+            "correct": "abc-05",
+            "hint": "Одна точка внутри изгиба. Ищи её в начале слова جَمَل («верблюд»).",
+            "media": [
+              {
+                "url": "/media/lessons/45308509067a023b754974105eeed46bde3da5550ff9b3a28b656586ec2d9802",
+                "mimeType": "audio/mpeg",
+                "sha256": "45308509067a023b754974105eeed46bde3da5550ff9b3a28b656586ec2d9802",
+                "alt": "Джим",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "id": "word-06",
+            "rule": "correct",
+            "prompt": "Какое слово начинается с буквы «ха (гортанная)»?",
+            "choices": [
+              {
+                "id": "abc-05",
+                "label": "جَمَل · верблюд"
+              },
+              {
+                "id": "abc-06",
+                "label": "حَلِيب · молоко"
+              }
+            ],
+            "correct": "abc-06",
+            "hint": "Изгиб как у джим, но без точки. Ищи её в начале слова حَلِيب («молоко»).",
+            "media": [
+              {
+                "url": "/media/lessons/69407591c63c68befdc33495f83030e3dc308d3a23a9dce1d08bdfd6a789679e",
+                "mimeType": "audio/mpeg",
+                "sha256": "69407591c63c68befdc33495f83030e3dc308d3a23a9dce1d08bdfd6a789679e",
+                "alt": "Ха (гортанная)",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "activityId": "bad77df5-a5ad-5d2e-9732-550595d893b7",
+      "revisionId": "e4433df8-2149-589f-b3da-a88d1592776f",
+      "code": "kha-dal",
+      "title": "Ха (с точкой) и даль",
+      "ordinal": 4,
+      "definition": {
+        "awardKey": "letters.kha-dal",
+        "cards": [
+          {
+            "title": "Ха (с точкой)",
+            "text": "خ · Над изгибом одна точка. خُبْز — хлеб.",
+            "media": [
+              {
+                "url": "/media/lessons/48c3847db448ced1b5f2bf9aa2b83004aec4c9083464f0390eec69741cf371fd",
+                "mimeType": "audio/mpeg",
+                "sha256": "48c3847db448ced1b5f2bf9aa2b83004aec4c9083464f0390eec69741cf371fd",
+                "alt": "Ха (с точкой)",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "title": "Даль",
+            "text": "د · Короткий уголок без точки. دُبّ — медведь.",
+            "media": [
+              {
+                "url": "/media/lessons/88d7a47543973d4aef88c666dea1c2ce93fde44624a6ef4185a639d2dd8df81d",
+                "mimeType": "audio/mpeg",
+                "sha256": "88d7a47543973d4aef88c666dea1c2ce93fde44624a6ef4185a639d2dd8df81d",
+                "alt": "Даль",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "id": "letter-07",
+            "rule": "correct",
+            "prompt": "Найди букву «ха (с точкой)».",
+            "choices": [
+              {
+                "id": "abc-07",
+                "label": "خ"
+              },
+              {
+                "id": "abc-08",
+                "label": "د"
+              }
+            ],
+            "correct": "abc-07",
+            "hint": "Над изгибом одна точка.",
+            "media": [
+              {
+                "url": "/media/lessons/48c3847db448ced1b5f2bf9aa2b83004aec4c9083464f0390eec69741cf371fd",
+                "mimeType": "audio/mpeg",
+                "sha256": "48c3847db448ced1b5f2bf9aa2b83004aec4c9083464f0390eec69741cf371fd",
+                "alt": "Ха (с точкой)",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "id": "letter-08",
+            "rule": "correct",
+            "prompt": "Найди букву «даль».",
+            "choices": [
+              {
+                "id": "abc-07",
+                "label": "خ"
+              },
+              {
+                "id": "abc-08",
+                "label": "د"
+              }
+            ],
+            "correct": "abc-08",
+            "hint": "Короткий уголок без точки.",
+            "media": [
+              {
+                "url": "/media/lessons/88d7a47543973d4aef88c666dea1c2ce93fde44624a6ef4185a639d2dd8df81d",
+                "mimeType": "audio/mpeg",
+                "sha256": "88d7a47543973d4aef88c666dea1c2ce93fde44624a6ef4185a639d2dd8df81d",
+                "alt": "Даль",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "id": "word-07",
+            "rule": "correct",
+            "prompt": "Какое слово начинается с буквы «ха (с точкой)»?",
+            "choices": [
+              {
+                "id": "abc-07",
+                "label": "خُبْز · хлеб"
+              },
+              {
+                "id": "abc-08",
+                "label": "دُبّ · медведь"
+              }
+            ],
+            "correct": "abc-07",
+            "hint": "Над изгибом одна точка. Ищи её в начале слова خُبْز («хлеб»).",
+            "media": [
+              {
+                "url": "/media/lessons/48c3847db448ced1b5f2bf9aa2b83004aec4c9083464f0390eec69741cf371fd",
+                "mimeType": "audio/mpeg",
+                "sha256": "48c3847db448ced1b5f2bf9aa2b83004aec4c9083464f0390eec69741cf371fd",
+                "alt": "Ха (с точкой)",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "id": "word-08",
+            "rule": "correct",
+            "prompt": "Какое слово начинается с буквы «даль»?",
+            "choices": [
+              {
+                "id": "abc-07",
+                "label": "خُبْز · хлеб"
+              },
+              {
+                "id": "abc-08",
+                "label": "دُبّ · медведь"
+              }
+            ],
+            "correct": "abc-08",
+            "hint": "Короткий уголок без точки. Ищи её в начале слова دُبّ («медведь»).",
+            "media": [
+              {
+                "url": "/media/lessons/88d7a47543973d4aef88c666dea1c2ce93fde44624a6ef4185a639d2dd8df81d",
+                "mimeType": "audio/mpeg",
+                "sha256": "88d7a47543973d4aef88c666dea1c2ce93fde44624a6ef4185a639d2dd8df81d",
+                "alt": "Даль",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "activityId": "8e9863cd-0e54-5b0a-8541-bae12c689270",
+      "revisionId": "3874d47a-adbe-5997-9bd5-7bbd82c91382",
+      "code": "dhal-ra",
+      "title": "Заль и ра",
+      "ordinal": 5,
+      "definition": {
+        "awardKey": "letters.dhal-ra",
+        "cards": [
+          {
+            "title": "Заль",
+            "text": "ذ · Над уголком одна точка. ذُرَة — кукуруза.",
+            "media": [
+              {
+                "url": "/media/lessons/15614ae2e9da1865b10fa420419d82ee5ed042fa2681a98b97e614d578eabc14",
+                "mimeType": "audio/mpeg",
+                "sha256": "15614ae2e9da1865b10fa420419d82ee5ed042fa2681a98b97e614d578eabc14",
+                "alt": "Заль",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "title": "Ра",
+            "text": "ر · Дуга уходит вниз, точек нет. رُمَّان — гранат.",
+            "media": [
+              {
+                "url": "/media/lessons/a51f5c07dc3c001c5c0e775cb11601c9cc877af1e1047febc6f686f52801b967",
+                "mimeType": "audio/mpeg",
+                "sha256": "a51f5c07dc3c001c5c0e775cb11601c9cc877af1e1047febc6f686f52801b967",
+                "alt": "Ра",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "id": "letter-09",
+            "rule": "correct",
+            "prompt": "Найди букву «заль».",
+            "choices": [
+              {
+                "id": "abc-09",
+                "label": "ذ"
+              },
+              {
+                "id": "abc-10",
+                "label": "ر"
+              }
+            ],
+            "correct": "abc-09",
+            "hint": "Над уголком одна точка.",
+            "media": [
+              {
+                "url": "/media/lessons/15614ae2e9da1865b10fa420419d82ee5ed042fa2681a98b97e614d578eabc14",
+                "mimeType": "audio/mpeg",
+                "sha256": "15614ae2e9da1865b10fa420419d82ee5ed042fa2681a98b97e614d578eabc14",
+                "alt": "Заль",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "id": "letter-10",
+            "rule": "correct",
+            "prompt": "Найди букву «ра».",
+            "choices": [
+              {
+                "id": "abc-09",
+                "label": "ذ"
+              },
+              {
+                "id": "abc-10",
+                "label": "ر"
+              }
+            ],
+            "correct": "abc-10",
+            "hint": "Дуга уходит вниз, точек нет.",
+            "media": [
+              {
+                "url": "/media/lessons/a51f5c07dc3c001c5c0e775cb11601c9cc877af1e1047febc6f686f52801b967",
+                "mimeType": "audio/mpeg",
+                "sha256": "a51f5c07dc3c001c5c0e775cb11601c9cc877af1e1047febc6f686f52801b967",
+                "alt": "Ра",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "id": "word-09",
+            "rule": "correct",
+            "prompt": "Какое слово начинается с буквы «заль»?",
+            "choices": [
+              {
+                "id": "abc-09",
+                "label": "ذُرَة · кукуруза"
+              },
+              {
+                "id": "abc-10",
+                "label": "رُمَّان · гранат"
+              }
+            ],
+            "correct": "abc-09",
+            "hint": "Над уголком одна точка. Ищи её в начале слова ذُرَة («кукуруза»).",
+            "media": [
+              {
+                "url": "/media/lessons/15614ae2e9da1865b10fa420419d82ee5ed042fa2681a98b97e614d578eabc14",
+                "mimeType": "audio/mpeg",
+                "sha256": "15614ae2e9da1865b10fa420419d82ee5ed042fa2681a98b97e614d578eabc14",
+                "alt": "Заль",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "id": "word-10",
+            "rule": "correct",
+            "prompt": "Какое слово начинается с буквы «ра»?",
+            "choices": [
+              {
+                "id": "abc-09",
+                "label": "ذُرَة · кукуруза"
+              },
+              {
+                "id": "abc-10",
+                "label": "رُمَّان · гранат"
+              }
+            ],
+            "correct": "abc-10",
+            "hint": "Дуга уходит вниз, точек нет. Ищи её в начале слова رُمَّان («гранат»).",
+            "media": [
+              {
+                "url": "/media/lessons/a51f5c07dc3c001c5c0e775cb11601c9cc877af1e1047febc6f686f52801b967",
+                "mimeType": "audio/mpeg",
+                "sha256": "a51f5c07dc3c001c5c0e775cb11601c9cc877af1e1047febc6f686f52801b967",
+                "alt": "Ра",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "activityId": "7aa22d10-b763-5d5e-9f6c-3114125edc1d",
+      "revisionId": "4ec7b872-69d0-5f6d-a4e9-eca042d1676e",
+      "code": "zay-sin",
+      "title": "Зай и син",
+      "ordinal": 6,
+      "definition": {
+        "awardKey": "letters.zay-sin",
+        "cards": [
+          {
+            "title": "Зай",
+            "text": "ز · Одна точка над дугой. زَهْرَة — цветок.",
+            "media": [
+              {
+                "url": "/media/lessons/f220fd7324515a13380af6f46b13b237d5aa6e45d94229ae8eb6909feb6ff593",
+                "mimeType": "audio/mpeg",
+                "sha256": "f220fd7324515a13380af6f46b13b237d5aa6e45d94229ae8eb6909feb6ff593",
+                "alt": "Зай",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "title": "Син",
+            "text": "س · Три зубчика без точек. سَمَك — рыба.",
+            "media": [
+              {
+                "url": "/media/lessons/94e6af8af22055640d842d8c32f5c2bc3905e7d059e31d9c56411bb9d4434c59",
+                "mimeType": "audio/mpeg",
+                "sha256": "94e6af8af22055640d842d8c32f5c2bc3905e7d059e31d9c56411bb9d4434c59",
+                "alt": "Син",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "id": "letter-11",
+            "rule": "correct",
+            "prompt": "Найди букву «зай».",
+            "choices": [
+              {
+                "id": "abc-11",
+                "label": "ز"
+              },
+              {
+                "id": "abc-12",
+                "label": "س"
+              }
+            ],
+            "correct": "abc-11",
+            "hint": "Одна точка над дугой.",
+            "media": [
+              {
+                "url": "/media/lessons/f220fd7324515a13380af6f46b13b237d5aa6e45d94229ae8eb6909feb6ff593",
+                "mimeType": "audio/mpeg",
+                "sha256": "f220fd7324515a13380af6f46b13b237d5aa6e45d94229ae8eb6909feb6ff593",
+                "alt": "Зай",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "id": "letter-12",
+            "rule": "correct",
+            "prompt": "Найди букву «син».",
+            "choices": [
+              {
+                "id": "abc-11",
+                "label": "ز"
+              },
+              {
+                "id": "abc-12",
+                "label": "س"
+              }
+            ],
+            "correct": "abc-12",
+            "hint": "Три зубчика без точек.",
+            "media": [
+              {
+                "url": "/media/lessons/94e6af8af22055640d842d8c32f5c2bc3905e7d059e31d9c56411bb9d4434c59",
+                "mimeType": "audio/mpeg",
+                "sha256": "94e6af8af22055640d842d8c32f5c2bc3905e7d059e31d9c56411bb9d4434c59",
+                "alt": "Син",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "id": "word-11",
+            "rule": "correct",
+            "prompt": "Какое слово начинается с буквы «зай»?",
+            "choices": [
+              {
+                "id": "abc-11",
+                "label": "زَهْرَة · цветок"
+              },
+              {
+                "id": "abc-12",
+                "label": "سَمَك · рыба"
+              }
+            ],
+            "correct": "abc-11",
+            "hint": "Одна точка над дугой. Ищи её в начале слова زَهْرَة («цветок»).",
+            "media": [
+              {
+                "url": "/media/lessons/f220fd7324515a13380af6f46b13b237d5aa6e45d94229ae8eb6909feb6ff593",
+                "mimeType": "audio/mpeg",
+                "sha256": "f220fd7324515a13380af6f46b13b237d5aa6e45d94229ae8eb6909feb6ff593",
+                "alt": "Зай",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "id": "word-12",
+            "rule": "correct",
+            "prompt": "Какое слово начинается с буквы «син»?",
+            "choices": [
+              {
+                "id": "abc-11",
+                "label": "زَهْرَة · цветок"
+              },
+              {
+                "id": "abc-12",
+                "label": "سَمَك · рыба"
+              }
+            ],
+            "correct": "abc-12",
+            "hint": "Три зубчика без точек. Ищи её в начале слова سَمَك («рыба»).",
+            "media": [
+              {
+                "url": "/media/lessons/94e6af8af22055640d842d8c32f5c2bc3905e7d059e31d9c56411bb9d4434c59",
+                "mimeType": "audio/mpeg",
+                "sha256": "94e6af8af22055640d842d8c32f5c2bc3905e7d059e31d9c56411bb9d4434c59",
+                "alt": "Син",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "activityId": "9033981c-b7ec-5080-af57-f2ce9a726c5f",
+      "revisionId": "d2112ffc-b3f9-577e-97bb-10fb075a1657",
+      "code": "shin-sad",
+      "title": "Шин и сад",
+      "ordinal": 7,
+      "definition": {
+        "awardKey": "letters.shin-sad",
+        "cards": [
+          {
+            "title": "Шин",
+            "text": "ش · Над зубчиками три точки. شَمْس — солнце.",
+            "media": [
+              {
+                "url": "/media/lessons/e7190cc8c6e17de1f00e5bf175034f8dda2fe5d9f8987d73a8a6873a5b9aa741",
+                "mimeType": "audio/mpeg",
+                "sha256": "e7190cc8c6e17de1f00e5bf175034f8dda2fe5d9f8987d73a8a6873a5b9aa741",
+                "alt": "Шин",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "title": "Сад",
+            "text": "ص · В начале буквы вытянутая петля, сверху нет точки. صَقْر — сокол.",
+            "media": [
+              {
+                "url": "/media/lessons/598e40a9c677213b21642267d23dc20dac3e4e7ba34b3a998bb0a6b225c1879d",
+                "mimeType": "audio/mpeg",
+                "sha256": "598e40a9c677213b21642267d23dc20dac3e4e7ba34b3a998bb0a6b225c1879d",
+                "alt": "Сад",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "id": "letter-13",
+            "rule": "correct",
+            "prompt": "Найди букву «шин».",
+            "choices": [
+              {
+                "id": "abc-13",
+                "label": "ش"
+              },
+              {
+                "id": "abc-14",
+                "label": "ص"
+              }
+            ],
+            "correct": "abc-13",
+            "hint": "Над зубчиками три точки.",
+            "media": [
+              {
+                "url": "/media/lessons/e7190cc8c6e17de1f00e5bf175034f8dda2fe5d9f8987d73a8a6873a5b9aa741",
+                "mimeType": "audio/mpeg",
+                "sha256": "e7190cc8c6e17de1f00e5bf175034f8dda2fe5d9f8987d73a8a6873a5b9aa741",
+                "alt": "Шин",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "id": "letter-14",
+            "rule": "correct",
+            "prompt": "Найди букву «сад».",
+            "choices": [
+              {
+                "id": "abc-13",
+                "label": "ش"
+              },
+              {
+                "id": "abc-14",
+                "label": "ص"
+              }
+            ],
+            "correct": "abc-14",
+            "hint": "В начале буквы вытянутая петля, сверху нет точки.",
+            "media": [
+              {
+                "url": "/media/lessons/598e40a9c677213b21642267d23dc20dac3e4e7ba34b3a998bb0a6b225c1879d",
+                "mimeType": "audio/mpeg",
+                "sha256": "598e40a9c677213b21642267d23dc20dac3e4e7ba34b3a998bb0a6b225c1879d",
+                "alt": "Сад",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "id": "word-13",
+            "rule": "correct",
+            "prompt": "Какое слово начинается с буквы «шин»?",
+            "choices": [
+              {
+                "id": "abc-13",
+                "label": "شَمْس · солнце"
+              },
+              {
+                "id": "abc-14",
+                "label": "صَقْر · сокол"
+              }
+            ],
+            "correct": "abc-13",
+            "hint": "Над зубчиками три точки. Ищи её в начале слова شَمْس («солнце»).",
+            "media": [
+              {
+                "url": "/media/lessons/e7190cc8c6e17de1f00e5bf175034f8dda2fe5d9f8987d73a8a6873a5b9aa741",
+                "mimeType": "audio/mpeg",
+                "sha256": "e7190cc8c6e17de1f00e5bf175034f8dda2fe5d9f8987d73a8a6873a5b9aa741",
+                "alt": "Шин",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "id": "word-14",
+            "rule": "correct",
+            "prompt": "Какое слово начинается с буквы «сад»?",
+            "choices": [
+              {
+                "id": "abc-13",
+                "label": "شَمْس · солнце"
+              },
+              {
+                "id": "abc-14",
+                "label": "صَقْر · сокол"
+              }
+            ],
+            "correct": "abc-14",
+            "hint": "В начале буквы вытянутая петля, сверху нет точки. Ищи её в начале слова صَقْر («сокол»).",
+            "media": [
+              {
+                "url": "/media/lessons/598e40a9c677213b21642267d23dc20dac3e4e7ba34b3a998bb0a6b225c1879d",
+                "mimeType": "audio/mpeg",
+                "sha256": "598e40a9c677213b21642267d23dc20dac3e4e7ba34b3a998bb0a6b225c1879d",
+                "alt": "Сад",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "activityId": "c858e040-9225-549c-ab64-5aa2ccc3bafa",
+      "revisionId": "105afa29-2d4a-5c2b-9d37-4b9038c38c14",
+      "code": "dad-ta",
+      "title": "Дад и та (твёрдая)",
+      "ordinal": 8,
+      "definition": {
+        "awardKey": "letters.dad-ta",
+        "cards": [
+          {
+            "title": "Дад",
+            "text": "ض · Над вытянутой петлёй одна точка. ضِفْدَع — лягушка.",
+            "media": [
+              {
+                "url": "/media/lessons/f789be0cd81afa55cab697aabf938dee0bfdd257a84f97af0db771820712c5d3",
+                "mimeType": "audio/mpeg",
+                "sha256": "f789be0cd81afa55cab697aabf938dee0bfdd257a84f97af0db771820712c5d3",
+                "alt": "Дад",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "title": "Та (твёрдая)",
+            "text": "ط · Над петлёй высокая прямая черта. طَبْل — барабан.",
+            "media": [
+              {
+                "url": "/media/lessons/7dc5bf8cecc7ca65eb83adb725d3a8e19ebb4dd8e0ed82667a8ebfe5d3e9e9c6",
+                "mimeType": "audio/mpeg",
+                "sha256": "7dc5bf8cecc7ca65eb83adb725d3a8e19ebb4dd8e0ed82667a8ebfe5d3e9e9c6",
+                "alt": "Та (твёрдая)",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "id": "letter-15",
+            "rule": "correct",
+            "prompt": "Найди букву «дад».",
+            "choices": [
+              {
+                "id": "abc-15",
+                "label": "ض"
+              },
+              {
+                "id": "abc-16",
+                "label": "ط"
+              }
+            ],
+            "correct": "abc-15",
+            "hint": "Над вытянутой петлёй одна точка.",
+            "media": [
+              {
+                "url": "/media/lessons/f789be0cd81afa55cab697aabf938dee0bfdd257a84f97af0db771820712c5d3",
+                "mimeType": "audio/mpeg",
+                "sha256": "f789be0cd81afa55cab697aabf938dee0bfdd257a84f97af0db771820712c5d3",
+                "alt": "Дад",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "id": "letter-16",
+            "rule": "correct",
+            "prompt": "Найди букву «та (твёрдая)».",
+            "choices": [
+              {
+                "id": "abc-15",
+                "label": "ض"
+              },
+              {
+                "id": "abc-16",
+                "label": "ط"
+              }
+            ],
+            "correct": "abc-16",
+            "hint": "Над петлёй высокая прямая черта.",
+            "media": [
+              {
+                "url": "/media/lessons/7dc5bf8cecc7ca65eb83adb725d3a8e19ebb4dd8e0ed82667a8ebfe5d3e9e9c6",
+                "mimeType": "audio/mpeg",
+                "sha256": "7dc5bf8cecc7ca65eb83adb725d3a8e19ebb4dd8e0ed82667a8ebfe5d3e9e9c6",
+                "alt": "Та (твёрдая)",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "id": "word-15",
+            "rule": "correct",
+            "prompt": "Какое слово начинается с буквы «дад»?",
+            "choices": [
+              {
+                "id": "abc-15",
+                "label": "ضِفْدَع · лягушка"
+              },
+              {
+                "id": "abc-16",
+                "label": "طَبْل · барабан"
+              }
+            ],
+            "correct": "abc-15",
+            "hint": "Над вытянутой петлёй одна точка. Ищи её в начале слова ضِفْدَع («лягушка»).",
+            "media": [
+              {
+                "url": "/media/lessons/f789be0cd81afa55cab697aabf938dee0bfdd257a84f97af0db771820712c5d3",
+                "mimeType": "audio/mpeg",
+                "sha256": "f789be0cd81afa55cab697aabf938dee0bfdd257a84f97af0db771820712c5d3",
+                "alt": "Дад",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "id": "word-16",
+            "rule": "correct",
+            "prompt": "Какое слово начинается с буквы «та (твёрдая)»?",
+            "choices": [
+              {
+                "id": "abc-15",
+                "label": "ضِفْدَع · лягушка"
+              },
+              {
+                "id": "abc-16",
+                "label": "طَبْل · барабан"
+              }
+            ],
+            "correct": "abc-16",
+            "hint": "Над петлёй высокая прямая черта. Ищи её в начале слова طَبْل («барабан»).",
+            "media": [
+              {
+                "url": "/media/lessons/7dc5bf8cecc7ca65eb83adb725d3a8e19ebb4dd8e0ed82667a8ebfe5d3e9e9c6",
+                "mimeType": "audio/mpeg",
+                "sha256": "7dc5bf8cecc7ca65eb83adb725d3a8e19ebb4dd8e0ed82667a8ebfe5d3e9e9c6",
+                "alt": "Та (твёрдая)",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "activityId": "fe2459bc-c768-5cdc-bc05-cc72af9823e0",
+      "revisionId": "222a8688-13b1-5583-a1b6-e2a4ce75a921",
+      "code": "za-ayn",
+      "title": "За (твёрдая) и айн",
+      "ordinal": 9,
+      "definition": {
+        "awardKey": "letters.za-ayn",
+        "cards": [
+          {
+            "title": "За (твёрдая)",
+            "text": "ظ · Над петлёй высокая черта и точка. ظَرْف — конверт.",
+            "media": [
+              {
+                "url": "/media/lessons/36ab30c0d198b2dd1592b15a03189c67fc3cd52b5d4924b740d76cabc2cc2529",
+                "mimeType": "audio/mpeg",
+                "sha256": "36ab30c0d198b2dd1592b15a03189c67fc3cd52b5d4924b740d76cabc2cc2529",
+                "alt": "За (твёрдая)",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "title": "Айн",
+            "text": "ع · Верх похож на открытый изгиб без точки. عِنَب — виноград.",
+            "media": [
+              {
+                "url": "/media/lessons/47c0e8be1335757ab9727c9a67efe0f252fe6667b8826b434d4bc143621f1380",
+                "mimeType": "audio/mpeg",
+                "sha256": "47c0e8be1335757ab9727c9a67efe0f252fe6667b8826b434d4bc143621f1380",
+                "alt": "Айн",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "id": "letter-17",
+            "rule": "correct",
+            "prompt": "Найди букву «за (твёрдая)».",
+            "choices": [
+              {
+                "id": "abc-17",
+                "label": "ظ"
+              },
+              {
+                "id": "abc-18",
+                "label": "ع"
+              }
+            ],
+            "correct": "abc-17",
+            "hint": "Над петлёй высокая черта и точка.",
+            "media": [
+              {
+                "url": "/media/lessons/36ab30c0d198b2dd1592b15a03189c67fc3cd52b5d4924b740d76cabc2cc2529",
+                "mimeType": "audio/mpeg",
+                "sha256": "36ab30c0d198b2dd1592b15a03189c67fc3cd52b5d4924b740d76cabc2cc2529",
+                "alt": "За (твёрдая)",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "id": "letter-18",
+            "rule": "correct",
+            "prompt": "Найди букву «айн».",
+            "choices": [
+              {
+                "id": "abc-17",
+                "label": "ظ"
+              },
+              {
+                "id": "abc-18",
+                "label": "ع"
+              }
+            ],
+            "correct": "abc-18",
+            "hint": "Верх похож на открытый изгиб без точки.",
+            "media": [
+              {
+                "url": "/media/lessons/47c0e8be1335757ab9727c9a67efe0f252fe6667b8826b434d4bc143621f1380",
+                "mimeType": "audio/mpeg",
+                "sha256": "47c0e8be1335757ab9727c9a67efe0f252fe6667b8826b434d4bc143621f1380",
+                "alt": "Айн",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "id": "word-17",
+            "rule": "correct",
+            "prompt": "Какое слово начинается с буквы «за (твёрдая)»?",
+            "choices": [
+              {
+                "id": "abc-17",
+                "label": "ظَرْف · конверт"
+              },
+              {
+                "id": "abc-18",
+                "label": "عِنَب · виноград"
+              }
+            ],
+            "correct": "abc-17",
+            "hint": "Над петлёй высокая черта и точка. Ищи её в начале слова ظَرْف («конверт»).",
+            "media": [
+              {
+                "url": "/media/lessons/36ab30c0d198b2dd1592b15a03189c67fc3cd52b5d4924b740d76cabc2cc2529",
+                "mimeType": "audio/mpeg",
+                "sha256": "36ab30c0d198b2dd1592b15a03189c67fc3cd52b5d4924b740d76cabc2cc2529",
+                "alt": "За (твёрдая)",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "id": "word-18",
+            "rule": "correct",
+            "prompt": "Какое слово начинается с буквы «айн»?",
+            "choices": [
+              {
+                "id": "abc-17",
+                "label": "ظَرْف · конверт"
+              },
+              {
+                "id": "abc-18",
+                "label": "عِنَب · виноград"
+              }
+            ],
+            "correct": "abc-18",
+            "hint": "Верх похож на открытый изгиб без точки. Ищи её в начале слова عِنَب («виноград»).",
+            "media": [
+              {
+                "url": "/media/lessons/47c0e8be1335757ab9727c9a67efe0f252fe6667b8826b434d4bc143621f1380",
+                "mimeType": "audio/mpeg",
+                "sha256": "47c0e8be1335757ab9727c9a67efe0f252fe6667b8826b434d4bc143621f1380",
+                "alt": "Айн",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "activityId": "bf8dbf80-76a1-58df-b8cc-ef04bc701ce0",
+      "revisionId": "71927336-5fb6-5434-9c72-ae1adb69586e",
+      "code": "ghayn-fa",
+      "title": "Гайн и фа",
+      "ordinal": 10,
+      "definition": {
+        "awardKey": "letters.ghayn-fa",
+        "cards": [
+          {
+            "title": "Гайн",
+            "text": "غ · Над открытым изгибом одна точка. غُرَاب — ворон.",
+            "media": [
+              {
+                "url": "/media/lessons/39cdfd4aebbca3bb458b7635547a06e22c4e35781ab29597196ce40ecef9fcf3",
+                "mimeType": "audio/mpeg",
+                "sha256": "39cdfd4aebbca3bb458b7635547a06e22c4e35781ab29597196ce40ecef9fcf3",
+                "alt": "Гайн",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "title": "Фа",
+            "text": "ف · Над маленькой головкой одна точка. فِيل — слон.",
+            "media": [
+              {
+                "url": "/media/lessons/779b40a7b102f6a202c6c6891f58ec00c99a51b152a821ab56a5d3ca5685021c",
+                "mimeType": "audio/mpeg",
+                "sha256": "779b40a7b102f6a202c6c6891f58ec00c99a51b152a821ab56a5d3ca5685021c",
+                "alt": "Фа",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "id": "letter-19",
+            "rule": "correct",
+            "prompt": "Найди букву «гайн».",
+            "choices": [
+              {
+                "id": "abc-19",
+                "label": "غ"
+              },
+              {
+                "id": "abc-20",
+                "label": "ف"
+              }
+            ],
+            "correct": "abc-19",
+            "hint": "Над открытым изгибом одна точка.",
+            "media": [
+              {
+                "url": "/media/lessons/39cdfd4aebbca3bb458b7635547a06e22c4e35781ab29597196ce40ecef9fcf3",
+                "mimeType": "audio/mpeg",
+                "sha256": "39cdfd4aebbca3bb458b7635547a06e22c4e35781ab29597196ce40ecef9fcf3",
+                "alt": "Гайн",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "id": "letter-20",
+            "rule": "correct",
+            "prompt": "Найди букву «фа».",
+            "choices": [
+              {
+                "id": "abc-19",
+                "label": "غ"
+              },
+              {
+                "id": "abc-20",
+                "label": "ف"
+              }
+            ],
+            "correct": "abc-20",
+            "hint": "Над маленькой головкой одна точка.",
+            "media": [
+              {
+                "url": "/media/lessons/779b40a7b102f6a202c6c6891f58ec00c99a51b152a821ab56a5d3ca5685021c",
+                "mimeType": "audio/mpeg",
+                "sha256": "779b40a7b102f6a202c6c6891f58ec00c99a51b152a821ab56a5d3ca5685021c",
+                "alt": "Фа",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "id": "word-19",
+            "rule": "correct",
+            "prompt": "Какое слово начинается с буквы «гайн»?",
+            "choices": [
+              {
+                "id": "abc-19",
+                "label": "غُرَاب · ворон"
+              },
+              {
+                "id": "abc-20",
+                "label": "فِيل · слон"
+              }
+            ],
+            "correct": "abc-19",
+            "hint": "Над открытым изгибом одна точка. Ищи её в начале слова غُرَاب («ворон»).",
+            "media": [
+              {
+                "url": "/media/lessons/39cdfd4aebbca3bb458b7635547a06e22c4e35781ab29597196ce40ecef9fcf3",
+                "mimeType": "audio/mpeg",
+                "sha256": "39cdfd4aebbca3bb458b7635547a06e22c4e35781ab29597196ce40ecef9fcf3",
+                "alt": "Гайн",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "id": "word-20",
+            "rule": "correct",
+            "prompt": "Какое слово начинается с буквы «фа»?",
+            "choices": [
+              {
+                "id": "abc-19",
+                "label": "غُرَاب · ворон"
+              },
+              {
+                "id": "abc-20",
+                "label": "فِيل · слон"
+              }
+            ],
+            "correct": "abc-20",
+            "hint": "Над маленькой головкой одна точка. Ищи её в начале слова فِيل («слон»).",
+            "media": [
+              {
+                "url": "/media/lessons/779b40a7b102f6a202c6c6891f58ec00c99a51b152a821ab56a5d3ca5685021c",
+                "mimeType": "audio/mpeg",
+                "sha256": "779b40a7b102f6a202c6c6891f58ec00c99a51b152a821ab56a5d3ca5685021c",
+                "alt": "Фа",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "activityId": "4a4beee6-a5f7-500c-a650-767e3749ea34",
+      "revisionId": "b3d9f1a0-6854-5218-881e-f75e2c498958",
+      "code": "qaf-kaf",
+      "title": "Каф и кяф",
+      "ordinal": 11,
+      "definition": {
+        "awardKey": "letters.qaf-kaf",
+        "cards": [
+          {
+            "title": "Каф",
+            "text": "ق · Над головкой две точки. قَمَر — луна.",
+            "media": [
+              {
+                "url": "/media/lessons/131d3a626872a899103a0872f114ff653919b2a206645903c3e545978bb4a6a0",
+                "mimeType": "audio/mpeg",
+                "sha256": "131d3a626872a899103a0872f114ff653919b2a206645903c3e545978bb4a6a0",
+                "alt": "Каф",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "title": "Кяф",
+            "text": "ك · В отдельной букве есть маленький знак внутри. كِتَاب — книга.",
+            "media": [
+              {
+                "url": "/media/lessons/3228e699bbb5497f1aafc48efdfbfa92735fc271acfe2c097e25c37d1cb48288",
+                "mimeType": "audio/mpeg",
+                "sha256": "3228e699bbb5497f1aafc48efdfbfa92735fc271acfe2c097e25c37d1cb48288",
+                "alt": "Кяф",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "id": "letter-21",
+            "rule": "correct",
+            "prompt": "Найди букву «каф».",
+            "choices": [
+              {
+                "id": "abc-21",
+                "label": "ق"
+              },
+              {
+                "id": "abc-22",
+                "label": "ك"
+              }
+            ],
+            "correct": "abc-21",
+            "hint": "Над головкой две точки.",
+            "media": [
+              {
+                "url": "/media/lessons/131d3a626872a899103a0872f114ff653919b2a206645903c3e545978bb4a6a0",
+                "mimeType": "audio/mpeg",
+                "sha256": "131d3a626872a899103a0872f114ff653919b2a206645903c3e545978bb4a6a0",
+                "alt": "Каф",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "id": "letter-22",
+            "rule": "correct",
+            "prompt": "Найди букву «кяф».",
+            "choices": [
+              {
+                "id": "abc-21",
+                "label": "ق"
+              },
+              {
+                "id": "abc-22",
+                "label": "ك"
+              }
+            ],
+            "correct": "abc-22",
+            "hint": "В отдельной букве есть маленький знак внутри.",
+            "media": [
+              {
+                "url": "/media/lessons/3228e699bbb5497f1aafc48efdfbfa92735fc271acfe2c097e25c37d1cb48288",
+                "mimeType": "audio/mpeg",
+                "sha256": "3228e699bbb5497f1aafc48efdfbfa92735fc271acfe2c097e25c37d1cb48288",
+                "alt": "Кяф",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "id": "word-21",
+            "rule": "correct",
+            "prompt": "Какое слово начинается с буквы «каф»?",
+            "choices": [
+              {
+                "id": "abc-21",
+                "label": "قَمَر · луна"
+              },
+              {
+                "id": "abc-22",
+                "label": "كِتَاب · книга"
+              }
+            ],
+            "correct": "abc-21",
+            "hint": "Над головкой две точки. Ищи её в начале слова قَمَر («луна»).",
+            "media": [
+              {
+                "url": "/media/lessons/131d3a626872a899103a0872f114ff653919b2a206645903c3e545978bb4a6a0",
+                "mimeType": "audio/mpeg",
+                "sha256": "131d3a626872a899103a0872f114ff653919b2a206645903c3e545978bb4a6a0",
+                "alt": "Каф",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "id": "word-22",
+            "rule": "correct",
+            "prompt": "Какое слово начинается с буквы «кяф»?",
+            "choices": [
+              {
+                "id": "abc-21",
+                "label": "قَمَر · луна"
+              },
+              {
+                "id": "abc-22",
+                "label": "كِتَاب · книга"
+              }
+            ],
+            "correct": "abc-22",
+            "hint": "В отдельной букве есть маленький знак внутри. Ищи её в начале слова كِتَاب («книга»).",
+            "media": [
+              {
+                "url": "/media/lessons/3228e699bbb5497f1aafc48efdfbfa92735fc271acfe2c097e25c37d1cb48288",
+                "mimeType": "audio/mpeg",
+                "sha256": "3228e699bbb5497f1aafc48efdfbfa92735fc271acfe2c097e25c37d1cb48288",
+                "alt": "Кяф",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "activityId": "04766aae-238d-59de-9adf-a125ab27b577",
+      "revisionId": "b3ef3368-5e6f-5368-abbc-d2998506101f",
+      "code": "lam-mim",
+      "title": "Лям и мим",
+      "ordinal": 12,
+      "definition": {
+        "awardKey": "letters.lam-mim",
+        "cards": [
+          {
+            "title": "Лям",
+            "text": "ل · Высокая черта переходит в широкую дугу. لَيْمُون — лимон.",
+            "media": [
+              {
+                "url": "/media/lessons/8a72e8239522bc53d61292ae425805974aa1b3e0e79b8ae843f7642e338d7a69",
+                "mimeType": "audio/mpeg",
+                "sha256": "8a72e8239522bc53d61292ae425805974aa1b3e0e79b8ae843f7642e338d7a69",
+                "alt": "Лям",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "title": "Мим",
+            "text": "م · Небольшая головка и опускающийся хвост. مَوْز — бананы.",
+            "media": [
+              {
+                "url": "/media/lessons/f88985c8ac7b56e7d24150a9aba41b8839d7bee6b09cc1b88a5c8c6190b08df9",
+                "mimeType": "audio/mpeg",
+                "sha256": "f88985c8ac7b56e7d24150a9aba41b8839d7bee6b09cc1b88a5c8c6190b08df9",
+                "alt": "Мим",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "id": "letter-23",
+            "rule": "correct",
+            "prompt": "Найди букву «лям».",
+            "choices": [
+              {
+                "id": "abc-23",
+                "label": "ل"
+              },
+              {
+                "id": "abc-24",
+                "label": "م"
+              }
+            ],
+            "correct": "abc-23",
+            "hint": "Высокая черта переходит в широкую дугу.",
+            "media": [
+              {
+                "url": "/media/lessons/8a72e8239522bc53d61292ae425805974aa1b3e0e79b8ae843f7642e338d7a69",
+                "mimeType": "audio/mpeg",
+                "sha256": "8a72e8239522bc53d61292ae425805974aa1b3e0e79b8ae843f7642e338d7a69",
+                "alt": "Лям",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "id": "letter-24",
+            "rule": "correct",
+            "prompt": "Найди букву «мим».",
+            "choices": [
+              {
+                "id": "abc-23",
+                "label": "ل"
+              },
+              {
+                "id": "abc-24",
+                "label": "م"
+              }
+            ],
+            "correct": "abc-24",
+            "hint": "Небольшая головка и опускающийся хвост.",
+            "media": [
+              {
+                "url": "/media/lessons/f88985c8ac7b56e7d24150a9aba41b8839d7bee6b09cc1b88a5c8c6190b08df9",
+                "mimeType": "audio/mpeg",
+                "sha256": "f88985c8ac7b56e7d24150a9aba41b8839d7bee6b09cc1b88a5c8c6190b08df9",
+                "alt": "Мим",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "id": "word-23",
+            "rule": "correct",
+            "prompt": "Какое слово начинается с буквы «лям»?",
+            "choices": [
+              {
+                "id": "abc-23",
+                "label": "لَيْمُون · лимон"
+              },
+              {
+                "id": "abc-24",
+                "label": "مَوْز · бананы"
+              }
+            ],
+            "correct": "abc-23",
+            "hint": "Высокая черта переходит в широкую дугу. Ищи её в начале слова لَيْمُون («лимон»).",
+            "media": [
+              {
+                "url": "/media/lessons/8a72e8239522bc53d61292ae425805974aa1b3e0e79b8ae843f7642e338d7a69",
+                "mimeType": "audio/mpeg",
+                "sha256": "8a72e8239522bc53d61292ae425805974aa1b3e0e79b8ae843f7642e338d7a69",
+                "alt": "Лям",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "id": "word-24",
+            "rule": "correct",
+            "prompt": "Какое слово начинается с буквы «мим»?",
+            "choices": [
+              {
+                "id": "abc-23",
+                "label": "لَيْمُون · лимон"
+              },
+              {
+                "id": "abc-24",
+                "label": "مَوْز · бананы"
+              }
+            ],
+            "correct": "abc-24",
+            "hint": "Небольшая головка и опускающийся хвост. Ищи её в начале слова مَوْز («бананы»).",
+            "media": [
+              {
+                "url": "/media/lessons/f88985c8ac7b56e7d24150a9aba41b8839d7bee6b09cc1b88a5c8c6190b08df9",
+                "mimeType": "audio/mpeg",
+                "sha256": "f88985c8ac7b56e7d24150a9aba41b8839d7bee6b09cc1b88a5c8c6190b08df9",
+                "alt": "Мим",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "activityId": "e4067670-849d-5b48-8ba6-3e6416b75288",
+      "revisionId": "c6944a2f-59f6-536e-989a-7ada1e6a1eb2",
+      "code": "nun-ha",
+      "title": "Нун и ха (лёгкая)",
+      "ordinal": 13,
+      "definition": {
+        "awardKey": "letters.nun-ha",
+        "cards": [
+          {
+            "title": "Нун",
+            "text": "ن · Над чашечкой одна точка. نَجْم — звезда.",
+            "media": [
+              {
+                "url": "/media/lessons/05a4eb390c441d0661b2105790e0e4de7ccc56b34a6d97f7a332c90ab4000366",
+                "mimeType": "audio/mpeg",
+                "sha256": "05a4eb390c441d0661b2105790e0e4de7ccc56b34a6d97f7a332c90ab4000366",
+                "alt": "Нун",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "title": "Ха (лёгкая)",
+            "text": "ه · Отдельная буква похожа на маленькую петельку. هِلَال — полумесяц.",
+            "media": [
+              {
+                "url": "/media/lessons/6dd6d5c5e88b425ed84ebdedb61f5fabd2f527ff9f5cf2279c6238cd18113293",
+                "mimeType": "audio/mpeg",
+                "sha256": "6dd6d5c5e88b425ed84ebdedb61f5fabd2f527ff9f5cf2279c6238cd18113293",
+                "alt": "Ха (лёгкая)",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "id": "letter-25",
+            "rule": "correct",
+            "prompt": "Найди букву «нун».",
+            "choices": [
+              {
+                "id": "abc-25",
+                "label": "ن"
+              },
+              {
+                "id": "abc-26",
+                "label": "ه"
+              }
+            ],
+            "correct": "abc-25",
+            "hint": "Над чашечкой одна точка.",
+            "media": [
+              {
+                "url": "/media/lessons/05a4eb390c441d0661b2105790e0e4de7ccc56b34a6d97f7a332c90ab4000366",
+                "mimeType": "audio/mpeg",
+                "sha256": "05a4eb390c441d0661b2105790e0e4de7ccc56b34a6d97f7a332c90ab4000366",
+                "alt": "Нун",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "id": "letter-26",
+            "rule": "correct",
+            "prompt": "Найди букву «ха (лёгкая)».",
+            "choices": [
+              {
+                "id": "abc-25",
+                "label": "ن"
+              },
+              {
+                "id": "abc-26",
+                "label": "ه"
+              }
+            ],
+            "correct": "abc-26",
+            "hint": "Отдельная буква похожа на маленькую петельку.",
+            "media": [
+              {
+                "url": "/media/lessons/6dd6d5c5e88b425ed84ebdedb61f5fabd2f527ff9f5cf2279c6238cd18113293",
+                "mimeType": "audio/mpeg",
+                "sha256": "6dd6d5c5e88b425ed84ebdedb61f5fabd2f527ff9f5cf2279c6238cd18113293",
+                "alt": "Ха (лёгкая)",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "id": "word-25",
+            "rule": "correct",
+            "prompt": "Какое слово начинается с буквы «нун»?",
+            "choices": [
+              {
+                "id": "abc-25",
+                "label": "نَجْم · звезда"
+              },
+              {
+                "id": "abc-26",
+                "label": "هِلَال · полумесяц"
+              }
+            ],
+            "correct": "abc-25",
+            "hint": "Над чашечкой одна точка. Ищи её в начале слова نَجْم («звезда»).",
+            "media": [
+              {
+                "url": "/media/lessons/05a4eb390c441d0661b2105790e0e4de7ccc56b34a6d97f7a332c90ab4000366",
+                "mimeType": "audio/mpeg",
+                "sha256": "05a4eb390c441d0661b2105790e0e4de7ccc56b34a6d97f7a332c90ab4000366",
+                "alt": "Нун",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "id": "word-26",
+            "rule": "correct",
+            "prompt": "Какое слово начинается с буквы «ха (лёгкая)»?",
+            "choices": [
+              {
+                "id": "abc-25",
+                "label": "نَجْم · звезда"
+              },
+              {
+                "id": "abc-26",
+                "label": "هِلَال · полумесяц"
+              }
+            ],
+            "correct": "abc-26",
+            "hint": "Отдельная буква похожа на маленькую петельку. Ищи её в начале слова هِلَال («полумесяц»).",
+            "media": [
+              {
+                "url": "/media/lessons/6dd6d5c5e88b425ed84ebdedb61f5fabd2f527ff9f5cf2279c6238cd18113293",
+                "mimeType": "audio/mpeg",
+                "sha256": "6dd6d5c5e88b425ed84ebdedb61f5fabd2f527ff9f5cf2279c6238cd18113293",
+                "alt": "Ха (лёгкая)",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "activityId": "2d41b41d-c0de-5fd7-bdee-92dc96e738fa",
+      "revisionId": "49e5584a-2212-54bd-a632-f555daa0b2c5",
+      "code": "waw-ya",
+      "title": "Вав и йа",
+      "ordinal": 14,
+      "definition": {
+        "awardKey": "letters.waw-ya",
+        "cards": [
+          {
+            "title": "Вав",
+            "text": "و · Маленькая головка и изогнутый хвост. وَرْدَة — роза.",
+            "media": [
+              {
+                "url": "/media/lessons/57209f047aed919db8c2582e2fc6cd5be133a3eb64a07a4ad49b770f9a3f2817",
+                "mimeType": "audio/mpeg",
+                "sha256": "57209f047aed919db8c2582e2fc6cd5be133a3eb64a07a4ad49b770f9a3f2817",
+                "alt": "Вав",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "title": "Йа",
+            "text": "ي · Под изгибом две точки. يَد — рука.",
+            "media": [
+              {
+                "url": "/media/lessons/d17bc1b73837306d0dd53d8ead9cfb5f872e3f022a7364cc294b42bdacea5c67",
+                "mimeType": "audio/mpeg",
+                "sha256": "d17bc1b73837306d0dd53d8ead9cfb5f872e3f022a7364cc294b42bdacea5c67",
+                "alt": "Йа",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          }
+        ],
+        "steps": [
+          {
+            "id": "letter-27",
+            "rule": "correct",
+            "prompt": "Найди букву «вав».",
+            "choices": [
+              {
+                "id": "abc-27",
+                "label": "و"
+              },
+              {
+                "id": "abc-28",
+                "label": "ي"
+              }
+            ],
+            "correct": "abc-27",
+            "hint": "Маленькая головка и изогнутый хвост.",
+            "media": [
+              {
+                "url": "/media/lessons/57209f047aed919db8c2582e2fc6cd5be133a3eb64a07a4ad49b770f9a3f2817",
+                "mimeType": "audio/mpeg",
+                "sha256": "57209f047aed919db8c2582e2fc6cd5be133a3eb64a07a4ad49b770f9a3f2817",
+                "alt": "Вав",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "id": "letter-28",
+            "rule": "correct",
+            "prompt": "Найди букву «йа».",
+            "choices": [
+              {
+                "id": "abc-27",
+                "label": "و"
+              },
+              {
+                "id": "abc-28",
+                "label": "ي"
+              }
+            ],
+            "correct": "abc-28",
+            "hint": "Под изгибом две точки.",
+            "media": [
+              {
+                "url": "/media/lessons/d17bc1b73837306d0dd53d8ead9cfb5f872e3f022a7364cc294b42bdacea5c67",
+                "mimeType": "audio/mpeg",
+                "sha256": "d17bc1b73837306d0dd53d8ead9cfb5f872e3f022a7364cc294b42bdacea5c67",
+                "alt": "Йа",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "id": "word-27",
+            "rule": "correct",
+            "prompt": "Какое слово начинается с буквы «вав»?",
+            "choices": [
+              {
+                "id": "abc-27",
+                "label": "وَرْدَة · роза"
+              },
+              {
+                "id": "abc-28",
+                "label": "يَد · рука"
+              }
+            ],
+            "correct": "abc-27",
+            "hint": "Маленькая головка и изогнутый хвост. Ищи её в начале слова وَرْدَة («роза»).",
+            "media": [
+              {
+                "url": "/media/lessons/57209f047aed919db8c2582e2fc6cd5be133a3eb64a07a4ad49b770f9a3f2817",
+                "mimeType": "audio/mpeg",
+                "sha256": "57209f047aed919db8c2582e2fc6cd5be133a3eb64a07a4ad49b770f9a3f2817",
+                "alt": "Вав",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          },
+          {
+            "id": "word-28",
+            "rule": "correct",
+            "prompt": "Какое слово начинается с буквы «йа»?",
+            "choices": [
+              {
+                "id": "abc-27",
+                "label": "وَرْدَة · роза"
+              },
+              {
+                "id": "abc-28",
+                "label": "يَد · рука"
+              }
+            ],
+            "correct": "abc-28",
+            "hint": "Под изгибом две точки. Ищи её в начале слова يَد («рука»).",
+            "media": [
+              {
+                "url": "/media/lessons/d17bc1b73837306d0dd53d8ead9cfb5f872e3f022a7364cc294b42bdacea5c67",
+                "mimeType": "audio/mpeg",
+                "sha256": "d17bc1b73837306d0dd53d8ead9cfb5f872e3f022a7364cc294b42bdacea5c67",
+                "alt": "Йа",
+                "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+                "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "attachments": {
+    "alif-ba": {
+      "cards": [
+        [
+          {
+            "url": "/media/lessons/e0c12bc049ec47281b97b6de4e56cc32ca728184950548f28adca2d129b1ff06",
+            "mimeType": "audio/mpeg",
+            "sha256": "e0c12bc049ec47281b97b6de4e56cc32ca728184950548f28adca2d129b1ff06",
+            "alt": "Алиф",
+            "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+            "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+          }
+        ],
+        [
+          {
+            "url": "/media/lessons/63e1fc14d46fa32d41e638552a9a504f9ede25628663fcbc14bfdbba4b51cf22",
+            "mimeType": "audio/mpeg",
+            "sha256": "63e1fc14d46fa32d41e638552a9a504f9ede25628663fcbc14bfdbba4b51cf22",
+            "alt": "Ба",
+            "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+            "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+          }
+        ],
+        [
+          {
+            "url": "/media/lessons/cc9e8bdbc44af6a82f43c2b89871edbbb5b517fb0342563ce3b2d5b084c2c63e",
+            "mimeType": "audio/mpeg",
+            "sha256": "cc9e8bdbc44af6a82f43c2b89871edbbb5b517fb0342563ce3b2d5b084c2c63e",
+            "alt": "باب · Дверь",
+            "credit": null,
+            "sourceUrl": null,
+            "licenseUrl": null
+          }
+        ]
+      ],
+      "steps": {
+        "first-letter": [
+          {
+            "url": "/media/lessons/cc9e8bdbc44af6a82f43c2b89871edbbb5b517fb0342563ce3b2d5b084c2c63e",
+            "mimeType": "audio/mpeg",
+            "sha256": "cc9e8bdbc44af6a82f43c2b89871edbbb5b517fb0342563ce3b2d5b084c2c63e",
+            "alt": "باب · Дверь",
+            "credit": null,
+            "sourceUrl": null,
+            "licenseUrl": null
+          }
+        ],
+        "find-alif": [
+          {
+            "url": "/media/lessons/cc9e8bdbc44af6a82f43c2b89871edbbb5b517fb0342563ce3b2d5b084c2c63e",
+            "mimeType": "audio/mpeg",
+            "sha256": "cc9e8bdbc44af6a82f43c2b89871edbbb5b517fb0342563ce3b2d5b084c2c63e",
+            "alt": "باب · Дверь",
+            "credit": null,
+            "sourceUrl": null,
+            "licenseUrl": null
+          }
+        ],
+        "meaning": [
+          {
+            "url": "/media/lessons/cc9e8bdbc44af6a82f43c2b89871edbbb5b517fb0342563ce3b2d5b084c2c63e",
+            "mimeType": "audio/mpeg",
+            "sha256": "cc9e8bdbc44af6a82f43c2b89871edbbb5b517fb0342563ce3b2d5b084c2c63e",
+            "alt": "باب · Дверь",
+            "credit": null,
+            "sourceUrl": null,
+            "licenseUrl": null
+          }
+        ]
+      }
+    },
+    "ta-tha": {
+      "cards": [
+        [
+          {
+            "url": "/media/lessons/001fb380e4553c299a21e3f1d3cfc1e0b5920be7dd34686275c9c92aed158f05",
+            "mimeType": "audio/mpeg",
+            "sha256": "001fb380e4553c299a21e3f1d3cfc1e0b5920be7dd34686275c9c92aed158f05",
+            "alt": "Та",
+            "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+            "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+          }
+        ],
+        [
+          {
+            "url": "/media/lessons/7b6ba60195950d9c80a0993bf371e17ab9bbd6a6bbc43a668a23f3b23c9cc9a1",
+            "mimeType": "audio/mpeg",
+            "sha256": "7b6ba60195950d9c80a0993bf371e17ab9bbd6a6bbc43a668a23f3b23c9cc9a1",
+            "alt": "Са",
+            "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+            "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+          }
+        ]
+      ],
+      "steps": {
+        "find-ta": [
+          {
+            "url": "/media/lessons/001fb380e4553c299a21e3f1d3cfc1e0b5920be7dd34686275c9c92aed158f05",
+            "mimeType": "audio/mpeg",
+            "sha256": "001fb380e4553c299a21e3f1d3cfc1e0b5920be7dd34686275c9c92aed158f05",
+            "alt": "Та",
+            "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+            "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+          }
+        ],
+        "find-tha": [
+          {
+            "url": "/media/lessons/7b6ba60195950d9c80a0993bf371e17ab9bbd6a6bbc43a668a23f3b23c9cc9a1",
+            "mimeType": "audio/mpeg",
+            "sha256": "7b6ba60195950d9c80a0993bf371e17ab9bbd6a6bbc43a668a23f3b23c9cc9a1",
+            "alt": "Са",
+            "credit": "Ibraheem alex, 2011 · нарезка Zungara · GNU FDL 1.3",
+            "sourceUrl": "https://commons.wikimedia.org/wiki/File:حروف_الأبجدية_العربية_Arabic_alphabet.ogg",
+            "licenseUrl": "https://www.gnu.org/licenses/fdl-1.3.html"
+          }
+        ]
+      }
+    },
+    "ar-rahman": {
+      "cards": [
+        [
+          {
+            "url": "/media/lessons/755a19e623e9b2c8a21c7e39e7b314180380163e154f0ce31ba1a3f09713b41f",
+            "mimeType": "audio/mpeg",
+            "sha256": "755a19e623e9b2c8a21c7e39e7b314180380163e154f0ce31ba1a3f09713b41f",
+            "alt": "Значение для ребёнка",
+            "credit": null,
+            "sourceUrl": null,
+            "licenseUrl": null
+          }
+        ],
+        [
+          {
+            "url": "/media/lessons/bd22dae683da1640e955564b514deebd452d4705994b28361ac591f1e3774adb",
+            "mimeType": "audio/mpeg",
+            "sha256": "bd22dae683da1640e955564b514deebd452d4705994b28361ac591f1e3774adb",
+            "alt": "После дождя",
+            "credit": null,
+            "sourceUrl": null,
+            "licenseUrl": null
+          }
+        ]
+      ],
+      "steps": {
+        "gifts": [
+          {
+            "url": "/media/lessons/b6072b9675fa163021087f2b66676f14dfa4469ec26bc8f8732afa5a09168d5d",
+            "mimeType": "audio/mpeg",
+            "sha256": "b6072b9675fa163021087f2b66676f14dfa4469ec26bc8f8732afa5a09168d5d",
+            "alt": "Инструкция игры",
+            "credit": null,
+            "sourceUrl": null,
+            "licenseUrl": null
+          }
+        ],
+        "thanks": [
+          {
+            "url": "/media/lessons/3133ec3de84eba8ebd81425c176d3d688065d2888718c01a0f47067c68c262d6",
+            "mimeType": "audio/mpeg",
+            "sha256": "3133ec3de84eba8ebd81425c176d3d688065d2888718c01a0f47067c68c262d6",
+            "alt": "Благодарность",
+            "credit": null,
+            "sourceUrl": null,
+            "licenseUrl": null
+          }
+        ]
+      }
+    }
+  }
+}

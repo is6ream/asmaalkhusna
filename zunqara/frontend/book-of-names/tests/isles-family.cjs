@@ -1,0 +1,175 @@
+const { finish } = require('./isles-seed.cjs');
+require('./isles-utils.cjs').run(async ({ phone, assert, api, guest }) => {
+  const mom = await guest('adult'),
+    kid = await guest('child');
+  const f = await api(mom, '/families', { timeZone: 'UTC' });
+  const sibling = await guest('child');
+  for (const [profile, displayName] of [
+    [kid, 'Алия'],
+    [sibling, 'Юсуф'],
+  ]) {
+    const { avatarKey } = await api(profile, '/me/account');
+    await api(profile, '/me/child-profile', { displayName, ageBand: '9-11', avatarKey }, 'PUT');
+  }
+  const { publicId } = await api(kid, '/me/account');
+  await api(mom, '/families/' + f.id + '/link-requests', { publicId, senderName: 'Мама' });
+  const k = await phone(kid);
+  await k.btn('Мой профиль');
+  await k.hit('Подключить родителя');
+  await k.see('Подключить');
+  await k.shot('53');
+  await k.hit('Подключить');
+  await k.see('В гости на остров');
+  await k.shot('54');
+  await k.btn('Назад');
+  await k.btn('Назад');
+  await k.hit('Мой остров');
+  await k.hit('Моя семья');
+  await k.p.locator('.is-parent-home').first().waitFor();
+  await k.shot('56');
+  await k.p.locator('.is-parent-home').first().click();
+  await k.see('К семье');
+  await k.shot('58');
+  await k.hit('К семье');
+  await k.hit('Остров');
+  await k.btn('Назад');
+  const dad = await guest('adult');
+  const invitation = await api(mom, '/children/' + kid.learnerId + '/guardian-invitations', {
+    relation: 'Папа',
+  });
+  await api(dad, '/me/guardian-invitations', { code: invitation.code });
+  await k.btn('Мой профиль');
+  await k.hit('Родитель подключён');
+  await k.hit('Подключить');
+  await k.p.getByText('В гости на остров', { exact: true }).nth(1).waitFor();
+  await k.shot('55');
+  await k.btn('Назад');
+  await k.btn('Назад');
+  await k.hit('Мой остров');
+  await k.hit('Моя семья');
+  await k.p.locator('.is-parent-home').nth(1).waitFor();
+  await k.shot('57');
+  await k.hit('Остров');
+  await k.btn('Назад');
+  await finish(api, kid);
+  await api(mom, '/families/' + f.id + '/link-requests', {
+    publicId: (await api(sibling, '/me/account')).publicId,
+    senderName: 'Мама',
+  });
+  const [request] = await api(sibling, '/me/family-link-requests');
+  await api(sibling, '/me/family-link-requests/' + request.id, { accept: true }, 'PUT');
+  const a = await phone(mom);
+  await a.p.locator('input[autocomplete=nickname]').fill('Мама');
+  await a.hit('Далее');
+  await a.btn('Личный профиль');
+  await a.hit('Моя семья');
+  await a.p.locator('.is-children button').filter({ hasText: 'Алия' }).click();
+  await a.see('Дать задание');
+  await a.shot('A38');
+  await a.hit('Игра вдвоём');
+  await a.hit('Мама');
+  await a.hit('Загадать имя');
+  await a.see('Мама, твой ход!');
+  await a.p.locator('textarea').fill('Милостив ко всем');
+  await a.hit('Спрятать имя и передать телефон');
+  await a.hit('Открыть имя');
+  await a.hit('Похвалить ребёнка');
+  await a.see('После игры вдвоём');
+  await a.shot('A51');
+  await a.btn('Назад');
+  await a.hit('Дать задание');
+  const recipient = a.p.getByLabel('Кому');
+  await a.p.locator('textarea').fill('Личный черновик');
+  await recipient.selectOption(sibling.learnerId);
+  await a.see('Сначала ребёнку нужно пройти урок.');
+  assert(await a.p.getByText('Отправить задание', { exact: true }).isDisabled());
+  await recipient.selectOption(kid.learnerId);
+  assert.equal(await a.p.locator('textarea').inputValue(), '');
+  await a.p.locator('textarea').fill('Давай вспомним имя вместе!');
+  await a.see('«Давай вспомним имя вместе!»');
+  await a.shot('A39');
+  await a.hit('Отправить задание');
+  await a.see('Задание отправлено');
+  assert.equal((await api(sibling, '/me/letters')).items.length, 0);
+  await k.hit('Письма');
+  await k.see('Повторим имя Ар-Рахман?');
+  await k.shot('61');
+  await k.p.locator('.is-foot .gold').click();
+  const cues = [];
+  for (const name of ['Левая ракушка', 'Правая ракушка']) {
+    const got = k.p.waitForResponse(r => r.url().includes('/shells/'), { timeout: 5000 });
+    await k.btn(name);
+    cues.push((await (await got).json()).cue);
+  }
+  if (cues[0] === 'rahman-name') await k.btn('Левая ракушка');
+  await k.p.locator('.is-foot .gold').click();
+  await k.see('Милостивый');
+  await k.shot('62');
+  await k.hit('Милостивый');
+  await k.hit('Проверить ответ');
+  await k.hit('Завершить занятие');
+  await k.see('Задание выполнено!');
+  await k.see('+10 монет');
+  await k.shot('63');
+  await k.hit('На карту');
+  await a.btn('Обновить');
+  await a.see(/Мама · Выполнено/);
+  await a.hit('Посмотреть результат');
+  await a.see('Самостоятельно');
+  await a.see('Как прошло повторение');
+  await a.shot('A40');
+  await a.btn('Назад');
+  await a.hit('В гости на остров');
+  await a.see('Похвалить');
+  await a.shot('A47');
+  await a.hit('Похвалить');
+  await a.shot('A48');
+  await a.hit('Отправить похвалу');
+  await a.see('Похвала отправлена');
+  await k.hit('Письма');
+  await k.see('Мама тебя похвалила!');
+  await k.shot('65');
+  await k.hit('Сказать спасибо');
+  await k.see('Спасибо отправлено');
+  await k.hit('На свой остров');
+  await k.see('Улучшить остров');
+  await k.shot('66');
+  assert.equal((await api(kid, '/me/island')).balance, 30);
+  await a.btn('Обновить');
+  await a.see(/Мама · Ребёнок сказал спасибо/);
+  await a.btn('Назад');
+  await a.hit('В гости на остров');
+  await a.see('Ребёнок сказал спасибо');
+  await a.shot('A49');
+  await a.btn('Назад');
+  await a.hit('Игра вдвоём');
+  await a.p.locator('.is-pair-intro').getByRole('button', { name: 'Алия' }).click();
+  await a.see('Передать телефон ребёнку');
+  await a.shot('A50');
+  await a.hit('Передать телефон ребёнку');
+  await a.p.locator('textarea').fill('Милостив ко всем');
+  await a.shot('79');
+  await a.hit('Спрятать имя и передать телефон');
+  await a.see('Мама, угадай!');
+  await a.shot('80');
+  assert.equal(await a.p.getByText('Ар-Рахман', { exact: true }).count(), 0);
+  await a.hit('Открыть имя');
+  await a.see('Ар-Рахман');
+  await a.shot('81');
+  await a.hit('Поменяться ролями');
+  assert.equal(await a.p.locator('textarea').inputValue(), '');
+  for (const v of ['Это Ар Рахман', 'الرَّحْمَٰنُ']) {
+    await a.p.locator('textarea').fill(v);
+    assert(await a.p.getByText('Спрятать имя и передать телефон', { exact: true }).isDisabled());
+  }
+  await a.p.locator('textarea').fill('Милость ко всем');
+  await a.shot('82');
+  await a.hit('Спрятать имя и передать телефон');
+  await a.see('Алия, угадай!');
+  await a.shot('83');
+  assert.equal(await a.p.getByText('Ар-Рахман', { exact: true }).count(), 0);
+  await a.hit('Открыть имя');
+  await a.see('Сыграть ещё раз');
+  await a.shot('84');
+  await a.hit('Завершить игру');
+});

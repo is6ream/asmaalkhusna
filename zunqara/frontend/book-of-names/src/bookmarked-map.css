@@ -1,0 +1,155 @@
+.phone.learner[data-bookmarked-map] {
+  --page: #f9f2e5;
+  --surface: #fffbf1;
+  --ink: #3e2f40;
+  --muted: #715c6a;
+  --edge: #e0cdb5;
+  --soft: #eae0ef;
+  --bookmark-purple: #713d83;
+  --bookmark-green: #355f46;
+  background: var(--page);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+}
+
+.bookmarking-header.top {
+  display: flex;
+  justify-content: space-between;
+  padding-inline: 20px;
+}
+.bookmarking-header .trail-menu-button { gap: 10px; }
+.bookmarking-header .trail-menu-button .brand-icon { background: var(--bookmark-purple); color: white; }
+.bookmarking-header .icon-button { border-radius: 50%; }
+
+.bookmark-map-content { padding-inline: 17px; }
+.bookmark-map-heading { padding-block: 18px 15px; }
+.bookmark-map-heading > small { color: var(--muted); font-size: 12px; font-weight: 635; }
+.bookmark-map-heading > div {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.learner .bookmark-map-heading h1 {
+  margin: 3px 0 0;
+  font: 700 clamp(29px, 9.2vw, 36px)/1.13 Georgia, serif;
+  letter-spacing: -.035em;
+}
+.bookmark-map-progress {
+  display: grid;
+  gap: 4px;
+  min-width: 98px;
+  margin-bottom: 4px;
+  color: #5e4762;
+  text-align: right;
+  font-size: 11.5px;
+  font-weight: 680;
+}
+.bookmark-map-segments { display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; }
+.bookmark-map-segments i { height: 4px; border-radius: 4px; background: #ddcddd; }
+.bookmark-map-segments [data-done=true] { background: var(--bookmark-green); }
+
+.bookmark-map-art {
+  position: relative;
+  aspect-ratio: 356 / 390;
+  overflow: hidden;
+  border-radius: 10px 19px 17px 9px;
+  background: #ead9cf;
+}
+.bookmark-map-background { display: block; width: 100%; height: 100%; object-fit: cover; }
+.bookmark-map-stop {
+  position: absolute;
+  left: 7%;
+  right: 6%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  transform: translateY(-50%);
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  color: var(--ink);
+  background: transparent;
+  text-align: left;
+}
+.bookmark-map-stop[data-stop=first] { top: 19.5%; }
+.bookmark-map-stop[data-stop=second] { top: 50%; }
+.bookmark-map-stop[data-stop=third] { top: 81%; opacity: 1; }
+.bookmark-map-stop:focus-visible { outline: 2px solid #55325d; outline-offset: 3px; }
+.bookmark-map-seal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px dashed #84728b;
+  color: #67596a;
+  background: #fffaeecf;
+}
+.bookmark-map-seal svg { width: 16px; height: 16px; }
+[data-stop=first] .bookmark-map-seal {
+  width: 44px;
+  height: 44px;
+  border: 3px solid #fff5df;
+  color: white;
+  background: #763e84;
+  box-shadow: 0 1px 3px #67442359;
+}
+[data-stop=first] .bookmark-map-seal > svg { width: 22px; height: 22px; fill: currentColor; }
+[data-done=true] .bookmark-map-seal { border-color: #487252; background: #fff8df; }
+.bookmark-map-seal img { width: 79%; height: auto; }
+.bookmark-map-check {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border: 2px solid #fff9e9;
+  border-radius: 50%;
+  background: var(--bookmark-green);
+  color: white;
+}
+.bookmark-map-check svg { width: 10px; height: 10px; stroke-width: 2.7px; }
+.bookmark-map-stop-label { display: grid; gap: 2px; }
+.bookmark-map-stop-label strong { font: 700 clamp(15px,4.6vw,18px)/1.25 Georgia, serif; letter-spacing: -.014em; }
+.bookmark-map-stop-label small { font-size: 11.5px; font-weight: 630; }
+[data-done=true] .bookmark-map-stop-label small { color: #245738; }
+
+.bookmark-map-lesson {
+  margin: 15px 1px 0;
+  padding: 14px 15px;
+  border: 1px solid var(--edge);
+  border-radius: 13px 15px 15px 7px;
+  background: var(--surface);
+  box-shadow: 0 2px 0 #f2e7d4, 0 3px 0 #decdb6;
+}
+.bookmark-map-lesson-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.bookmark-map-lesson-title small { font-size: 11px; font-weight: 640; color: var(--muted); }
+.learner .bookmark-map-lesson h2 { margin: 1px 0; font: 700 27px/1.18 Georgia, serif; letter-spacing: -.035em; }
+.bookmark-map-lesson p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.bookmark-map-lesson .arabic { padding-inline: 5px; color: #785b79; font: 33px/1.3 Naskh, serif; }
+.bookmark-map-lesson .primary {
+  position: relative;
+  width: 100%;
+  margin-top: 12px;
+  min-height: 44px;
+  padding-inline: 26px;
+  gap: 8px;
+  border-radius: 12px;
+  background: var(--bookmark-purple);
+  color: white;
+  font-size: 14px;
+}
+.bookmark-map-lesson .primary[data-reward=true] { background: var(--bookmark-green); }
+.bookmark-map-lesson .primary svg { width: 17px; height: 17px; }
+.bookmark-map-lesson .primary[data-reward=false] svg:first-child { fill: currentColor; }
+.bookmark-map-lesson .primary svg:last-child { position: absolute; right: 12px; width: 14px; }
+.bookmark-map-content > .notice, .bookmark-map-content > .offline-status { margin-top: 12px; }
+.phone[data-bookmarked-map] .bookmark-map-content { padding-bottom: 20px; }

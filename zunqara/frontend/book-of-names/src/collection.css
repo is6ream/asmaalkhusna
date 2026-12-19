@@ -1,0 +1,151 @@
+.learner[data-collection] {
+  display: flex;
+  flex-direction: column;
+  --collection-gutter: clamp(14px, 5.65vw, 22px);
+  --collection-action: var(--accent);
+}
+.garden[data-collection] {
+  --page: #f9f8ef;
+  --ink: #203d30;
+  --muted: #4c6557;
+  --edge: #d7ddc9;
+  --soft: #e6ebd9;
+  --surface: #fffef7;
+  --collection-action: #26523b;
+}
+.learner[data-collection] .top {
+  min-height: calc(74px + env(safe-area-inset-top));
+  display: flex;
+  gap: 11px;
+  padding: calc(10px + env(safe-area-inset-top)) var(--collection-gutter) 10px;
+}
+.learner[data-collection] .top .brand-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: var(--collection-action);
+  color: #fff;
+}
+.learner[data-collection] .top .top-end { margin-inline-start: auto; }
+.learner[data-collection] .top .icon-button { border-radius: 50%; }
+.learner[data-collection] .top .icon-button svg { width: 18px; height: 18px; }
+.collection-screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+}
+.collection-content { padding: clamp(18px, 3.33dvh, 27px) var(--collection-gutter) 0; }
+.learner .collection-content h1 {
+  font-size: clamp(26px, 9vw, 35px);
+  line-height: 1.13;
+  letter-spacing: -.053em;
+  font-weight: 800;
+}
+.collection-progress {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 8px 0 23px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 525;
+  line-height: 1.25;
+}
+.collection-progress span {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--soft);
+}
+.collection-progress svg { width: 11px; height: 11px; stroke-width: 2.5; }
+.collection-empty {
+  margin-top: 23px;
+  padding: 28px 20px;
+  display: grid;
+  gap: 10px;
+  color: var(--muted);
+  justify-items: center;
+  text-align: center;
+}
+.sprout-card {
+  --sprout-background: #f4f3df;
+  --sprout-plinth: #e5e9d1;
+  --sprout-line: #dce1c9;
+  --sprout-meta: #506749;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: clamp(330px, calc(100dvh - 372px), 440px);
+  padding: 20px 22px clamp(19px, 3.45dvh, 28px);
+  border: 1px solid var(--sprout-line);
+  border-radius: 26px;
+  background: linear-gradient(155deg, #f6f7e9, var(--sprout-background) 76%, #f6edd9);
+}
+.paper .sprout-card {
+  --sprout-background: #f6eddc;
+  --sprout-plinth: #f0dfeb;
+  --sprout-line: #e8d5be;
+  --sprout-meta: #694c6f;
+  background: linear-gradient(155deg, #fff8eb, var(--sprout-background) 75%, #f4e5e7);
+}
+.sprout-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 680;
+  color: var(--sprout-meta);
+}
+.sprout-stage {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 13px 0 24px;
+}
+.sprout-stage img,
+.sprout-stage::before { grid-area: 1 / 1; }
+.sprout-stage::before {
+  content: '';
+  width: clamp(125px, min(52vw, calc(100dvh - 506px)), 203px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 20%, #faf8ea, var(--sprout-plinth));
+  outline: 1px solid var(--sprout-line);
+  outline-offset: 6px;
+  box-shadow: inset 0 1px 3px #fff, 0 2px 3px #49542318;
+}
+.sprout-stage img {
+  width: clamp(124px, min(51vw, calc(100dvh - 510px)), 199px);
+  height: auto;
+  filter: drop-shadow(0 7px 4px #4e48263c);
+}
+.sprout-caption { text-align: center; }
+.sprout-caption p { color: var(--muted); line-height: 1.3; }
+.sprout-caption p:first-child { font-size: 13px; font-weight: 620; }
+.learner .sprout-caption h2 {
+  font-size: clamp(27px, 9.75vw, 38px);
+  line-height: 1.08;
+  letter-spacing: -.047em;
+  font-weight: 780;
+  margin: 8px 0 5px;
+}
+.sprout-caption p:last-child { font-size: 17px; }
+.reward-screen .sprout-card { min-height: 0; }
+.reward-screen .sprout-stage { padding-top: 22px; }
+.collection-content .sound {
+  flex-direction: column;
+  align-items: stretch;
+  margin-top: 17px;
+}
+.collection-content .sound button {
+  min-height: 60px;
+  border-radius: 16px;
+  background: var(--collection-action);
+  color: #fff;
+  font-size: clamp(16px, 4.9vw, 19px);
+  gap: 11px;
+}
