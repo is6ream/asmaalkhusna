@@ -1,0 +1,55 @@
+.play-board {
+  aspect-ratio: 1; isolation: isolate; position: relative; overflow: hidden;
+  border-radius: var(--radius); user-select: none; -webkit-user-select: none;
+  box-shadow: inset 0 0 0 1px #503a2418;
+}
+.play-backdrop, .play-outline { position: absolute; inset: 0; width: 100%; height: 100%; }
+.play-backdrop { object-fit: cover; pointer-events: none; }
+.play-layer { position: absolute; transform: translate(-50%, -50%); object-fit: contain; }
+.play-target, .play-object { padding: 0; border: 0; background: transparent; }
+.play-target { border-radius: 38%; pointer-events: none; }
+.play-target:not(:disabled) { pointer-events: auto; }
+.play-object { touch-action: none; z-index: 2; min-width: 44px; min-height: 44px; }
+.play-board .play-object:not(:disabled) { cursor: grab; }
+.play-board[data-selected=true] .play-object { cursor: grabbing; }
+.play-object img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none;
+  filter: drop-shadow(0 3px 2px #39281f40); }
+.play-board[data-kind=cover] .play-object img, .play-board[data-kind=cover] .play-final-object { object-fit: fill; }
+.play-board[data-selected=true] .play-object img, .play-object:focus-visible img,
+.play-board[data-near=true] .play-mother {
+  filter: drop-shadow(2px 0 0 white) drop-shadow(-2px 0 0 white) drop-shadow(0 2px 0 white) drop-shadow(0 -2px 0 white) drop-shadow(0 4px 4px #432e3866);
+}
+.play-object:focus-visible, .play-target:focus-visible { outline: 3px dashed #fff; outline-offset: 2px; border-radius: 18px; }
+.play-outline { pointer-events: none; fill: transparent; stroke: #fff; stroke-width: 3.5px;
+  stroke-linejoin: round; opacity: 0; transition: opacity 100ms; filter: drop-shadow(0 1px 2px #533d4b99); }
+.play-board[data-near=true] .play-outline { opacity: 1; }
+.play-mother, .play-final-object, .basket-lip, .play-water-surface, .play-hearts, .play-shower { pointer-events: none; }
+.play-board .play-object:disabled { opacity: 1; }
+.play-board[data-placed=true] .play-object { transition: left 220ms, top 220ms, width 240ms, height 240ms; }
+.basket-lip { z-index: 3; }
+.paper-lip { clip-path: polygon(38% 68%,44% 71%,54% 73%,64% 74%,75% 73%,84% 70%,88% 68%,87% 93%,37% 94%); }
+.garden-lip { clip-path: polygon(39% 63%,46% 67%,54% 69%,65% 70%,76% 69%,84% 67%,89% 63%,86% 93%,38% 93%); }
+.play-board[data-placed=true][data-kind=pour] .play-object img { transform: rotate(-32deg); transition: transform 220ms; }
+.play-water-surface { position: absolute; left: 27%; width: 58%; height: 16%; border-radius: 50%;
+  background: radial-gradient(ellipse, transparent 18%, #e9ffffa0 20%, transparent 25%, transparent 43%, #ddffffaa 47%, transparent 53%), #5fd1ddb8; }
+.paper-water { top: 58%; } .garden-water { top: 49%; }
+.play-board[data-placed=true][data-kind=water] .play-object { opacity: 0; transition: opacity .35s ease-in .12s; }
+.play-shower { position: absolute; top: 44%; left: 46%; width: 17%; height: 20%; }
+.play-shower i { position: absolute; width: 8%; height: 18%; border-radius: 70% 30% 65% 45%;
+  background: #8cddff; border: 1px solid #fff; animation: garden-waterfall .65s ease-in 2 both; }
+.play-shower i:nth-child(2) { left: 40%; animation-delay: .08s; } .play-shower i:nth-child(3) { left: 68%; animation-delay: .16s; }
+.play-hearts { position: absolute; top: 12%; right: 16%; color: #ce5866; font: bold 26px/1 Georgia, serif;
+  filter: drop-shadow(0 1px 2px white); animation: garden-heart .52s ease-out both; }
+.play-hearts span { display: inline-block; font-size: .65em; transform: translateY(-8px); }
+.play-board[data-kind=water][data-selected=false][data-placed=false] .play-object img { animation: floating-drop 1.8s ease-in-out 2; }
+@keyframes floating-drop { 50% { transform: translateY(-4px); } }
+.play-growth { transform: scale(1.13); animation: plant-grows .45s ease-out; }
+.paper-plant { transform-origin: 50% 70%; clip-path: polygon(34% 53%,66% 53%,65% 64%,53% 67%,51% 71%,48% 71%,47% 65%,35% 63%); }
+.garden-plant { transform-origin: 55% 66%; clip-path: polygon(36% 51%,45% 49%,45% 41%,61% 38%,68% 44%,65% 52%,73% 54%,70% 61%,58% 66%,52% 66%,46% 61%,36% 59%); }
+@keyframes plant-grows { from { transform: scale(1); } }
+.play-instruction small { display: block; color: var(--muted); margin-top: 5px; }
+@keyframes garden-waterfall { from { transform: translateY(0); opacity: .9; } to { transform: translateY(290%); opacity: 0; } }
+@keyframes garden-heart { from { transform: translateY(8px) scale(.8); opacity: .3; } to { transform: translateY(0) scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .play-board *, .play-board *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

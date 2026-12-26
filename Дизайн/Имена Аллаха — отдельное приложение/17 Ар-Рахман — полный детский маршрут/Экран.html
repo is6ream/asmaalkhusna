@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ар-Рахман · Книга имён</title>
+  <style>
+    @font-face { font-family: Inter; src: url(assets/InterVariable.ttf); font-weight: 100 900; }
+    @font-face { font-family: Naskh; src: url(assets/NotoNaskhArabic-Regular.ttf); }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body { background: #e8e4df; }
+    .shell { margin-inline: auto; overflow: hidden; }
+    .png .shell { margin: 0; }
+    .phone { position: relative; width: 390px; height: 844px; overflow: hidden; transform-origin: top left; }
+    .phone > * { position: absolute; }
+    .text { display: grid; align-content: center; white-space: pre; }
+    .art { overflow: hidden; }
+    .art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .icon svg { display: block; width: 100%; height: 100%; }
+    .hit { display: block; background: transparent; border: 0; cursor: pointer; border-radius: 12px; }
+    .hit:focus-visible { outline: 3px solid #177dba; outline-offset: 3px; }
+    .draggable { touch-action: none; }
+    .name-input { border:0; border-radius:12px; font:600 17px Inter,sans-serif; padding: 0 11px; }
+  </style>
+</head>
+<body>
+  <div class="shell"><main class="phone"></main></div>
+  <script src="layout.js"></script>
+  <script src="route.js"></script>
+  <script src="preview.js"></script>
+</body>
+</html>

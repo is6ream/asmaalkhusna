@@ -1,0 +1,539 @@
+{
+  "names": [
+    {
+      "code": "ar-rahman",
+      "title": "Ар-Рахман",
+      "ordinal": 1
+    },
+    {
+      "code": "ar-rahim",
+      "title": "Ар-Рахим",
+      "ordinal": 2
+    },
+    {
+      "code": "al-malik",
+      "title": "Аль-Малик",
+      "ordinal": 3
+    },
+    {
+      "code": "al-quddus",
+      "title": "Аль-Куддус",
+      "ordinal": 4
+    },
+    {
+      "code": "as-salam",
+      "title": "Ас-Салям",
+      "ordinal": 5
+    },
+    {
+      "code": "al-mumin",
+      "title": "Аль-Мумин",
+      "ordinal": 6
+    },
+    {
+      "code": "al-muhaymin",
+      "title": "Аль-Мухаймин",
+      "ordinal": 7
+    },
+    {
+      "code": "al-aziz",
+      "title": "Аль-Азиз",
+      "ordinal": 8
+    },
+    {
+      "code": "al-jabbar",
+      "title": "Аль-Джаббар",
+      "ordinal": 9
+    },
+    {
+      "code": "al-mutakabbir",
+      "title": "Аль-Мутакаббир",
+      "ordinal": 10
+    },
+    {
+      "code": "al-khaaliq",
+      "title": "Аль-Халик",
+      "ordinal": 11
+    },
+    {
+      "code": "al-baari",
+      "title": "Аль-Бари",
+      "ordinal": 12
+    },
+    {
+      "code": "al-musawwir",
+      "title": "Аль-Мусаввир",
+      "ordinal": 13
+    },
+    {
+      "code": "al-ghaffaar",
+      "title": "Аль-Гаффар",
+      "ordinal": 14
+    },
+    {
+      "code": "al-qahhaar",
+      "title": "Аль-Каххар",
+      "ordinal": 15
+    },
+    {
+      "code": "al-wahhaab",
+      "title": "Аль-Ваххаб",
+      "ordinal": 16
+    },
+    {
+      "code": "ar-razzaaq",
+      "title": "Ар-Раззак",
+      "ordinal": 17
+    },
+    {
+      "code": "al-fattaah",
+      "title": "Аль-Фаттах",
+      "ordinal": 18
+    },
+    {
+      "code": "al-aleem",
+      "title": "Аль-Алим",
+      "ordinal": 19
+    },
+    {
+      "code": "al-qaabid",
+      "title": "Аль-Кабид",
+      "ordinal": 20
+    },
+    {
+      "code": "al-baasit",
+      "title": "Аль-Басит",
+      "ordinal": 21
+    },
+    {
+      "code": "al-khaafid",
+      "title": "Аль-Хафид",
+      "ordinal": 22
+    },
+    {
+      "code": "ar-raafi",
+      "title": "Ар-Рафи",
+      "ordinal": 23
+    },
+    {
+      "code": "al-muiz",
+      "title": "Аль-Муизз",
+      "ordinal": 24
+    },
+    {
+      "code": "al-mudhil",
+      "title": "Аль-Музилль",
+      "ordinal": 25
+    },
+    {
+      "code": "as-samee",
+      "title": "Ас-Сами",
+      "ordinal": 26
+    },
+    {
+      "code": "al-baseer",
+      "title": "Аль-Басыр",
+      "ordinal": 27
+    },
+    {
+      "code": "al-hakam",
+      "title": "Аль-Хакам",
+      "ordinal": 28
+    },
+    {
+      "code": "al-adl",
+      "title": "Аль-Адль",
+      "ordinal": 29
+    },
+    {
+      "code": "al-lateef",
+      "title": "Аль-Лятыф",
+      "ordinal": 30
+    },
+    {
+      "code": "al-khabeer",
+      "title": "Аль-Хабир",
+      "ordinal": 31
+    },
+    {
+      "code": "al-haleem",
+      "title": "Аль-Халим",
+      "ordinal": 32
+    },
+    {
+      "code": "al-azeem",
+      "title": "Аль-Азым",
+      "ordinal": 33
+    },
+    {
+      "code": "al-ghafoor",
+      "title": "Аль-Гафур",
+      "ordinal": 34
+    },
+    {
+      "code": "ash-shakoor",
+      "title": "Аш-Шакур",
+      "ordinal": 35
+    },
+    {
+      "code": "al-aliyy",
+      "title": "Аль-Алий",
+      "ordinal": 36
+    },
+    {
+      "code": "al-kabeer",
+      "title": "Аль-Кабир",
+      "ordinal": 37
+    },
+    {
+      "code": "al-hafeez",
+      "title": "Аль-Хафиз",
+      "ordinal": 38
+    },
+    {
+      "code": "al-muqeet",
+      "title": "Аль-Мукит",
+      "ordinal": 39
+    },
+    {
+      "code": "al-haseeb",
+      "title": "Аль-Хасиб",
+      "ordinal": 40
+    },
+    {
+      "code": "al-jaleel",
+      "title": "Аль-Джалиль",
+      "ordinal": 41
+    },
+    {
+      "code": "al-kareem",
+      "title": "Аль-Карим",
+      "ordinal": 42
+    },
+    {
+      "code": "ar-raqeeb",
+      "title": "Ар-Ракиб",
+      "ordinal": 43
+    },
+    {
+      "code": "al-mujeeb",
+      "title": "Аль-Муджиб",
+      "ordinal": 44
+    },
+    {
+      "code": "al-waasi",
+      "title": "Аль-Васи",
+      "ordinal": 45
+    },
+    {
+      "code": "al-hakeem",
+      "title": "Аль-Хаким",
+      "ordinal": 46
+    },
+    {
+      "code": "al-wudood",
+      "title": "Аль-Вадуд",
+      "ordinal": 47
+    },
+    {
+      "code": "al-majeed",
+      "title": "Аль-Маджид",
+      "ordinal": 48
+    },
+    {
+      "code": "al-baaith",
+      "title": "Аль-Баис",
+      "ordinal": 49
+    },
+    {
+      "code": "ash-shaheed",
+      "title": "Аш-Шахид",
+      "ordinal": 50
+    },
+    {
+      "code": "al-haqq",
+      "title": "Аль-Хакк",
+      "ordinal": 51
+    },
+    {
+      "code": "al-wakeel",
+      "title": "Аль-Вакиль",
+      "ordinal": 52
+    },
+    {
+      "code": "al-qawiyy",
+      "title": "Аль-Кавий",
+      "ordinal": 53
+    },
+    {
+      "code": "al-mateen",
+      "title": "Аль-Матин",
+      "ordinal": 54
+    },
+    {
+      "code": "al-waliyy",
+      "title": "Аль-Валий",
+      "ordinal": 55
+    },
+    {
+      "code": "al-hameed",
+      "title": "Аль-Хамид",
+      "ordinal": 56
+    },
+    {
+      "code": "al-muhsi",
+      "title": "Аль-Мухси",
+      "ordinal": 57
+    },
+    {
+      "code": "al-mubdi",
+      "title": "Аль-Мубди",
+      "ordinal": 58
+    },
+    {
+      "code": "al-mueed",
+      "title": "Аль-Муид",
+      "ordinal": 59
+    },
+    {
+      "code": "al-muhiy",
+      "title": "Аль-Мухйи",
+      "ordinal": 60
+    },
+    {
+      "code": "al-mumeet",
+      "title": "Аль-Мумит",
+      "ordinal": 61
+    },
+    {
+      "code": "al-haiyy",
+      "title": "Аль-Хайй",
+      "ordinal": 62
+    },
+    {
+      "code": "al-qayyoom",
+      "title": "Аль-Кайюм",
+      "ordinal": 63
+    },
+    {
+      "code": "al-waajid",
+      "title": "Аль-Ваджид",
+      "ordinal": 64
+    },
+    {
+      "code": "al-maajid",
+      "title": "Аль-Мааджид",
+      "ordinal": 65
+    },
+    {
+      "code": "al-waahid",
+      "title": "Аль-Вахид",
+      "ordinal": 66
+    },
+    {
+      "code": "al-ahad",
+      "title": "Аль-Ахад",
+      "ordinal": 67
+    },
+    {
+      "code": "as-samad",
+      "title": "Ас-Самад",
+      "ordinal": 68
+    },
+    {
+      "code": "al-qaadir",
+      "title": "Аль-Кадир",
+      "ordinal": 69
+    },
+    {
+      "code": "al-muqtadir",
+      "title": "Аль-Муктадир",
+      "ordinal": 70
+    },
+    {
+      "code": "al-muqaddim",
+      "title": "Аль-Мукаддим",
+      "ordinal": 71
+    },
+    {
+      "code": "al-muakhir",
+      "title": "Аль-Муаххир",
+      "ordinal": 72
+    },
+    {
+      "code": "al-awwal",
+      "title": "Аль-Авваль",
+      "ordinal": 73
+    },
+    {
+      "code": "al-aakhir",
+      "title": "Аль-Ахир",
+      "ordinal": 74
+    },
+    {
+      "code": "az-zaahir",
+      "title": "Аз-Захир",
+      "ordinal": 75
+    },
+    {
+      "code": "al-baatin",
+      "title": "Аль-Батын",
+      "ordinal": 76
+    },
+    {
+      "code": "al-waali",
+      "title": "Аль-Вали",
+      "ordinal": 77
+    },
+    {
+      "code": "al-mutaali",
+      "title": "Аль-Мутаали",
+      "ordinal": 78
+    },
+    {
+      "code": "al-barr",
+      "title": "Аль-Барр",
+      "ordinal": 79
+    },
+    {
+      "code": "at-tawwaab",
+      "title": "Ат-Тавваб",
+      "ordinal": 80
+    },
+    {
+      "code": "al-muntaqim",
+      "title": "Аль-Мунтаким",
+      "ordinal": 81
+    },
+    {
+      "code": "al-afuww",
+      "title": "Аль-Афувв",
+      "ordinal": 82
+    },
+    {
+      "code": "ar-raoof",
+      "title": "Ар-Рауф",
+      "ordinal": 83
+    },
+    {
+      "code": "maalik-ul-mulk",
+      "title": "Малик аль-Мульк",
+      "ordinal": 84
+    },
+    {
+      "code": "dhu-al-jalaali-wa-al-ikraam",
+      "title": "Зуль-Джаляли валь-Икрам",
+      "ordinal": 85
+    },
+    {
+      "code": "al-muqsit",
+      "title": "Аль-Муксит",
+      "ordinal": 86
+    },
+    {
+      "code": "al-jaami",
+      "title": "Аль-Джами",
+      "ordinal": 87
+    },
+    {
+      "code": "al-ghaniyy",
+      "title": "Аль-Ганий",
+      "ordinal": 88
+    },
+    {
+      "code": "al-mughi",
+      "title": "Аль-Мугни",
+      "ordinal": 89
+    },
+    {
+      "code": "al-maani",
+      "title": "Аль-Мани",
+      "ordinal": 90
+    },
+    {
+      "code": "ad-daaarr",
+      "title": "Ад-Дарр",
+      "ordinal": 91
+    },
+    {
+      "code": "an-naafi",
+      "title": "Ан-Нафи",
+      "ordinal": 92
+    },
+    {
+      "code": "an-noor",
+      "title": "Ан-Нур",
+      "ordinal": 93
+    },
+    {
+      "code": "al-haadi",
+      "title": "Аль-Хади",
+      "ordinal": 94
+    },
+    {
+      "code": "al-badi",
+      "title": "Аль-Бади",
+      "ordinal": 95
+    },
+    {
+      "code": "al-baaqi",
+      "title": "Аль-Баки",
+      "ordinal": 96
+    },
+    {
+      "code": "al-waarith",
+      "title": "Аль-Варис",
+      "ordinal": 97
+    },
+    {
+      "code": "ar-rasheed",
+      "title": "Ар-Рашид",
+      "ordinal": 98
+    },
+    {
+      "code": "as-saboor",
+      "title": "Ас-Сабур",
+      "ordinal": 99
+    }
+  ],
+  "lesson": {
+    "code": "ar-rahman",
+    "sourceEdition": "author-v2",
+    "editorialStatus": "editorial_review",
+    "arabic": "الرَّحْمَٰنُ",
+    "translation": "Милостивый",
+    "definition": "Имя Аллаха, означающее всеобъемлющую милость, охватывающую всё творение в этом мире.",
+    "sections": [
+      {
+        "code": "lesson",
+        "title": "Урок",
+        "body": "Милость, которую не нужно заслуживать\n\nТы дышишь, пьёшь воду, видишь солнце-не потому, что заслужил, а потому что Ар-Рахман даёт это всем без различия. Взрослому это даёт освобождение: ты не должен «доказать право» на базовую поддержку. Она уже дана.\n\n2. Имя, которое стало родственной связью\n\nПророк ﷺ передал слова Аллаха: «Я - Ар-Рахман, Я создал родственные связи (рахм) и дал им имя от Моего имени. Кто поддерживает их - с тем и Я поддерживаю связь, а кто разрывает их - с тем и Я разрываю». Этот хадис передаётся в «Муснаде» имама Ахмада и в «Сахихе» Муслима.\n\nЭто даёт конкретный критерий: если хочешь прикоснуться к милости Ар-Рахмана, начни с тех, с кем тебя связывает кровь. Не потому, что «надо», а потому что это - канал, который Аллах Сам установил и назвал Своим именем.\n\n3. Разница с Ар-Рахим\n\nИбн аль-Каййим объяснял: «Ар-Рахман» указывает на качество, присущее Самой Сущности Аллаха, а «Ар-Рахим» -на его связь с теми, на кого направлена милость. Первое - описание, второе - действие.\n\nВ Коране: «Он был к верующим Милосерден (Рахим)» (33:43). Если бы оба имени означали одно и то же, аят потерял бы смысл. Ар-Рахман - милость широкая, в этом мире, для всех. Ар-Рахим - милость особая, в вечности, для верующих.",
+        "ordinal": 1
+      },
+      {
+        "code": "root",
+        "title": "Корень",
+        "body": "Разбор корня: ر ح م\n\nКорень ر-ح-م (р-х-м). Словообразовательная модель فَعْلان (фа'лян) в арабском языке указывает на предельную полноту и всеохватность качества. «Ар-Рахман» - не просто «милостивый», а «Тот, чья милость достигла предела полноты и всё охватила».\n\nКлючевое правило: «Ар-Рахман» не применяется к творениям. Аль-Хасан аль-Басри говорил: «Ар-Рахман - имя, которое невозможно применить ни к кому, кроме Аллаха». Можно сказать: «Абдуррахман» (раб Милостивого), но не «Рахман».",
+        "ordinal": 2
+      },
+      {
+        "code": "practice",
+        "title": "Практика",
+        "body": "Вспомни одного родственника, с которым связь ослабла. Не обязательно ссора - может быть, двоюродный брат, о котором ты не вспоминал год.\n\nСегодня: напиши ему короткое сообщение. Без повода. Просто «как ты».\n\nЭто прямое применение имени Ар-Рахман через канал, который Аллах назвал Своим именем: рахм.",
+        "ordinal": 3
+      }
+    ],
+    "passages": [
+      {
+        "anchor": "ar-rahman.distinction.1",
+        "section_code": "lesson",
+        "paragraph_index": 6,
+        "body": "Ибн аль-Каййим объяснял: «Ар-Рахман» указывает на качество, присущее Самой Сущности Аллаха, а «Ар-Рахим» -на его связь с теми, на кого направлена милость. Первое - описание, второе - действие.",
+        "source_key": "IQ",
+        "source_title": "Ибн аль-Каййим, Бадаи аль-фаваид, том 1",
+        "source_url": "https://islamhouse.com/ar/books/2827804",
+        "review_status": "editorial_review"
+      }
+    ]
+  }
+}

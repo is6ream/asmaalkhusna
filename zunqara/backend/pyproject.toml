@@ -1,0 +1,17 @@
+[project]
+name = "zungara-backend"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider --strict-markers"
+markers = ["integration: uses PostgreSQL and HTTP services in Compose"]
+
+[tool.coverage.run]
+source = ["src/zungara"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+include_namespace_packages = true
