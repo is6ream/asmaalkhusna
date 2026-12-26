@@ -25,7 +25,7 @@ function offlineWorker(platform, identity, islands) {
         // Precache the route and lesson only. Online-only pages such as the shop
         // and friends don't need a second set of illustrations on the device.
         artwork = artwork.filter(name => name.startsWith('adult-') || name.endsWith('.ttf'));
-        const lessonArt = /^(?:(?:1|6|7|8|9|10|14|15|18|19|20|21|25|28|47|51)\.jpg|(?:lost|ruby)\.webp|Nunito\.ttf|(?:a[3-7]|isles|pins|sprout)\.webp)$/;
+        const lessonArt = /^(?:(?:1|6|7|8|9|10|14|15|18|19|20|21|25|28|47|51)\.jpg|(?:lost|ruby)\.webp|Nunito-800\.woff2|(?:a[3-7]|isles|pins|sprout)\.webp)$/;
         artwork.push('play/apple.webp', 'play/thanks-spinning-top.webp', 'play/thanks-sun.webp');
         artwork.push(...artworkFiles(new URL('public/art/isles/', root)).filter(name => lessonArt.test(name))
           .sort().map(name => 'isles/' + name));

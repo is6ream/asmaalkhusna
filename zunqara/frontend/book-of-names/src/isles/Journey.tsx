@@ -123,9 +123,12 @@ export function Journey() {
         await upload(api, session);
         if (pendingTrip(session)) throw new Error('pending');
       }
+      // Resuming a voyage locks the profile. Read the resulting state after
+      // that transaction commits so slow resumes cannot block both reads.
+      const voyage = await api.game.write<Voyage>(end, body);
       const online = await Promise.all([
         api.game.get<Book>('/me/names/ar-rahman/package'),
-        api.game.write<Voyage>(end, body),
+        voyage,
         api.game.get<Energy>('/me/energy'),
       ]);
       if (!alive || !prefs.downloads || page.place !== 'lesson') return online;

@@ -38,7 +38,7 @@
 }
 .is-world .is-recharged > .is-meter {
   position: absolute;
-  top: calc(18px + env(safe-area-inset-top));
+  top: calc(18px + var(--isle-top));
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -116,7 +116,7 @@
 }
 .is-world .is-receipt {
   position: absolute;
-  bottom: max(137px, calc(21cqh + env(safe-area-inset-bottom)));
+  bottom: max(137px, calc(21cqh + var(--isle-bottom)));
   inset-inline: 6%;
   background: linear-gradient(#30326c, #1e204e);
   color: white;
@@ -140,7 +140,7 @@
 }
 @container (max-height:700px) {
   .is-world .is-receipt {
-    bottom: calc(132px + env(safe-area-inset-bottom));
+    bottom: calc(132px + var(--isle-bottom));
     padding: 6px 9px;
   }
   .is-receipt strong {

@@ -63,7 +63,7 @@
 .is-arch .is-foot {
   margin: 0;
   gap: 10px;
-  padding-bottom: max(5cqh, env(safe-area-inset-bottom));
+  padding-bottom: max(5cqh, var(--isle-bottom));
 }
 .is-arch .is-foot p {
   margin: 0;

@@ -40,8 +40,14 @@
 }
 .library-entry-content > p { margin: 11px 0 17px; color: var(--muted); line-height: 1.45; }
 .library-entry-content .catalog-back { margin-bottom: 6px; }
+/* cover scales by the larger axis. Bound both using welcome.jpg (1000 × 667). */
 .library-welcome-art { display: block; width: 100%; height: clamp(170px, calc(100dvh - 330px), 359px);
-  border-radius: 18px; object-fit: cover; }
+  margin-inline: auto; max-width: calc(1000px / var(--welcome-density, 1));
+  max-height: calc(667px / var(--welcome-density, 1)); border-radius: 18px; object-fit: cover; }
+@media (min-resolution: 1.85dppx) { .library-welcome-art { --welcome-density: 2; } }
+@media (resolution > 2dppx) { .library-welcome-art { --welcome-density: 2.5; } }
+@media (resolution > 2.5dppx) { .library-welcome-art { --welcome-density: 3; } }
+@media (resolution > 3dppx) { .library-welcome-art { --welcome-density: 4; } }
 .library-entry-footer { margin-top: auto; padding: 0 20px max(24px, env(safe-area-inset-bottom)); text-align: center; }
 .library-entry-footer .primary { width: 100%; min-height: 49px; }
 .library-entry-footer small { display: block; margin-top: 8px; }

@@ -53,7 +53,7 @@ export function Chart() {
             className="is-pin is-avatar"
             style={{
               left: x + i * 10 + '%',
-              top: n <= 3 ? ({ 1: '45%', 2: '31%', 3: '14%' } as Record<number, string>)[n] : center(n) + 88,
+              top: n <= 3 ? ({ 1: '45%', 2: '31%', 3: '25%' } as Record<number, string>)[n] : center(n) + 88,
             }}
             aria-label={m.nickname}
             onClick={() => go('friend', m.id)}
@@ -65,9 +65,12 @@ export function Chart() {
       });
   }
   const active = map.chapters[chapter] || map.chapters[0];
+  const measuredHeight = useRef(0);
   useLayoutEffect(() => {
     const el = view.current!;
+    measuredHeight.current = el.clientHeight;
     const pin = () => {
+      measuredHeight.current = el.clientHeight;
       if (current.current === 1) el.scrollTop = el.scrollHeight;
     };
     if (Number(position) > 3) jump(Math.min(99, Number(position)));
@@ -91,8 +94,11 @@ export function Chart() {
         className="is-scroll"
         ref={view}
         onScroll={e => {
-          const el = e.currentTarget,
-            above = el.scrollHeight - el.scrollTop - el.clientHeight;
+          const el = e.currentTarget;
+          // WebKit can deliver a scroll event for the previous viewport before
+          // ResizeObserver runs. Don't mistake that for leaving the first island.
+          if (el.clientHeight !== measuredHeight.current) return;
+          const above = el.scrollHeight - el.scrollTop - el.clientHeight;
           const pos =
             el.scrollTop <= 8
               ? 99
@@ -128,24 +134,27 @@ export function Chart() {
             .filter(n => n > 3)
             .map(pins)}
         </div>
-        <div className="is-first" style={{ backgroundImage: 'url(' + art(1) + ')' }}>
-          <button className="is-pin is-play" aria-label="Ар-Рахман" onClick={start}>
-            {map.completed ? (
-              <>
-                <img width="46" src={art('sprout.webp')} alt="" />
-                <Icon name="check" />
-              </>
-            ) : (
-              <Icon name="play" />
-            )}
-          </button>
-          {[2, 3].map(n => (
-            <button key={n} className={'is-pin is-lock pin' + n} onClick={() => show(String(n))}>
-              <Icon name="lock" />
-              {n}
+        <div className="is-first">
+          <div className="is-map-art">
+            <img className="is-painting" src={art(1)} alt="" fetchPriority="high" draggable={false} />
+            <button className="is-pin is-play" aria-label="Ар-Рахман" onClick={start}>
+              {map.completed ? (
+                <>
+                  <img width="46" src={art('sprout.webp')} alt="" />
+                  <Icon name="check" />
+                </>
+              ) : (
+                <Icon name="play" />
+              )}
             </button>
-          ))}
-          {[1, 2, 3].map(pins)}
+            {[2, 3].map(n => (
+              <button key={n} className={'is-pin is-lock pin' + n} onClick={() => show(String(n))}>
+                <Icon name="lock" />
+                {n}
+              </button>
+            ))}
+            {[1, 2, 3].map(pins)}
+          </div>
         </div>
       </div>
       <div className={'is-sky' + (ordinal > 1 ? ' away' : '')}>

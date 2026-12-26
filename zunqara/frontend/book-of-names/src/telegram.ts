@@ -1,6 +1,8 @@
 type MiniApp = {
   ready: () => void;
   expand: () => void;
+  isFullscreen?: boolean;
+  requestFullscreen?: () => void;
   isVersionAtLeast?: (version: string) => boolean;
   setHeaderColor?: (color: string) => void;
   setBackgroundColor?: (color: string) => void;
@@ -44,13 +46,24 @@ export function openTelegramMiniApp() {
   const start = () => {
     const app = telegram.Telegram?.WebApp;
     if (!app) return;
-    if (app.isVersionAtLeast?.('6.9')) {
-      const color = __PLATFORM__ ? '#f5f6ef' : '#e9f1f8';
-      app.setHeaderColor?.(color);
-      app.setBackgroundColor?.(color);
+    const mobile = ['android', 'android_x', 'ios'].includes(app.platform ?? '');
+    if (__ISLANDS__ && mobile) document.documentElement.classList.add('tg-mobile');
+    try {
+      app.expand();
+      if (app.isVersionAtLeast?.('6.9')) {
+        const color = __PLATFORM__ ? '#f5f6ef' : '#e9f1f8';
+        app.setHeaderColor?.(color);
+        app.setBackgroundColor?.(color);
+      }
+      if (__ISLANDS__ && mobile && !app.isFullscreen && app.isVersionAtLeast?.('8.0')) {
+        // Request once on launch. Keep the expanded layout if the host declines.
+        app.requestFullscreen?.();
+      }
+    } catch {
+      // Some embedded clients advertise methods that are unavailable on this device.
+    } finally {
+      app.ready();
     }
-    app.expand();
-    app.ready();
   };
 
   if (telegram.Telegram?.WebApp) {

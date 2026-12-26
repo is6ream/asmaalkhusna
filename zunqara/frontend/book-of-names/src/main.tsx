@@ -311,5 +311,5 @@ function Access({ mode, form, expired, onMode, onSignedIn, onEnter, theme, onThe
   </main>;
 }
 
+openTelegramMiniApp();
 createRoot(document.getElementById('root')!).render(<App />);
-requestAnimationFrame(openTelegramMiniApp);

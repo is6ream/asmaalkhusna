@@ -1,6 +1,8 @@
 @font-face {
   font-family: Isle;
-  src: url('/art/isles/Nunito.ttf');
+  /* Nunito.ttf with wght=200:800:1000 (FontTools instancer, WOFF2).
+     WebViews that ignore the weight axis then use 800 instead of 200. */
+  src: url('/art/isles/Nunito-800.woff2') format('woff2');
   font-weight: 200 1000;
   font-display: swap;
 }
@@ -14,7 +16,10 @@
   margin: auto;
   width: min(100%, 460px);
   height: 100vh;
-  height: 100dvh;
+  height: var(--view-height);
+  min-height: 440px;
+  --isle-top: var(--device-top);
+  --isle-bottom: var(--device-bottom);
   background: #101131;
   color: #fffae6;
   font:
@@ -96,7 +101,7 @@
   padding: 0 20px;
   gap: 11px;
   min-height: clamp(64px, 9.95cqh, 84px);
-  padding-top: env(safe-area-inset-top);
+  padding-top: var(--isle-top);
 }
 .is-top {
   justify-content: space-between;
@@ -134,7 +139,8 @@
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
-  background-size: 100% max(100cqh, 510px);
+  background-size: cover;
+  background-position: 50% 38%;
   background-repeat: no-repeat;
   background-color: #13133c;
 }
@@ -152,7 +158,51 @@
 .is-first {
   height: 100cqh;
   position: relative;
-  background-size: 100% 100%;
+  overflow: hidden;
+  background: linear-gradient(#1b1b62, #5552af 27%, #ffbc8f 52%, #423977 73%, #121333);
+}
+/* Keep the 1170 × 2532 painting and its pins in one coordinate system.
+   The upper lock and the lighthouse span 35.9% of the original artwork. */
+.is-map-art {
+  --above: 176px;
+  --below: 180px;
+  --picture: min(216.41026cqw, (100cqh - var(--above) - var(--below)) / .359);
+  position: relative;
+  margin-inline: auto;
+  height: var(--picture);
+  aspect-ratio: 1170 / 2532;
+  top: clamp(
+    var(--above) - var(--picture) * .282,
+    (100cqh - var(--picture)) * .42,
+    100cqh - var(--below) - var(--picture) * .641
+  );
+}
+.is-painting {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  /* Blend into the surrounding sky only when the view is wider than the painting. */
+  --fade: clamp(0px, 100cqw - var(--picture) * 1170 / 2532, 24px);
+  mask-image: linear-gradient(to right, transparent, black var(--fade), black calc(100% - var(--fade)), transparent);
+}
+@container (height < 740px) {
+  .is-map-art { --above: 158px; --below: 166px; }
+}
+@container (height < 640px) {
+  .is-map-art { --above: 135px; --below: 148px; }
+  .is-sky .is-bar { min-height: 50px; }
+  .is-world .is-sky h1 { font-size: 25px; }
+  .is-world .is-dock nav { min-height: 50px; }
+}
+@container (width < 350px) {
+  .is-sky .is-bar { justify-content: space-between; padding-inline: 10px; gap: 4px; }
+  .is-sky .is-bar .bubble:last-child { margin-left: 0; }
+  .is-world .is-dock { padding-inline: 9px; }
+  .is-world .is-dock .gold { width: auto; min-width: 41%; gap: 3px; }
+  .is-dock .gold svg { width: 16px; }
+  .is-world .is-dock strong { font-size: 20px; }
 }
 .is-pin {
   position: absolute;
@@ -242,6 +292,13 @@
   top: 0;
   background: linear-gradient(#15145066, transparent);
 }
+@container (height < 740px) {
+  .is-sky:not(.away) {
+    background: linear-gradient(#131557e6, #22206db0 76%, transparent);
+    padding-bottom: 12px;
+  }
+  .is-sky .is-link { text-shadow: 0 1px 5px #171452; }
+}
 .is-world :is(.is-dock, .is-sky) button {
   pointer-events: auto;
 }
@@ -282,7 +339,7 @@
 .is-dock {
   bottom: 0;
   background: linear-gradient(transparent, #13143def 47%, #121333 100%);
-  padding: 9cqh 15px env(safe-area-inset-bottom);
+  padding: 9cqh 15px var(--isle-bottom);
 }
 .is-dock > div,
 .is-dock nav {
@@ -334,7 +391,7 @@
   background: linear-gradient(#373678, #121237);
   border-radius: 33px 33px 0 0;
   max-height: 80%;
-  padding: 27px 19px max(34px, env(safe-area-inset-bottom));
+  padding: 27px 19px max(34px, var(--isle-bottom));
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -470,7 +527,7 @@
   flex-direction: column;
   align-items: center;
   gap: clamp(8px, 1.8cqh, 16px);
-  padding: 38px 18px max(23px, env(safe-area-inset-bottom));
+  padding: 38px 18px max(23px, var(--isle-bottom));
   background: linear-gradient(transparent, #121238 24%);
 }
 .is-foot p:first-child {
@@ -507,7 +564,8 @@
     padding-top: 6cqh;
   }
 }
-@container (height < 520px) {
+@container (height < 520px) or ((height < 700px) and (aspect-ratio > 2/3)) {
+  .is-map-art { --above: 103px; --below: 136px; }
   .is-sky h1 {
     display: none;
   }
@@ -521,6 +579,31 @@
   .is-dock small {
     display: none;
   }
+}
+/* Rotated phones have room alongside the artwork for the map controls. */
+@media (orientation: landscape) and (min-width: 550px) and (max-height: 500px) {
+  .is-world:has(> .is-scroll) {
+    --panel-width: max(312px, 49%);
+    width: min(100%, 800px);
+    min-height: 245px;
+  }
+  .is-world > .is-scroll {
+    container-type: size;
+    right: var(--panel-width);
+    overflow-x: hidden;
+  }
+  .is-scroll .is-map-art { --above: 42px; --below: 50px; }
+  .is-world :is(.is-dock, .is-sky) {
+    left: auto;
+    width: var(--panel-width);
+    padding-inline: 9px;
+  }
+  .is-world .is-sky .is-bar { padding-inline: 2px; gap: 4px; justify-content: space-between; }
+  .is-world .is-sky h1 { display: block; margin-top: 6cqh; }
+  .is-world .is-dock small { display: block; }
+  .is-world .is-dock nav { font-size: 12px; }
+  .is-world .is-dock strong { font-size: 19px; }
+  .is-world .is-dock .gold { font-size: 15px; padding-inline: 5px; gap: 3px; }
 }
 @container (width < 355px) {
   .is-dock nav button {

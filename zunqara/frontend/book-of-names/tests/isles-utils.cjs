@@ -31,6 +31,13 @@ const run = async fn => {
         await p.evaluate(async () => {
           await document.fonts.ready;
           await Promise.all([...document.images].map(img => img.decode().catch(() => {})));
+          await Promise.all([...document.querySelectorAll('.is-stage')].map(async el => {
+            const url = getComputedStyle(el).backgroundImage.match(/^url\("(.+)"\)$/)?.[1];
+            if (!url) return;
+            const img = new Image();
+            img.src = url;
+            await img.decode();
+          }));
         });
         await p.waitForTimeout(150);
         if (process.env.IS_SHOTS) await p.screenshot({ path: process.env.IS_SHOTS + '/' + n + '.png' });
